@@ -311,6 +311,18 @@ export function DecisionScreen({ id }: { id: string }) {
             : `Değerlendirmeye ${remainingDays} gün`}
       </p>
       <LockedReason reason={decision.reason} />
+      <Link
+        className="text-link block my-5"
+        href={`/ogren/strateji-laboratuvari?karar=${encodeURIComponent(decision.id)}`}
+      >
+        Bu gerekçeyi bir kurala çevirip geçmişte dene
+      </Link>
+      {state.dataMode === "fictional" && (
+        <p className="muted text-sm">
+          Strateji Laboratuvarı kurgusal modda kullanılamaz; yalnız gerçek
+          geçmiş ABD verisiyle çalışır.
+        </p>
+      )}
       <Row
         title="İşlem"
         value={`${trade.quantity} ${quantityUnit(state.dataMode)} × ${money(trade.price, state.dataMode)}`}

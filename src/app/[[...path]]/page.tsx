@@ -6,6 +6,7 @@ import { MarketScreen, StockScreen } from "@/features/market";
 import { TradeScreen, TradeDone } from "@/features/trade";
 import { PortfolioScreen, DecisionScreen } from "@/features/portfolio";
 import { LearnScreen, LessonScreen } from "@/features/learn";
+import { StrategyLabScreen } from "@/features/strategy-lab";
 import { OnboardingScreen } from "@/features/onboarding";
 import { AboutScreen, SettingsScreen } from "@/features/about";
 import { Header, PillLink } from "@/components/ui";
@@ -37,7 +38,13 @@ function Screen() {
     case "karar":
       return <DecisionScreen key={p[1]} id={p[1] ?? ""} />;
     case "ogren":
-      return p[1] ? <LessonScreen key={p[1]} id={p[1]} /> : <LearnScreen />;
+      return p[1] === "strateji-laboratuvari" ? (
+        <StrategyLabScreen />
+      ) : p[1] ? (
+        <LessonScreen key={p[1]} id={p[1]} />
+      ) : (
+        <LearnScreen />
+      );
     case "ayarlar":
       return <SettingsScreen />;
     case "hakkinda":

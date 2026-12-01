@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "preprocess": "python3 scripts/preprocess_history.py",
+    "preprocess": "python3 scripts/preprocess_history.py && python3 scripts/preprocess_strategy_lab.py",
     "predev": "npm run preprocess",
     "dev": "next dev --hostname 0.0.0.0",
     "prebuild": "npm run preprocess",

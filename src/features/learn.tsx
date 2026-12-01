@@ -43,6 +43,18 @@ export function LearnScreen() {
       <small>
         {completed} / {lessons.length} konu tamamlandı
       </small>
+      <Section title="Fikrini bir kuralla sına">
+        <Row
+          href="/ogren/strateji-laboratuvari"
+          title="Strateji Laboratuvarı"
+          detail={
+            state.dataMode === "history"
+              ? "Karar → kural → test → ders · portföylerden ayrı"
+              : "Kurgusal modda kullanılamaz · yalnız gerçek geçmiş ABD verisi"
+          }
+          icon={<BookOpen size={17} />}
+        />
+      </Section>
       {suggested.length > 0 && (
         <Section title="Kararlarından çıkan konular">
           {suggested.map(({ lesson, decision }) => (

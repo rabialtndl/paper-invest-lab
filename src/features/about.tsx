@@ -178,6 +178,26 @@ export function AboutScreen() {
           </>
         )}
       </Section>
+      {state.dataMode === "history" && (
+        <Section title="Strateji Laboratuvarı">
+          <p className="stock-description">
+            Öğren içindeki laboratuvar, iki sanal portföyden ve simülasyon
+            saatinden bağımsızdır. 503 hisselik güncel evrenin aylık geçmişini
+            kullanır; canlı değildir. Finansallar açıklanma ayından sonraki
+            sinyal ayında kullanılabilir. Keşif yeterli veriyle başlar, eksik
+            aylar risksiz getiriyle doldurulmaz. Test dönemi kural
+            kilitlendikten sonra açılır.
+          </p>
+          <p className="stock-description mt-4">
+            Portföy işlemlerinin aksine, laboratuvarda seçilen işlem maliyeti
+            (varsayılan her alış/satış yönünde 10 baz puan) hesaplanır. Güncel
+            evren yanlılığı düzeltilmez; bütün sonuçlarda yanlılık paneli
+            vardır. Kazanç verimi veri kalitesi nedeniyle çıkarıldı. Son ayın
+            veya geleceğin hisse seçimleri gösterilmez. Yerel deney kayıtları
+            kimlik doğrulamalı veya hileye kapalı değildir.
+          </p>
+        </Section>
+      )}
       <Section title="Sanal işlem kuralları">
         <p className="stock-description">
           {state.dataMode === "history"
