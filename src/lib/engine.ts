@@ -28,9 +28,13 @@ export function addMonth(date: string) {
   return d.toISOString().slice(0, 10);
 }
 export const storageKey = (mode: DataMode) => `paper-invest-lab:v1:${mode}`;
-export function syncFictionalDate(state: LabState, today = new Date().toISOString().slice(0,10)): LabState {
-  if(state.dataMode !== 'fictional' || state.account.simulationDate >= today) return state;
-  return {...state,account:{...state.account,simulationDate:today}};
+export function syncFictionalDate(
+  state: LabState,
+  today = new Date().toISOString().slice(0, 10),
+): LabState {
+  if (state.dataMode !== "fictional" || state.account.simulationDate >= today)
+    return state;
+  return { ...state, account: { ...state.account, simulationDate: today } };
 }
 export function emptyState(
   mode: DataMode,
@@ -98,15 +102,25 @@ export function portfolioValue(state: LabState, market: MarketSnapshot) {
   );
 }
 /** Closing-price buys earn nothing before purchase; today's sales still earn today's move. */
-export function dailyPortfolioPnl(state:LabState,market:MarketSnapshot) {
-  if(state.dataMode==='fictional') return 0; // fixed fictional closes
-  return state.trades.filter(t=>t.side==='buy'&&t.dataDate<market.asOf).reduce((sum,buy)=>{
-    const company=market.companies.find(c=>c.ticker===buy.ticker);
-    if(!company)return sum;
-    const soldBefore=state.trades.filter(t=>t.side==='sell'&&t.dataDate<market.asOf).flatMap(t=>t.linkedBuys).filter(l=>l.decisionId===buy.decisionId).reduce((n,l)=>n+l.quantity,0);
-    const quantity=Math.max(0,buy.quantity-soldBefore);
-    return sum+quantity*buy.price/buy.adjustedPrice*(company.quote.adjustedClose-company.previousQuote.adjustedClose);
-  },0);
+export function dailyPortfolioPnl(state: LabState, market: MarketSnapshot) {
+  if (state.dataMode === "fictional") return 0; // fixed fictional closes
+  return state.trades
+    .filter((t) => t.side === "buy" && t.dataDate < market.asOf)
+    .reduce((sum, buy) => {
+      const company = market.companies.find((c) => c.ticker === buy.ticker);
+      if (!company) return sum;
+      const soldBefore = state.trades
+        .filter((t) => t.side === "sell" && t.dataDate < market.asOf)
+        .flatMap((t) => t.linkedBuys)
+        .filter((l) => l.decisionId === buy.decisionId)
+        .reduce((n, l) => n + l.quantity, 0);
+      const quantity = Math.max(0, buy.quantity - soldBefore);
+      return (
+        sum +
+        ((quantity * buy.price) / buy.adjustedPrice) *
+          (company.quote.adjustedClose - company.previousQuote.adjustedClose)
+      );
+    }, 0);
 }
 export const isReady = (state: LabState, decision: DecisionRecord) =>
   decision.side === "buy" &&

@@ -356,7 +356,7 @@ export function TradeScreen({
               detail={`${draft.quantity} lot × ${money(company.quote.close, mode)}`}
               value={money(draft.quantity * company.quote.close, mode)}
             />
-            <LockedReason reason={reasonToShow.reason} />
+            <LockedReason reason={reasonToShow.reason} locked={false} />
             <Row title="Gerekçe türü" value={reasonToShow.reasonType} />
             <Row
               title="Değerlendirme tarihi"

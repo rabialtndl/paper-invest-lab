@@ -35,7 +35,11 @@ export function PortfolioScreen() {
   const [filter, setFilter] = useState("Tümü");
   const decisions = params.get("sekme") === "kararlar",
     total = portfolioValue(state, market),
-    pnl = total - state.account.startingBalance;
+    pnl = total - state.account.startingBalance,
+    adjustment = state.trades.reduce(
+      (s, t) => s + (t.totalReturnAdjustment ?? 0),
+      0,
+    );
   const rows = state.decisions
     .filter(
       (d) =>
@@ -82,6 +86,13 @@ export function PortfolioScreen() {
             title="Sanal nakit"
             value={money(state.account.cash, state.dataMode)}
           />
+          {Math.abs(adjustment) >= 0.005 && (
+            <Row
+              title="Düzeltilmiş getiri farkı"
+              detail="Toplam değere dahil; harcanabilir nakit değil"
+              value={money(adjustment, state.dataMode)}
+            />
+          )}
           {state.positions.length ? (
             <Section title="Yatırımların">
               {state.positions.map((p) => {
@@ -347,10 +358,25 @@ export function DecisionScreen({ id }: { id: string }) {
             ? "Satılan lotların gerçekleşen düzeltilmiş getirisi."
             : "Satılan lotların sonucu ile kalan lotların bugünkü düzeltilmiş değeri birlikte gösterilir."}
         </p>
-        {decision.side==='buy'&&<><Row
-          title={state.dataMode==='fictional'?'Kurgusal karşılaştırma endeksi':'40 hisse · eşit ağırlıklı karşılaştırma'}
-          value={average===null?'Veri yok':percent(average)}
-        /><p>{state.dataMode==='fictional'?'Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez.':'Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir.'} {dateLabel(trade.dataDate)} – {dateLabel(state.account.simulationDate)}</p></>}
+        {decision.side === "buy" && (
+          <>
+            <Row
+              title={
+                state.dataMode === "fictional"
+                  ? "Kurgusal karşılaştırma endeksi"
+                  : "40 hisse · eşit ağırlıklı karşılaştırma"
+              }
+              value={average === null ? "Veri yok" : percent(average)}
+            />
+            <p>
+              {state.dataMode === "fictional"
+                ? "Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez."
+                : "Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir."}{" "}
+              {dateLabel(trade.dataDate)} –{" "}
+              {dateLabel(state.account.simulationDate)}
+            </p>
+          </>
+        )}
       </section>
       <section className="evaluation-block quality">
         <span className="eyebrow">02 · NASIL KARAR VERDİM?</span>

@@ -20,7 +20,7 @@ import {
 import { useLab } from "@/lib/store";
 import { money, dateLabel, number } from "@/lib/format";
 import { isReady, positionValue, quantityHeld } from "@/lib/engine";
-import { matchesCompany } from '@/lib/search';
+import { matchesCompany } from "@/lib/search";
 
 export function MarketScreen() {
   const { state, market, update } = useLab(),
@@ -28,7 +28,7 @@ export function MarketScreen() {
     router = useRouter();
   const [query, setQuery] = useState("");
   const searching = search.get("arama") === "1";
-  const results = market.companies.filter(c=>matchesCompany(c,query));
+  const results = market.companies.filter((c) => matchesCompany(c, query));
   const open = (ticker: string) => {
     update((s) => {
       s.recentSearches = [

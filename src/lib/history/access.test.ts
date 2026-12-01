@@ -24,11 +24,13 @@ beforeAll(() => {
   sessions = manifest.sessions;
 });
 describe("No accidental look-ahead in the committed US history snapshot", () => {
-  it('uses the newest matched debt/equity period when the latest debt has no equity counterpart',()=>{
-    const unh=historySnapshot(raw,'2016-01-04').companies.find(c=>c.ticker==='UNH')!;
-    expect(unh.metrics[2].value).toBeCloseTo(15378000000/33020000000);
-    expect(unh.metrics[2].explanation).toContain('2015-06-30');
-    expect(unh.metrics[2].explanation).not.toContain('2015-09-30');
+  it("uses the newest matched debt/equity period when the latest debt has no equity counterpart", () => {
+    const unh = historySnapshot(raw, "2016-01-04").companies.find(
+      (c) => c.ticker === "UNH",
+    )!;
+    expect(unh.metrics[2].value).toBeCloseTo(15378000000 / 33020000000);
+    expect(unh.metrics[2].explanation).toContain("2015-06-30");
+    expect(unh.metrics[2].explanation).not.toContain("2015-09-30");
   });
   it("cannot reach the 2022-01-04 AAPL price or FY2022 annual figures at 2022-01-03", () => {
     const aapl = raw.find((c) => c.ticker === "AAPL")!;
@@ -153,11 +155,16 @@ describe("No accidental look-ahead in the committed US history snapshot", () => 
   });
 });
 describe("Forward-only session dates and start boundaries", () => {
-  it('rejects backwards, unchanged and malformed targets, and stops at the snapshot end',()=>{
-    for(const target of ['2022-01-02','2022-01-03','2022-02-30'])expect(()=>forwardTarget('2022-01-03',target)).toThrow();
-    expect(forwardTarget('2022-01-03','2022-01-04')).toBe('2022-01-04');
-    expect(forwardTarget('2026-11-20','2026-12-20','2026-11-27')).toBe('2026-11-27');
-    expect(()=>forwardTarget('2026-11-27','2026-12-20','2026-11-27')).toThrow();
+  it("rejects backwards, unchanged and malformed targets, and stops at the snapshot end", () => {
+    for (const target of ["2022-01-02", "2022-01-03", "2022-02-30"])
+      expect(() => forwardTarget("2022-01-03", target)).toThrow();
+    expect(forwardTarget("2022-01-03", "2022-01-04")).toBe("2022-01-04");
+    expect(forwardTarget("2026-11-20", "2026-12-20", "2026-11-27")).toBe(
+      "2026-11-27",
+    );
+    expect(() =>
+      forwardTarget("2026-11-27", "2026-12-20", "2026-11-27"),
+    ).toThrow();
   });
   it("accepts both inclusive start boundaries and rejects outside or impossible dates", () => {
     expect(() => validateStartDate("2016-01-04")).not.toThrow();

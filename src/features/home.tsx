@@ -39,7 +39,7 @@ export function HomeScreen() {
         (l) =>
           !state.lessonProgress.find((p) => p.lessonId === l.id)?.completedAt,
       ) ?? lessons[0]);
-  const daily = dailyPortfolioPnl(state,market);
+  const daily = dailyPortfolioPnl(state, market);
   return (
     <>
       <header className="home-header">

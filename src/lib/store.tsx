@@ -8,7 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { confirmTrade, decodeStored, emptyState, storageKey, syncFictionalDate } from "./engine";
+import {
+  confirmTrade,
+  decodeStored,
+  emptyState,
+  storageKey,
+  syncFictionalDate,
+} from "./engine";
 import { fictionalSnapshot } from "./fictional";
 import { END_DATE, forwardTarget, validateStartDate } from "./history/access";
 import type { DataMode, LabState, MarketSnapshot } from "./model";
@@ -68,7 +74,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       epoch.current++;
       try {
         const raw = localStorage.getItem(storageKey(mode));
-        replace(syncFictionalDate(raw ? decodeStored(raw, mode) : emptyState(mode)));
+        replace(
+          syncFictionalDate(raw ? decodeStored(raw, mode) : emptyState(mode)),
+        );
         setWritable(true);
         setError("");
         localStorage.setItem("paper-invest-lab:mode", mode);
@@ -100,23 +108,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReady(true);
     };
     const block = (message: string) => {
-      setWritable(false); setEditingBlocked(true); setError(message); setReady(true);
+      setWritable(false);
+      setEditingBlocked(true);
+      setError(message);
+      setReady(true);
     };
     queueMicrotask(() => {
       if (!active) return;
       if (!navigator.locks) {
-        block('Güvenli sekme sahipliği için güncel bir tarayıcı ve HTTPS veya localhost adresi gerekiyor. Bu sekmede kayıt değiştirilmiyor.');
+        block(
+          "Güvenli sekme sahipliği için güncel bir tarayıcı ve HTTPS veya localhost adresi gerekiyor. Bu sekmede kayıt değiştirilmiyor.",
+        );
         return;
       }
-      void navigator.locks.request('paper-invest-lab:editor', {ifAvailable:true}, async lock => {
-        if (!active) return;
-        if (!lock) {
-          block('Deneme alanın başka bir sekmede açık. Kayıt kaybını önlemek için bu sekmede düzenleme kapalı. Diğer sekmeyi kapatıp burayı yenileyebilirsin.');
-          return;
-        }
-        initialize();
-        await new Promise<void>(resolve => { release = resolve; });
-      }).catch(() => { if(active) block('Sekme sahipliği alınamadı. Bu sekmede kayıt değiştirilmiyor; sayfayı yenileyebilirsin.'); });
+      void navigator.locks
+        .request(
+          "paper-invest-lab:editor",
+          { ifAvailable: true },
+          async (lock) => {
+            if (!active) return;
+            if (!lock) {
+              block(
+                "Deneme alanın başka bir sekmede açık. Kayıt kaybını önlemek için bu sekmede düzenleme kapalı. Diğer sekmeyi kapatıp burayı yenileyebilirsin.",
+              );
+              return;
+            }
+            initialize();
+            await new Promise<void>((resolve) => {
+              release = resolve;
+            });
+          },
+        )
+        .catch(() => {
+          if (active)
+            block(
+              "Sekme sahipliği alınamadı. Bu sekmede kayıt değiştirilmiyor; sayfayı yenileyebilirsin.",
+            );
+        });
     });
     return () => {
       active = false;
@@ -127,12 +155,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!ready || !writable) return;
     const tick = () => {
       const next = syncFictionalDate(current.current);
-      if(next !== current.current) replace(next);
+      if (next !== current.current) replace(next);
     };
-    const timer = window.setInterval(tick,60000);
-    window.addEventListener('focus',tick);
-    return () => { window.clearInterval(timer); window.removeEventListener('focus',tick); };
-  },[ready,writable,replace]);
+    const timer = window.setInterval(tick, 60000);
+    window.addEventListener("focus", tick);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", tick);
+    };
+  }, [ready, writable, replace]);
   useEffect(() => {
     if (!ready || !writable) return;
     try {

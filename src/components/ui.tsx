@@ -247,16 +247,26 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
     </p>
   ) : null;
 }
-export function LockedReason({ reason }: { reason: string }) {
+export function LockedReason({
+  reason,
+  locked = true,
+}: {
+  reason: string;
+  locked?: boolean;
+}) {
   return (
     <div className="locked-reason">
       <span className="eyebrow">
-        <LockKeyhole size={13} /> Kayıtlı gerekçen · kilitli
+        <LockKeyhole size={13} />{" "}
+        {locked
+          ? "Kayıtlı gerekçen · kilitli"
+          : "Gerekçe taslağın · henüz onaylanmadı"}
       </span>
       <blockquote>“{reason}”</blockquote>
       <p>
-        Gerekçen değiştirilemez. Yeni düşüncelerini zaman damgalı not olarak
-        ekleyebilirsin.
+        {locked
+          ? "Gerekçen değiştirilemez. Yeni düşüncelerini zaman damgalı not olarak ekleyebilirsin."
+          : "Onaydan sonra kilitlenecek. Şimdi Gerekçeye dön ile düzenleyebilirsin."}
       </p>
     </div>
   );

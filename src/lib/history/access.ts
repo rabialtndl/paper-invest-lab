@@ -139,7 +139,12 @@ function metrics(
       ? (income[3] / revenue[3]) * 100
       : null;
   const combined = asOfFilings([...annual, ...quarterly], asOf),
-    debt = combined.filter(r=>r[0]==='long_term_debt').toReversed().find(d=>combined.some(e=>e[0]==='equity'&&e[1]===d[1]&&e[3]!==0));
+    debt = combined
+      .filter((r) => r[0] === "long_term_debt")
+      .toReversed()
+      .find((d) =>
+        combined.some((e) => e[0] === "equity" && e[1] === d[1] && e[3] !== 0),
+      );
   const equity = combined.find((r) => r[0] === "equity" && r[1] === debt?.[1]);
   const ratio = debt && equity && equity[3] !== 0 ? debt[3] / equity[3] : null;
   const eps = trailingEPS(annual, quarterly);

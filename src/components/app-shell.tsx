@@ -6,7 +6,8 @@ import { BookOpen, ChartNoAxesCombined, House, Wallet } from "lucide-react";
 import { useLab } from "@/lib/store";
 import { ErrorMessage, Logo } from "./ui";
 export function AppShell({ children }: { children: ReactNode }) {
-  const { state, market, ready, error, loading, editingBlocked, switchMode } = useLab(),
+  const { state, market, ready, error, loading, editingBlocked, switchMode } =
+      useLab(),
     path = usePathname(),
     router = useRouter();
   const needsOnboarding = ready && !state.user?.onboardingComplete;
@@ -32,9 +33,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
     );
-  if (
-    editingBlocked
-  ) return <div className="app"><main className="content"><h1 className="mt-8">Deneme alanı başka sekmede</h1><ErrorMessage>{error}</ErrorMessage><button className="button" onClick={()=>window.location.reload()}>Yeniden dene</button></main></div>;
+  if (editingBlocked)
+    return (
+      <div className="app">
+        <main className="content">
+          <h1 className="mt-8">Deneme alanı başka sekmede</h1>
+          <ErrorMessage>{error}</ErrorMessage>
+          <button className="button" onClick={() => window.location.reload()}>
+            Yeniden dene
+          </button>
+        </main>
+      </div>
+    );
   if (
     market.dataMode !== state.dataMode ||
     market.asOf !== state.account.simulationDate
