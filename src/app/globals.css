@@ -4,6 +4,218 @@
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
 
+/* Strategy Lab is independent of account/position styling and state. */
+.lab-builder {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+.lab-builder .field {
+  margin: 0;
+}
+.lab-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lab-form-grid > * {
+  min-width: 0;
+}
+.lab-form-grid input,
+.lab-form-grid select {
+  width: 100%;
+}
+.lab-signals {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.lab-signals legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.lab-signals label {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eeeff1;
+  align-items: flex-start;
+}
+.lab-signals input {
+  accent-color: #4b57e8;
+  margin-top: 4px;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+}
+.lab-signals small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.lab-counters {
+  display: grid;
+  gap: 5px;
+  margin: 20px 0;
+  color: #6b7178;
+  font-size: 12px;
+}
+.lab-counters strong {
+  color: #111315;
+}
+.lab-rule-summary {
+  margin: 20px 0;
+}
+.lab-rule-summary div {
+  padding: 12px 0;
+  border-bottom: 1px solid #eeeff1;
+}
+.lab-rule-summary dt {
+  color: #6b7178;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.lab-rule-summary dd {
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.5;
+}
+.lab-locked {
+  padding: 14px 0;
+  font-size: 12px;
+  color: #6b7178;
+}
+.lab-mode-control {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0;
+}
+.lab-mode-control .button {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.lab-metric-head,
+.lab-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.lab-metric-head {
+  padding: 12px 0;
+  align-items: end;
+  border-bottom: 1px solid #eeeff1;
+}
+.lab-metric-head > span,
+.lab-metric > span {
+  text-align: right;
+  font-size: 12px;
+}
+.lab-metric {
+  padding: 15px 0;
+  border-bottom: 1px solid #eeeff1;
+  align-items: start;
+}
+.lab-metric strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lab-metric small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.lab-chart {
+  margin: 16px 0;
+}
+.lab-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.lab-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #6b7178;
+}
+.lab-legend {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  font-size: 12px;
+}
+.lab-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lab-legend strong {
+  margin-left: auto;
+}
+.lab-legend i {
+  width: 14px;
+  height: 2px;
+}
+.lab-small-table > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eeeff1;
+  font-size: 11px;
+}
+.lab-small-table > div > :not(:first-child) {
+  text-align: right;
+}
+.lab-bias {
+  margin: 28px 0;
+  padding: 20px 16px;
+  background: #f6f7f9;
+  border-radius: 16px;
+}
+.lab-bias h2 {
+  margin-top: 6px;
+}
+.lab-bias h3 {
+  margin: 20px 0 8px;
+  font-size: 14px;
+}
+.lab-bias p:not(.eyebrow) {
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.lab-actions {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.lab-note {
+  padding: 16px 0;
+  border-bottom: 1px solid #eeeff1;
+  overflow-wrap: anywhere;
+}
+.lab-benchmark-metrics {
+  margin: 20px 0;
+}
+.lab-benchmark-metrics h3 {
+  margin: 20px 0 10px;
+}
+.lab-detail-metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 12px;
+  border-bottom: 1px solid #eeeff1;
+}
+
 :root {
   --bg: #fff;
   --surface: #f6f7f9;
