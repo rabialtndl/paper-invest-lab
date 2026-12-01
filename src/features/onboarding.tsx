@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button, DataBadge, ErrorMessage, Field, Logo } from "@/components/ui";
@@ -23,10 +23,11 @@ export function OnboardingScreen() {
   const choose = (mode: DataMode) => {
     if (mode !== state.dataMode) {
       switchMode(mode);
-      setStart("2022-01-03");
-      setStep(1);
     }
   };
+  useEffect(() => {
+    if (state.user?.onboardingComplete) router.replace("/");
+  }, [state.user?.onboardingComplete, router]);
   const create = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -38,6 +39,7 @@ export function OnboardingScreen() {
       return;
     }
     update((s) => {
+      if (s.user) return s;
       s.user = {
         id: newId(),
         name: name.trim(),
@@ -56,7 +58,7 @@ export function OnboardingScreen() {
     try {
       if (state.dataMode === "history") await setStartDate(start);
       update((s) => {
-        if (s.user) {
+        if (s.user && !s.user.onboardingComplete) {
           s.user.onboardingComplete = true;
           s.user.experience = skip ? undefined : experience || undefined;
           s.user.goal = skip ? undefined : goal || undefined;
@@ -70,6 +72,12 @@ export function OnboardingScreen() {
       setBusy(false);
     }
   };
+  if (state.user?.onboardingComplete)
+    return (
+      <Link href="/" className="button mt-8">
+        Deneme alanına dön
+      </Link>
+    );
   return (
     <div className="onboarding">
       <div className="top">

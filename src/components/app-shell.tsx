@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
 import { BookOpen, ChartNoAxesCombined, House, Wallet } from "lucide-react";
 import { useLab } from "@/lib/store";
 import { ErrorMessage, Logo } from "./ui";
@@ -10,7 +10,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       useLab(),
     path = usePathname(),
     router = useRouter();
-  const needsOnboarding = ready && !editingBlocked && !state.user?.onboardingComplete;
+  const needsOnboarding =
+    ready && !editingBlocked && !state.user?.onboardingComplete;
   useEffect(() => {
     if (
       needsOnboarding &&
@@ -76,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app">
       <main className="content" id="main">
         {error && <ErrorMessage>{error}</ErrorMessage>}
-        {children}
+        <Fragment key={state.dataMode}>{children}</Fragment>
       </main>
       {!full && !needsOnboarding && (
         <nav className="bottom-nav" aria-label="Ana gezinme">
