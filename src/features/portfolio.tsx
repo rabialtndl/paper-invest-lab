@@ -347,21 +347,10 @@ export function DecisionScreen({ id }: { id: string }) {
             ? "Satılan lotların gerçekleşen düzeltilmiş getirisi."
             : "Satılan lotların sonucu ile kalan lotların bugünkü düzeltilmiş değeri birlikte gösterilir."}
         </p>
-        <Row
-          title={
-            state.dataMode === "fictional"
-              ? "Kurgusal karşılaştırma endeksi"
-              : "40 hisse · eşit ağırlıklı karşılaştırma"
-          }
-          value={average === null ? "Veri yok" : percent(average)}
-        />
-        <p>
-          {state.dataMode === "fictional"
-            ? "Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez."
-            : "Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir."}{" "}
-          {dateLabel(trade.dataDate)} –{" "}
-          {dateLabel(state.account.simulationDate)}
-        </p>
+        {decision.side==='buy'&&<><Row
+          title={state.dataMode==='fictional'?'Kurgusal karşılaştırma endeksi':'40 hisse · eşit ağırlıklı karşılaştırma'}
+          value={average===null?'Veri yok':percent(average)}
+        /><p>{state.dataMode==='fictional'?'Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez.':'Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir.'} {dateLabel(trade.dataDate)} – {dateLabel(state.account.simulationDate)}</p></>}
       </section>
       <section className="evaluation-block quality">
         <span className="eyebrow">02 · NASIL KARAR VERDİM?</span>
