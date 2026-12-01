@@ -5,12 +5,36 @@ import { StockScreen } from "./market";
 import { useLab } from "@/lib/store";
 import { emptyState } from "@/lib/engine";
 import { historySnapshot, type HistoryCompany } from "@/lib/history/access";
+import { fictionalSnapshot } from "@/lib/fictional";
 vi.mock("@/lib/store", () => ({ useLab: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
 describe("Hisse Detay as of the simulation date", () => {
+  it("labels the fictional quote, chart and news dates with their scenario day", () => {
+    const date = "2026-01-12";
+    vi.mocked(useLab).mockReturnValue({
+      state: emptyState("fictional", date),
+      market: fictionalSnapshot(date),
+      ready: true,
+      loading: false,
+      editingBlocked: false,
+      error: "",
+      update: vi.fn(),
+      switchMode: vi.fn(),
+      confirm: vi.fn(),
+      advanceTime: vi.fn(),
+      setStartDate: vi.fn(),
+    });
+    const html = renderToStaticMarkup(<StockScreen ticker="KRDEN" />);
+    expect(html).toContain("Kurgusal veri");
+    expect(html).toContain("12 Ocak 2026 · Senaryo günü 5 / 180");
+    expect(html).toContain("5 Ocak 2026 · Senaryo günü 0 / 180");
+    expect(html).toContain("Kurgusal haber");
+    expect(html).not.toContain("16 Mart 2026");
+  });
+
   it("renders the empty news state and chart ending at the simulation date, never a future headline", () => {
     const raw = JSON.parse(
       readFileSync("src/generated/history/AAPL.json", "utf8"),

@@ -19,7 +19,7 @@ import {
   reasonError,
   quantityHeld,
   portfolioValue,
-  addDays,
+  reviewDateFor,
 } from "@/lib/engine";
 import { money, dateLabel, number, quantityUnit } from "@/lib/format";
 import type { Horizon, ReasonDraft, ReasonType, Side } from "@/lib/model";
@@ -196,7 +196,7 @@ export function TradeScreen({
           <Row
             title="Son kapanış fiyatı"
             value={money(company.quote.close, mode)}
-            detail={dateLabel(company.quote.date)}
+            detail={dateLabel(company.quote.date, state.dataMode)}
           />
           <Row
             title="Kullanılabilir sanal nakit"
@@ -240,7 +240,7 @@ export function TradeScreen({
                   .find((p) => p.ticker === ticker)
                   ?.lots.map((l) => (
                     <p key={l.decisionId}>
-                      {dateLabel(l.date)} · {l.quantity} açık{" "}
+                      {dateLabel(l.date, state.dataMode)} · {l.quantity} açık{" "}
                       {quantityUnit(mode)}
                     </p>
                   ))}
@@ -284,7 +284,14 @@ export function TradeScreen({
                 onChange={(e) => patchReason({ source: e.target.value })}
               />
             </Field>
-            <Field label="Değerlendirme vadesi (zorunlu)">
+            <Field
+              label="Değerlendirme vadesi (zorunlu)"
+              hint={
+                mode === "fictional"
+                  ? "Vade senaryonun sonunu aşarsa değerlendirme son işlem gününde açılır."
+                  : undefined
+              }
+            >
               <select
                 value={reason.horizon ?? ""}
                 onChange={(e) =>
@@ -332,8 +339,7 @@ export function TradeScreen({
                     onChange={(e) =>
                       patchReason({
                         checklistStatus: e.target.value as
-                          | "applied"
-                          | "skipped",
+                          "applied" | "skipped",
                       })
                     }
                   >
@@ -368,7 +374,12 @@ export function TradeScreen({
             <Row
               title="Değerlendirme tarihi"
               value={dateLabel(
-                addDays(state.account.simulationDate, reasonToShow.horizon!),
+                reviewDateFor(
+                  mode,
+                  state.account.simulationDate,
+                  reasonToShow.horizon!,
+                ),
+                mode,
               )}
             />
             <Row title="Güven düzeyi" value={`${reasonToShow.confidence}/5`} />
@@ -427,7 +438,7 @@ export function TradeDone({ id }: { id: string }) {
       />
       <Row
         title="Değerlendirme tarihi"
-        value={dateLabel(decision.reviewDate)}
+        value={dateLabel(decision.reviewDate, state.dataMode)}
       />
       {decision.side === "sell" && (
         <p className="notice">

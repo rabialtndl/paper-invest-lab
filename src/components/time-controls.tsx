@@ -5,13 +5,16 @@ import { useLab } from "@/lib/store";
 import { addDays, addMonth, isReady } from "@/lib/engine";
 import { dateLabel } from "@/lib/format";
 import { ErrorMessage } from "./ui";
+import { END_DATE } from "@/lib/history/access";
+import { FICTIONAL_END_DATE } from "@/lib/fictional-scenario";
 
 export function TimeControls() {
   const { state, advanceTime } = useLab(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  if (state.dataMode === "fictional" && process.env.NODE_ENV === "production")
-    return null;
+  const fictional = state.dataMode === "fictional";
+  const endDate = fictional ? FICTIONAL_END_DATE : END_DATE;
+  const ended = state.account.simulationDate >= endDate;
   const advance = async (kind: string) => {
     let date = state.account.simulationDate;
     if (kind === "day") date = addDays(date, 1);
@@ -42,10 +45,8 @@ export function TimeControls() {
     <div className="timeline-controls">
       <p className="flex items-center gap-2">
         <Clock3 size={13} />
-        {state.dataMode === "fictional"
-          ? "Geliştirici aracı · kurgusal zamanı ilerlet"
-          : "Simülasyon tarihi"}{" "}
-        · {dateLabel(state.account.simulationDate)}
+        Zamanı ilerlet ·{" "}
+        {dateLabel(state.account.simulationDate, state.dataMode)}
       </p>
       <div className="chips">
         {[
@@ -54,15 +55,26 @@ export function TimeControls() {
           ["month", "+1 ay"],
           ["review", "Sıradaki değerlendirmeye git"],
         ].map(([kind, label]) => (
-          <button key={kind} disabled={busy} onClick={() => void advance(kind)}>
+          <button
+            key={kind}
+            disabled={busy || ended}
+            onClick={() => void advance(kind)}
+          >
             {label}
           </button>
         ))}
       </div>
-      {state.dataMode === "history" && (
-        <p className="mt-3">
-          Tatil günleri bir sonraki işlem gününe ilerler. Veri sonu: 27 Kasım
-          2026.
+      <p className="mt-3">
+        {fictional
+          ? "Kurgusal senaryo. Hafta sonları bir sonraki senaryo gününe ilerler."
+          : "Tatil günleri bir sonraki işlem gününe ilerler."}{" "}
+        {fictional ? "Senaryo sonu" : "Veri sonu"}:{" "}
+        {dateLabel(endDate, state.dataMode)}.
+      </p>
+      {ended && (
+        <p className="notice">
+          {fictional ? "Senaryonun" : "Veri kopyasının"} sonuna ulaştın. Mevcut
+          kararlarını değerlendirebilirsin.
         </p>
       )}
       <ErrorMessage>{error}</ErrorMessage>

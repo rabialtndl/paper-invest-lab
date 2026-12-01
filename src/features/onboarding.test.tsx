@@ -7,7 +7,7 @@ import { fictionalSnapshot } from "@/lib/fictional";
 vi.mock("@/lib/store", () => ({ useLab: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 it("never presents profile creation or personalization forms for a completed workspace profile", () => {
-  const state = emptyState("fictional", "2026-01-01");
+  const state = emptyState("fictional", "2026-01-05");
   state.user = {
     id: "saved",
     name: "Kurgusal profil",
@@ -19,7 +19,7 @@ it("never presents profile creation or personalization forms for a completed wor
   };
   vi.mocked(useLab).mockReturnValue({
     state,
-    market: fictionalSnapshot("2026-01-01"),
+    market: fictionalSnapshot("2026-01-05"),
     ready: true,
     loading: false,
     editingBlocked: false,

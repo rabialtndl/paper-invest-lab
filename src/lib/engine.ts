@@ -8,6 +8,13 @@ import type {
   DecisionRecord,
 } from "./model";
 import { quantityUnit } from "./format";
+import { END_DATE, forwardTarget } from "./history/access";
+import {
+  FICTIONAL_START_DATE,
+  FICTIONAL_END_DATE,
+  FICTIONAL_SCENARIO_ID,
+  fictionalDate,
+} from "./fictional-scenario";
 
 export const moneyRound = (n: number) =>
   Math.round((n + Number.EPSILON) * 100) / 100;
@@ -28,20 +35,29 @@ export function addMonth(date: string) {
   d.setUTCDate(Math.min(day, last));
   return d.toISOString().slice(0, 10);
 }
-export const storageKey = (mode: DataMode) => `paper-invest-lab:v1:${mode}`;
-export function syncFictionalDate(
-  state: LabState,
-  today = new Date().toISOString().slice(0, 10),
-): LabState {
-  if (state.dataMode !== "fictional" || state.account.simulationDate >= today)
-    return state;
-  return { ...state, account: { ...state.account, simulationDate: today } };
+export const storageKey = (mode: DataMode) =>
+  mode === "history"
+    ? "paper-invest-lab:v1:history"
+    : `paper-invest-lab:v1:fictional:${FICTIONAL_SCENARIO_ID}`;
+
+export function forwardSimulationDate(state: LabState, requested: string) {
+  const target = forwardTarget(
+    state.account.simulationDate,
+    requested,
+    state.dataMode === "history" ? END_DATE : FICTIONAL_END_DATE,
+  );
+  return state.dataMode === "fictional" ? fictionalDate(target) : target;
+}
+
+export function reviewDateFor(mode: DataMode, date: string, horizon: number) {
+  const target = addDays(date, horizon);
+  return mode === "fictional"
+    ? fictionalDate(target > FICTIONAL_END_DATE ? FICTIONAL_END_DATE : target)
+    : target;
 }
 export function emptyState(
   mode: DataMode,
-  date = mode === "history"
-    ? "2022-01-03"
-    : new Date().toISOString().slice(0, 10),
+  date = mode === "history" ? "2022-01-03" : FICTIONAL_START_DATE,
 ): LabState {
   const balance = mode === "history" ? 10000 : 100000;
   return {
@@ -104,7 +120,6 @@ export function portfolioValue(state: LabState, market: MarketSnapshot) {
 }
 /** Closing-price buys earn nothing before purchase; today's sales still earn today's move. */
 export function dailyPortfolioPnl(state: LabState, market: MarketSnapshot) {
-  if (state.dataMode === "fictional") return 0; // fixed fictional closes
   return state.trades
     .filter((t) => t.side === "buy" && t.dataDate < market.asOf)
     .reduce((sum, buy) => {
@@ -245,7 +260,11 @@ export function confirmTrade(
         : 0,
     confirmedAt: now,
     simulationDate: state.account.simulationDate,
-    reviewDate: addDays(state.account.simulationDate, reason.horizon!),
+    reviewDate: reviewDateFor(
+      state.dataMode,
+      state.account.simulationDate,
+      reason.horizon!,
+    ),
     locked: true,
     notes: [],
     checklist: state.activeChecklist
@@ -318,6 +337,8 @@ export function decodeStored(raw: string, mode: DataMode): LabState {
     s.account?.dataMode !== mode ||
     !Number.isFinite(s.account.cash) ||
     !/^\d{4}-\d{2}-\d{2}$/.test(s.account.simulationDate) ||
+    (mode === "fictional" &&
+      fictionalDate(s.account.simulationDate) !== s.account.simulationDate) ||
     ![
       "positions",
       "trades",

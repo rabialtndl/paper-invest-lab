@@ -35,6 +35,7 @@ import {
 } from "@/lib/format";
 import { lessonForDecision } from "@/lib/lessons";
 import type { Evaluation } from "@/lib/model";
+import { fictionalDate } from "@/lib/fictional-scenario";
 
 export function PortfolioScreen() {
   const { state, market } = useLab(),
@@ -157,7 +158,7 @@ export function PortfolioScreen() {
                   <>
                     <span className="truncate block">{d.reason}</span>
                     <span>
-                      {dateLabel(d.simulationDate)} ·{" "}
+                      {dateLabel(d.simulationDate, state.dataMode)} ·{" "}
                       {d.side === "sell"
                         ? "Satış gerekçesi kayıtlı"
                         : isReady(state, d)
@@ -242,18 +243,19 @@ export function DecisionScreen({ id }: { id: string }) {
     })
     .filter((x): x is number => x !== null);
   const average =
-    state.dataMode === "fictional"
-      ? 0
-      : (market.comparisonByDate?.[trade.dataDate] ??
-        (comparison.length === 40
-          ? comparison.reduce((s, x) => s + x, 0) / 40
-          : null));
+    market.comparisonByDate?.[trade.dataDate] ??
+    (state.dataMode === "history" && comparison.length === 40
+      ? comparison.reduce((s, x) => s + x, 0) / 40
+      : null);
   const lesson = lessonForDecision(decision);
+  const reviewDate =
+    state.dataMode === "fictional"
+      ? fictionalDate(decision.reviewDate)
+      : decision.reviewDate;
   const remainingDays = Math.max(
     0,
     Math.ceil(
-      (Date.parse(decision.reviewDate) -
-        Date.parse(state.account.simulationDate)) /
+      (Date.parse(reviewDate) - Date.parse(state.account.simulationDate)) /
         86400000,
     ),
   );
@@ -312,15 +314,18 @@ export function DecisionScreen({ id }: { id: string }) {
       <Row
         title="İşlem"
         value={`${trade.quantity} ${quantityUnit(state.dataMode)} × ${money(trade.price, state.dataMode)}`}
-        detail={dateLabel(decision.simulationDate)}
+        detail={dateLabel(decision.simulationDate, state.dataMode)}
       />
-      <Row title="Fiyat verisinin tarihi" value={dateLabel(trade.dataDate)} />
+      <Row
+        title="Fiyat verisinin tarihi"
+        value={dateLabel(trade.dataDate, state.dataMode)}
+      />
       <Row title="Onay zamanı" value={timeLabel(decision.confirmedAt)} />
       <Row title="Gerekçe türü" value={decision.reasonType} />
       <Row
         title="Vade / değerlendirme tarihi"
         value={`${decision.horizon} gün`}
-        detail={dateLabel(decision.reviewDate)}
+        detail={dateLabel(decision.reviewDate, state.dataMode)}
       />
       <Row title="Güven düzeyi" value={`${decision.confidence}/5`} />
       {decision.source && (
@@ -381,10 +386,10 @@ export function DecisionScreen({ id }: { id: string }) {
             />
             <p>
               {state.dataMode === "fictional"
-                ? "Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez."
+                ? "Aynı dönemin kurgusal senaryo endeksi; bir gerçek endeksi temsil etmez."
                 : "Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir."}{" "}
-              {dateLabel(trade.dataDate)} –{" "}
-              {dateLabel(state.account.simulationDate)}
+              {dateLabel(trade.dataDate, state.dataMode)} –{" "}
+              {dateLabel(state.account.simulationDate, state.dataMode)}
             </p>
           </>
         )}
@@ -484,9 +489,13 @@ export function DecisionScreen({ id }: { id: string }) {
         decision.side === "buy" && (
           <p className="notice">
             <LockKeyhole size={16} className="mb-2" />
-            Öz değerlendirme {dateLabel(decision.reviewDate)} tarihinde veya
-            bağlı {state.dataMode === "history" ? "hisseleri" : "lotları"}{" "}
-            sattığında açılır. Gerekçene şimdi not ekleyebilirsin.
+            Öz değerlendirme {dateLabel(
+              decision.reviewDate,
+              state.dataMode,
+            )}{" "}
+            tarihinde veya bağlı{" "}
+            {state.dataMode === "history" ? "hisseleri" : "lotları"} sattığında
+            açılır. Gerekçene şimdi not ekleyebilirsin.
           </p>
         )
       )}

@@ -56,7 +56,7 @@ export function MarketScreen() {
       >
         <p className="muted text-xs mb-4">
           {market.companies.length} şirket · alfabetik liste ·{" "}
-          {dateLabel(state.account.simulationDate)}
+          {dateLabel(state.account.simulationDate, state.dataMode)}
         </p>
         {[...market.companies]
           .sort((a, b) => a.ticker.localeCompare(b.ticker))
@@ -163,10 +163,14 @@ export function StockScreen({ ticker }: { ticker: string }) {
           value={(company.quote.close / company.previousQuote.close - 1) * 100}
         />{" "}
         <span className="muted">
-          son işlem günü · {dateLabel(company.quote.date)}
+          son işlem günü · {dateLabel(company.quote.date, state.dataMode)}
         </span>
       </p>
-      <Chart series={series} cost={held ? cost / held : undefined} />
+      <Chart
+        series={series}
+        cost={held ? cost / held : undefined}
+        mode={state.dataMode}
+      />
       <div className="chips">
         {[
           [7, "1H"],
@@ -238,7 +242,8 @@ export function StockScreen({ ticker }: { ticker: string }) {
               <article className="reason-entry" key={d.id}>
                 <div className="flex justify-between gap-3">
                   <strong className="text-sm">
-                    {i + 1}. alım · {dateLabel(d.simulationDate)}
+                    {i + 1}. alım ·{" "}
+                    {dateLabel(d.simulationDate, state.dataMode)}
                   </strong>
                   <small>
                     {t.quantity} {quantityUnit(state.dataMode)}
@@ -252,7 +257,8 @@ export function StockScreen({ ticker }: { ticker: string }) {
                 <Link className="text-link" href={`/karar/${d.id}`}>
                   {isReady(state, d)
                     ? "Değerlendirme hazır"
-                    : "Kararı aç · " + dateLabel(d.reviewDate)}{" "}
+                    : "Kararı aç · " +
+                      dateLabel(d.reviewDate, state.dataMode)}{" "}
                   →
                 </Link>
               </article>
@@ -271,6 +277,26 @@ export function StockScreen({ ticker }: { ticker: string }) {
           </Info>
         ))}
       </Section>
+      {state.dataMode === "fictional" && (
+        <Section title="Kurgusal haberler">
+          {company.news.length ? (
+            company.news.map((news) => (
+              <article className="list-row" key={news.published}>
+                <span className="grow">
+                  <strong>{news.title}</strong>
+                  <small className="block mt-1">
+                    Kurgusal haber · {dateLabel(news.published, state.dataMode)}
+                  </small>
+                </span>
+              </article>
+            ))
+          ) : (
+            <p className="notice" data-testid="empty-news">
+              Bu senaryo gününe kadar yayımlanmış kurgusal haber yok.
+            </p>
+          )}
+        </Section>
+      )}
       {state.dataMode === "history" && (
         <Section title="Haberler">
           {company.news.length ? (
@@ -290,7 +316,7 @@ export function StockScreen({ ticker }: { ticker: string }) {
                   <span className="grow">
                     <strong>{ticker} hakkında yayımlanmış haber</strong>
                     <small className="block mt-1">
-                      {n.publisher} · {dateLabel(n.published)}
+                      {n.publisher} · {dateLabel(n.published, state.dataMode)}
                     </small>
                   </span>
                   <span className="text-link">Kaynak ↗</span>

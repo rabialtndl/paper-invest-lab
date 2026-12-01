@@ -16,6 +16,10 @@ import { useLab } from "@/lib/store";
 import { dateLabel, money } from "@/lib/format";
 import { START_MIN, START_MAX } from "@/lib/history/access";
 import type { DataMode } from "@/lib/model";
+import {
+  FICTIONAL_START_DATE,
+  FICTIONAL_END_DATE,
+} from "@/lib/fictional-scenario";
 
 export function SettingsScreen() {
   const { state, switchMode, setStartDate } = useLab(),
@@ -59,7 +63,7 @@ export function SettingsScreen() {
       />
       <Row
         title="Başlangıç tarihi"
-        value={dateLabel(state.account.initialDate)}
+        value={dateLabel(state.account.initialDate, state.dataMode)}
       />
       {state.dataMode === "history" && (
         <>
@@ -115,12 +119,41 @@ export function AboutScreen() {
       </p>
       <Section title="Veri kaynağı ve zaman">
         {state.dataMode === "fictional" ? (
-          <p className="stock-description">
-            Bu moddaki tüm şirketler, fiyatlar ve karşılaştırma endeksi
-            kurgusaldır. Fiyatlar sabit kurgusal kapanış verileridir; grafik
-            geçmişi öğretici bir örnektir. Bir gerçek piyasayı veya canlı veriyi
-            temsil etmez.
-          </p>
+          <>
+            <h3 className="mb-3">Kurgusal senaryo</h3>
+            <p className="stock-description">
+              Tüm şirketler, günlük kapanışlar, haberler ve karşılaştırma
+              endeksi öğrenme amacıyla önceden yazılmıştır; gerçek olay, canlı
+              veri veya fiyat tahmini değildir. Üç şirketin ve endeksin farklı
+              yolları yalnız seçili güne kadar gösterilir. Şirketlerin temel
+              verileri sabit kurgusal örneklerdir.
+            </p>
+            <p className="stock-description mt-4">
+              Başlangıç: {dateLabel(FICTIONAL_START_DATE, "fictional")}.
+              <br />
+              Bitiş: {dateLabel(FICTIONAL_END_DATE, "fictional")}.
+              <br />
+              Bu yazılı serilerde günlerin yaklaşık %43–45’i düşüş içerir;
+              hiçbir günlük hareketin mutlak değeri %10’u aşmaz. ANDMK ve
+              endekste yükselişin yanında kısa geri çekilmeler de vardır.
+              KRDEN’in kurgusal faiz artışına tepkisi tek günle sınırlı
+              değildir.
+            </p>
+            <p className="stock-description mt-4">
+              Zamanı yalnız sen ilerletirsin; gerçek takvim beklenmez. Hafta
+              sonları bir sonraki senaryo gününe geçer; gerçek borsa tatilleri
+              modellenmez. Günlük kapanıştan işlem yapılır. Vadesi senaryo
+              sonunu aşan kararlar son işlem gününde değerlendirmeye açılır.
+              Kurgusal endeks aynı dönemi karşılaştırır; yatırım önerisi
+              değildir.
+            </p>
+            <p className="stock-description mt-4">
+              Salt okunur görünüm fiyatları ve haberleri yalnız seçili senaryo
+              gününe kadar döndürür. Gelecek kayıtlar topluca tarayıcıya
+              gönderilmez. Yerel tarihi kasıtlı değiştirmeyi önleyen bir
+              güvenlik sınırı değildir.
+            </p>
+          </>
         ) : (
           <>
             <p className="stock-description">

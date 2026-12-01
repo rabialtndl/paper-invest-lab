@@ -13,10 +13,9 @@ import {
   decodeStored,
   emptyState,
   storageKey,
-  syncFictionalDate,
+  forwardSimulationDate,
 } from "./engine";
-import { fictionalSnapshot } from "./fictional";
-import { END_DATE, forwardTarget, validateStartDate } from "./history/access";
+import { validateStartDate } from "./history/access";
 import type { DataMode, LabState, MarketSnapshot } from "./model";
 
 interface ContextValue {
@@ -39,12 +38,11 @@ async function fetchSnapshot(
   start = false,
   signal?: AbortSignal,
 ): Promise<MarketSnapshot> {
-  if (state.dataMode === "fictional") return fictionalSnapshot(date);
   const references = [...new Set(state.trades.map((t) => t.dataDate))].join(
     ",",
   );
   const response = await fetch(
-    `/api/history?date=${date}&start=${start ? "1" : "0"}&references=${encodeURIComponent(references)}`,
+    `/api/${state.dataMode === "fictional" ? "fictional" : "history"}?date=${date}&start=${start ? "1" : "0"}&references=${encodeURIComponent(references)}`,
     { signal },
   );
   const data = await response.json();
@@ -56,9 +54,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState("");
-  const [market, setMarket] = useState<MarketSnapshot>(() =>
-    fictionalSnapshot(new Date().toISOString().slice(0, 10)),
-  );
+  const [market, setMarket] = useState<MarketSnapshot>(() => ({
+    dataMode: "fictional",
+    asOf: "",
+    companies: [],
+  }));
   const [writable, setWritable] = useState(false),
     [editingBlocked, setEditingBlocked] = useState(false);
   // This ref is changed only in events/async callbacks, never while rendering.
@@ -66,12 +66,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const current = useRef(state),
     epoch = useRef(0);
   const replace = useCallback((next: LabState) => {
-    // Fictional quotes are synchronous. Publish the matching date and market
-    // together so clock rollover never unmounts a form holding unsaved text.
-    if (next.dataMode === "fictional") {
-      setMarket(fictionalSnapshot(next.account.simulationDate));
-      setLoading(false);
-    }
     current.current = next;
     setState(next);
   }, []);
@@ -80,9 +74,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       epoch.current++;
       try {
         const raw = localStorage.getItem(storageKey(mode));
-        replace(
-          syncFictionalDate(raw ? decodeStored(raw, mode) : emptyState(mode)),
-        );
+        replace(raw ? decodeStored(raw, mode) : emptyState(mode));
         setWritable(true);
         setError("");
         localStorage.setItem("paper-invest-lab:mode", mode);
@@ -159,19 +151,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [load]);
   useEffect(() => {
     if (!ready || !writable) return;
-    const tick = () => {
-      const next = syncFictionalDate(current.current);
-      if (next !== current.current) replace(next);
-    };
-    const timer = window.setInterval(tick, 60000);
-    window.addEventListener("focus", tick);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", tick);
-    };
-  }, [ready, writable, replace]);
-  useEffect(() => {
-    if (!ready || !writable) return;
     try {
       localStorage.setItem(storageKey(state.dataMode), JSON.stringify(state));
     } catch {
@@ -184,7 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, ready, writable]);
   const references = state.trades.map((t) => t.dataDate).join(",");
   useEffect(() => {
-    if (!ready || state.dataMode === "fictional") return;
+    if (!ready) return;
     const abort = new AbortController(),
       before = current.current;
     queueMicrotask(() => {
@@ -245,11 +224,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const advanceTime = async (target: string) => {
     const before = current.current,
       requestEpoch = ++epoch.current;
-    target = forwardTarget(
-      before.account.simulationDate,
-      target,
-      before.dataMode === "history" ? END_DATE : undefined,
-    );
+    target = forwardSimulationDate(before, target);
     const data = await fetchSnapshot(before, target);
     if (epoch.current !== requestEpoch) return;
     if (data.asOf <= current.current.account.simulationDate)

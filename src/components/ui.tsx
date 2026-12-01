@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useLab } from "@/lib/store";
 import { dateLabel, money, percent } from "@/lib/format";
-import type { Company, Quote } from "@/lib/model";
+import type { Company, Quote, DataMode } from "@/lib/model";
 
 export function Logo() {
   return (
@@ -105,7 +105,7 @@ export function DataNote() {
     <p className="data-note">
       {state.dataMode === "history"
         ? "Statik ders verisi · canlı fiyat değil. Komisyon ve vergi uygulanmaz."
-        : "Kurgusal şirket ve fiyatlar. İşlemler son kurgusal kapanıştan gerçekleşir. Komisyon ve vergi uygulanmaz."}
+        : "Kurgusal senaryo. İşlemler seçili senaryo gününün kapanışından gerçekleşir. Komisyon ve vergi uygulanmaz."}
       <br />
       Sanal para kullanılır. Yatırım tavsiyesi değildir.
     </p>
@@ -288,7 +288,15 @@ export function Info({
     </details>
   );
 }
-export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
+export function Chart({
+  series,
+  cost,
+  mode,
+}: {
+  series: Quote[];
+  cost?: number;
+  mode: DataMode;
+}) {
   if (!series.length)
     return <p className="muted">Bu tarihte grafik verisi yok.</p>;
   const values = series.map((p) => p.close),
@@ -296,7 +304,10 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
     max = Math.max(...values, cost ?? 0) * 1.02;
   const y = (v: number) => 150 - ((v - min) / (max - min || 1)) * 130;
   const points = values
-    .map((v, i) => `${(i / Math.max(1, values.length - 1)) * 350},${y(v)}`)
+    .map(
+      (v, i) =>
+        `${values.length === 1 ? 175 : (i / (values.length - 1)) * 350},${y(v)}`,
+    )
     .join(" ");
   const up = values.at(-1)! >= values[0];
   return (
@@ -304,7 +315,7 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
       <svg
         viewBox="0 0 350 172"
         role="img"
-        aria-label={`${dateLabel(series[0].date)} – ${dateLabel(series.at(-1)!.date)} fiyat grafiği`}
+        aria-label={`${dateLabel(series[0].date, mode)} – ${dateLabel(series.at(-1)!.date, mode)} fiyat grafiği`}
       >
         <line x1="0" x2="350" y1="151" y2="151" className="chart-grid" />
         {cost !== undefined && (
@@ -325,15 +336,15 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
           strokeLinecap="round"
         />
         <circle
-          cx="350"
+          cx={values.length === 1 ? 175 : 350}
           cy={y(values.at(-1)!)}
           r="3"
           className={up ? "chart-point-up" : "chart-point-down"}
         />
       </svg>
       <figcaption>
-        <span>{dateLabel(series[0].date)}</span>
-        <span>{dateLabel(series.at(-1)!.date)}</span>
+        <span>{dateLabel(series[0].date, mode)}</span>
+        <span>{dateLabel(series.at(-1)!.date, mode)}</span>
       </figcaption>
     </figure>
   );
