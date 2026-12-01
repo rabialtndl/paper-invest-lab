@@ -10,7 +10,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       useLab(),
     path = usePathname(),
     router = useRouter();
-  const needsOnboarding = ready && !state.user?.onboardingComplete;
+  const needsOnboarding = ready && !editingBlocked && !state.user?.onboardingComplete;
   useEffect(() => {
     if (
       needsOnboarding &&
