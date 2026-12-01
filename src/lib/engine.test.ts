@@ -8,6 +8,7 @@ import {
   portfolioValue,
   reasonError,
   storageKey,
+  syncFictionalDate,
 } from "./engine";
 import { fictionalSnapshot } from "./fictional";
 import type { LabState } from "./model";
@@ -33,6 +34,13 @@ function draft(
   return state;
 }
 describe("Atomic paper trade and learning records", () => {
+  it('matures fictional reviews with the wall clock without rewinding developer time or historical replay',()=>{
+    const bought=confirmTrade(draft(),fictionalSnapshot('2026-01-01')).state;
+    expect(isReady(syncFictionalDate(bought,'2026-01-08'),bought.decisions[0])).toBe(true);
+    expect(bought.account.simulationDate).toBe('2026-01-01');
+    expect(syncFictionalDate(bought,'2025-12-31')).toBe(bought);
+    const history=emptyState('history');expect(syncFictionalDate(history,'2026-12-01')).toBe(history);
+  });
   it("requires a nonblank reason and review horizon at confirm, not only in the UI", () => {
     const state = draft(),
       market = fictionalSnapshot("2026-01-01");

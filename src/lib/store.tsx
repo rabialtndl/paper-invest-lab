@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { confirmTrade, decodeStored, emptyState, storageKey } from "./engine";
+import { confirmTrade, decodeStored, emptyState, storageKey, syncFictionalDate } from "./engine";
 import { fictionalSnapshot } from "./fictional";
 import { END_DATE, forwardTarget, validateStartDate } from "./history/access";
 import type { DataMode, LabState, MarketSnapshot } from "./model";
@@ -68,7 +68,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       epoch.current++;
       try {
         const raw = localStorage.getItem(storageKey(mode));
-        replace(raw ? decodeStored(raw, mode) : emptyState(mode));
+        replace(syncFictionalDate(raw ? decodeStored(raw, mode) : emptyState(mode)));
         setWritable(true);
         setError("");
         localStorage.setItem("paper-invest-lab:mode", mode);
@@ -123,6 +123,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       release?.();
     };
   }, [load]);
+  useEffect(() => {
+    if (!ready || !writable) return;
+    const tick = () => {
+      const next = syncFictionalDate(current.current);
+      if(next !== current.current) replace(next);
+    };
+    const timer = window.setInterval(tick,60000);
+    window.addEventListener('focus',tick);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus',tick); };
+  },[ready,writable,replace]);
   useEffect(() => {
     if (!ready || !writable) return;
     try {

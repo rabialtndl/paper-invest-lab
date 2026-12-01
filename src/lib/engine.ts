@@ -28,6 +28,10 @@ export function addMonth(date: string) {
   return d.toISOString().slice(0, 10);
 }
 export const storageKey = (mode: DataMode) => `paper-invest-lab:v1:${mode}`;
+export function syncFictionalDate(state: LabState, today = new Date().toISOString().slice(0,10)): LabState {
+  if(state.dataMode !== 'fictional' || state.account.simulationDate >= today) return state;
+  return {...state,account:{...state.account,simulationDate:today}};
+}
 export function emptyState(
   mode: DataMode,
   date = mode === "history"
