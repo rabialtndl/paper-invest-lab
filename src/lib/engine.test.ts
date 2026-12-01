@@ -9,6 +9,7 @@ import {
   reasonError,
   storageKey,
   syncFictionalDate,
+  dailyPortfolioPnl,
 } from "./engine";
 import { fictionalSnapshot } from "./fictional";
 import type { LabState } from "./model";
@@ -34,6 +35,27 @@ function draft(
   return state;
 }
 describe("Atomic paper trade and learning records", () => {
+  it('excludes same-day closing buys and keeps same-day sold lots in the daily return',()=>{
+    let market={...fictionalSnapshot('2026-01-01'),dataMode:'history' as const};
+    let state=confirmTrade(draft(emptyState('history','2026-01-01'),2),market).state;
+    market={...fictionalSnapshot('2026-01-04'),dataMode:'history'};
+    let company=market.companies.find(c=>c.ticker==='KRDEN')!;
+    company.quote.close=company.quote.adjustedClose=44.22;
+    company.previousQuote.close=company.previousQuote.adjustedClose=40.2;
+    state.account.simulationDate='2026-01-04';
+    state=draft(state,1);state.orderDraft!.price=44.22;
+    state=confirmTrade(state,market).state;
+    expect(dailyPortfolioPnl(state,market)).toBeCloseTo(8.04);
+    state=draft(state,2);state.orderDraft!.price=44.22;state.orderDraft!.side='sell';
+    state=confirmTrade(state,market).state;
+    expect(dailyPortfolioPnl(state,market)).toBeCloseTo(8.04);
+    state.account.simulationDate='2026-01-05';
+    market={...fictionalSnapshot('2026-01-05'),dataMode:'history'};
+    company=market.companies.find(c=>c.ticker==='KRDEN')!;
+    company.quote.adjustedClose=45;company.previousQuote.adjustedClose=44.22;
+    expect(dailyPortfolioPnl(state,market)).toBeCloseTo(.78);
+    expect(dailyPortfolioPnl(emptyState('fictional'),fictionalSnapshot('2026-01-05'))).toBe(0);
+  });
   it('matures fictional reviews with the wall clock without rewinding developer time or historical replay',()=>{
     const bought=confirmTrade(draft(),fictionalSnapshot('2026-01-01')).state;
     expect(isReady(syncFictionalDate(bought,'2026-01-08'),bought.decisions[0])).toBe(true);

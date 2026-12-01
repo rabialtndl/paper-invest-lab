@@ -18,6 +18,7 @@ import {
   portfolioValue,
   positionValue,
   quantityHeld,
+  dailyPortfolioPnl,
 } from "@/lib/engine";
 import { money, number } from "@/lib/format";
 import { lessons, lessonForDecision } from "@/lib/lessons";
@@ -38,15 +39,7 @@ export function HomeScreen() {
         (l) =>
           !state.lessonProgress.find((p) => p.lessonId === l.id)?.completedAt,
       ) ?? lessons[0]);
-  const daily = state.positions.reduce((sum, p) => {
-    const c = market.companies.find((c) => c.ticker === p.ticker);
-    if (!c) return sum;
-    return (
-      sum +
-      positionValue(state, market, p.ticker) *
-        (1 - c.previousQuote.adjustedClose / c.quote.adjustedClose)
-    );
-  }, 0);
+  const daily = dailyPortfolioPnl(state,market);
   return (
     <>
       <header className="home-header">
