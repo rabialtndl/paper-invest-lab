@@ -33,6 +33,8 @@ npm start
 
 Her modun profili, hesabı, emir/gerekçe taslağı, kararları, dersleri ve aramaları ayrı localStorage anahtarlarında tutulur (`paper-invest-lab:v1:fictional`, `paper-invest-lab:v1:history`). Gerçek kimlik doğrulaması, eşitleme ve bildirim yoktur. Haber başlıklarının Türkçe çevirisi yoktur; uygun tarihli kayıtlar kaynak bağlantısı olarak gösterilir. Kurgusal karşılaştırma sabittir (%0). Bu sınırlar arayüzde de açıklanır.
 
+Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yalnız bir düzenleme sekmesi açılır (Web Locks; güncel tarayıcı, HTTPS veya localhost). İkinci sekme veri yazmadan açıklama gösterir; ilk sekme kapatıldıktan sonra yenilenebilir.
+
 ## Kapsam
 
 | Var | Yok |

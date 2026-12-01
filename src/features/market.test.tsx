@@ -24,6 +24,7 @@ describe("Hisse Detay as of the simulation date", () => {
       market,
       ready: true,
       loading: false,
+      editingBlocked: false,
       error: "",
       update: vi.fn(),
       switchMode: vi.fn(),

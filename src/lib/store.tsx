@@ -18,6 +18,7 @@ interface ContextValue {
   market: MarketSnapshot;
   ready: boolean;
   loading: boolean;
+  editingBlocked: boolean;
   error: string;
   update: (fn: (state: LabState) => LabState) => void;
   switchMode: (mode: DataMode) => void;
@@ -52,7 +53,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [market, setMarket] = useState<MarketSnapshot>(() =>
     fictionalSnapshot(new Date().toISOString().slice(0, 10)),
   );
-  const [writable, setWritable] = useState(true);
+  const [writable, setWritable] = useState(false),
+    [editingBlocked, setEditingBlocked] = useState(false);
   // This ref is changed only in events/async callbacks, never while rendering.
   // It makes confirmation atomic even if navigation happens during its request.
   const current = useRef(state),
@@ -80,11 +82,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [replace],
   );
   useEffect(() => {
-    // Storage exists only after hydration. Defer the external read, leaving the
-    // server and first browser render identical; cleanup also handles StrictMode.
+    // Hold a single origin-wide editor lock. A stale second tab must never
+    // write its full snapshot over trades saved by the first tab.
     let active = true;
-    queueMicrotask(() => {
-      if (!active) return;
+    let release: (() => void) | undefined;
+    const initialize = () => {
       try {
         load(
           localStorage.getItem("paper-invest-lab:mode") === "history"
@@ -96,9 +98,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setError("Tarayıcı depolamasına erişilemiyor.");
       }
       setReady(true);
+    };
+    const block = (message: string) => {
+      setWritable(false); setEditingBlocked(true); setError(message); setReady(true);
+    };
+    queueMicrotask(() => {
+      if (!active) return;
+      if (!navigator.locks) {
+        block('Güvenli sekme sahipliği için güncel bir tarayıcı ve HTTPS veya localhost adresi gerekiyor. Bu sekmede kayıt değiştirilmiyor.');
+        return;
+      }
+      void navigator.locks.request('paper-invest-lab:editor', {ifAvailable:true}, async lock => {
+        if (!active) return;
+        if (!lock) {
+          block('Deneme alanın başka bir sekmede açık. Kayıt kaybını önlemek için bu sekmede düzenleme kapalı. Diğer sekmeyi kapatıp burayı yenileyebilirsin.');
+          return;
+        }
+        initialize();
+        await new Promise<void>(resolve => { release = resolve; });
+      }).catch(() => { if(active) block('Sekme sahipliği alınamadı. Bu sekmede kayıt değiştirilmiyor; sayfayı yenileyebilirsin.'); });
     });
     return () => {
       active = false;
+      release?.();
     };
   }, [load]);
   useEffect(() => {
@@ -220,6 +242,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         market,
         ready,
         loading,
+        editingBlocked,
         error,
         update,
         switchMode: load,
