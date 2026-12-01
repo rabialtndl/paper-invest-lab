@@ -271,6 +271,26 @@ export function StockScreen({ ticker }: { ticker: string }) {
           </Info>
         ))}
       </Section>
+      {state.dataMode === "fictional" && (
+        <Section title="Kurgusal haberler">
+          {company.news.length ? (
+            company.news.map((news) => (
+              <article className="list-row" key={news.published}>
+                <span className="grow">
+                  <strong>{news.title}</strong>
+                  <small className="block mt-1">
+                    Kurgusal haber · {dateLabel(news.published)}
+                  </small>
+                </span>
+              </article>
+            ))
+          ) : (
+            <p className="notice" data-testid="empty-news">
+              Bu senaryo gününe kadar yayımlanmış kurgusal haber yok.
+            </p>
+          )}
+        </Section>
+      )}
       {state.dataMode === "history" && (
         <Section title="Haberler">
           {company.news.length ? (

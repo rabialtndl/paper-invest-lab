@@ -129,6 +129,13 @@ export function OnboardingScreen() {
               : "ABD ders veri kopyası; canlı değil. $10.000 sanal bakiye."}{" "}
             Gerçek para kullanılmaz. Yatırım tavsiyesi değildir.
           </p>
+          {state.dataMode === "fictional" && (
+            <p className="notice mt-4">
+              Kurgusal senaryo 5 Ocak 2026, gün 0’dan başlar. Zamanı kendin
+              ilerletirsin. Önceki sabit fiyatlı denemelerin tarayıcıda korunur;
+              bu ayrı senaryoya taşınmaz.
+            </p>
+          )}
           <div className="bottom">
             <Button className="full" onClick={() => setStep(2)}>
               Başla <ArrowRight size={17} />

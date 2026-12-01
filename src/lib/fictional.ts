@@ -1,5 +1,9 @@
+import "server-only";
 import type { MarketSnapshot } from "./model";
+import scenario from "./fictional-scenario.json";
+import { fictionalDate, FICTIONAL_START_DATE } from "./fictional-scenario";
 
+// Server-only scenario facade. The client imports the calendar, never this data.
 const definitions = [
   {
     ticker: "ANDMK",
@@ -40,39 +44,39 @@ const definitions = [
     description:
       "Elektrik santralleri kuran ve işleten kurgusal bir şirket. Ürettiği elektriğin satışından gelir elde eder.",
   },
-];
-export function fictionalSnapshot(date: string): MarketSnapshot {
+] as const;
+export function fictionalSnapshot(date = FICTIONAL_START_DATE): MarketSnapshot {
+  const asOf = fictionalDate(date);
+  const end = scenario.dates.indexOf(asOf);
+  const visibleDates = scenario.dates.slice(0, end + 1);
+  const cutoff = `${asOf}T23:59:59.999Z`;
+  const index = scenario.closes.index;
   return {
     dataMode: "fictional",
-    asOf: date,
-    companies: definitions.map((c, i) => {
-      const series = Array.from({ length: 91 }, (_, n) => {
-        const d = new Date(`${date}T12:00:00Z`);
-        d.setUTCDate(d.getUTCDate() - 90 + n);
-        const close = Number(
-          (
-            c.price *
-            (1 - (90 - n) / 900 + Math.sin(n * 0.45 + i) * 0.015)
-          ).toFixed(2),
-        );
-        return {
-          date: d.toISOString().slice(0, 10),
-          close,
-          adjustedClose: close,
-        };
-      });
-      series[90] = { date, close: c.price, adjustedClose: c.price };
-      const previousQuote = {
-        date: series[89].date,
-        close: c.price / (1 + c.change / 100),
-        adjustedClose: c.price / (1 + c.change / 100),
-      };
+    asOf,
+    comparisonByDate: Object.fromEntries(
+      visibleDates.map((day, i) => [day, (index[end] / index[i] - 1) * 100]),
+    ),
+    companies: definitions.map((c) => {
+      const prices = scenario.closes[c.ticker];
+      const series = visibleDates.map((day, i) => ({
+        date: day,
+        close: prices[i],
+        adjustedClose: prices[i],
+      }));
+      const quote = series.at(-1)!;
+      const previousQuote = series.at(-2) ?? quote;
       return {
         ...c,
-        quote: series[90],
+        price: quote.close,
+        change: (quote.close / previousQuote.close - 1) * 100,
+        quote,
         previousQuote,
         series,
-        news: [],
+        news: scenario.news
+          .filter((n) => n.ticker === c.ticker && n.published <= cutoff)
+          .toReversed()
+          .map((n) => ({ ...n, publisher: "Kurgusal haber", url: "" })),
         metrics: [
           {
             label: "Satış büyümesi",

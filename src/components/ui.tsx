@@ -105,7 +105,7 @@ export function DataNote() {
     <p className="data-note">
       {state.dataMode === "history"
         ? "Statik ders verisi · canlı fiyat değil. Komisyon ve vergi uygulanmaz."
-        : "Kurgusal şirket ve fiyatlar. İşlemler son kurgusal kapanıştan gerçekleşir. Komisyon ve vergi uygulanmaz."}
+        : "Kurgusal senaryo. İşlemler seçili senaryo gününün kapanışından gerçekleşir. Komisyon ve vergi uygulanmaz."}
       <br />
       Sanal para kullanılır. Yatırım tavsiyesi değildir.
     </p>
@@ -296,7 +296,10 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
     max = Math.max(...values, cost ?? 0) * 1.02;
   const y = (v: number) => 150 - ((v - min) / (max - min || 1)) * 130;
   const points = values
-    .map((v, i) => `${(i / Math.max(1, values.length - 1)) * 350},${y(v)}`)
+    .map(
+      (v, i) =>
+        `${values.length === 1 ? 175 : (i / (values.length - 1)) * 350},${y(v)}`,
+    )
     .join(" ");
   const up = values.at(-1)! >= values[0];
   return (
@@ -325,7 +328,7 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
           strokeLinecap="round"
         />
         <circle
-          cx="350"
+          cx={values.length === 1 ? 175 : 350}
           cy={y(values.at(-1)!)}
           r="3"
           className={up ? "chart-point-up" : "chart-point-down"}

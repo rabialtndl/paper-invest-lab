@@ -19,7 +19,7 @@ import {
   reasonError,
   quantityHeld,
   portfolioValue,
-  addDays,
+  reviewDateFor,
 } from "@/lib/engine";
 import { money, dateLabel, number, quantityUnit } from "@/lib/format";
 import type { Horizon, ReasonDraft, ReasonType, Side } from "@/lib/model";
@@ -284,7 +284,14 @@ export function TradeScreen({
                 onChange={(e) => patchReason({ source: e.target.value })}
               />
             </Field>
-            <Field label="Değerlendirme vadesi (zorunlu)">
+            <Field
+              label="Değerlendirme vadesi (zorunlu)"
+              hint={
+                mode === "fictional"
+                  ? "Vade senaryonun sonunu aşarsa değerlendirme son işlem gününde açılır."
+                  : undefined
+              }
+            >
               <select
                 value={reason.horizon ?? ""}
                 onChange={(e) =>
@@ -368,7 +375,11 @@ export function TradeScreen({
             <Row
               title="Değerlendirme tarihi"
               value={dateLabel(
-                addDays(state.account.simulationDate, reasonToShow.horizon!),
+                reviewDateFor(
+                  mode,
+                  state.account.simulationDate,
+                  reasonToShow.horizon!,
+                ),
               )}
             />
             <Row title="Güven düzeyi" value={`${reasonToShow.confidence}/5`} />

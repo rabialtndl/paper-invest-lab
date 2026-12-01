@@ -242,12 +242,10 @@ export function DecisionScreen({ id }: { id: string }) {
     })
     .filter((x): x is number => x !== null);
   const average =
-    state.dataMode === "fictional"
-      ? 0
-      : (market.comparisonByDate?.[trade.dataDate] ??
-        (comparison.length === 40
-          ? comparison.reduce((s, x) => s + x, 0) / 40
-          : null));
+    market.comparisonByDate?.[trade.dataDate] ??
+    (state.dataMode === "history" && comparison.length === 40
+      ? comparison.reduce((s, x) => s + x, 0) / 40
+      : null);
   const lesson = lessonForDecision(decision);
   const remainingDays = Math.max(
     0,
@@ -381,7 +379,7 @@ export function DecisionScreen({ id }: { id: string }) {
             />
             <p>
               {state.dataMode === "fictional"
-                ? "Kurgusal karşılaştırma sabittir (%0); bir gerçek endeksi temsil etmez."
+                ? "Aynı dönemin kurgusal senaryo endeksi; bir gerçek endeksi temsil etmez."
                 : "Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir."}{" "}
               {dateLabel(trade.dataDate)} –{" "}
               {dateLabel(state.account.simulationDate)}

@@ -10,9 +10,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 it("does not benchmark a closed sale against returns earned after the sale", () => {
-  let state = emptyState("history", "2026-01-01");
+  let state = emptyState("history", "2026-01-05");
   const market = {
-    ...fictionalSnapshot("2026-01-01"),
+    ...fictionalSnapshot("2026-01-05"),
     dataMode: "history" as const,
   };
   state.orderDraft = {
@@ -20,7 +20,7 @@ it("does not benchmark a closed sale against returns earned after the sale", () 
     side: "buy",
     quantity: 1,
     price: 40.2,
-    dataDate: "2026-01-01",
+    dataDate: "2026-01-05",
   };
   const reason = {
     reasonType: "Diğer" as const,
@@ -37,7 +37,7 @@ it("does not benchmark a closed sale against returns earned after the sale", () 
     side: "sell",
     quantity: 1,
     price: 40.2,
-    dataDate: "2026-01-01",
+    dataDate: "2026-01-05",
   };
   state.reasonDraft = reason;
   const result = confirmTrade(state, market);
@@ -46,7 +46,7 @@ it("does not benchmark a closed sale against returns earned after the sale", () 
   const later = {
     ...fictionalSnapshot("2026-01-08"),
     dataMode: "history" as const,
-    comparisonByDate: { "2026-01-01": 50 },
+    comparisonByDate: { "2026-01-05": 50 },
   };
   vi.mocked(useLab).mockReturnValue({
     state,

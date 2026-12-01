@@ -115,12 +115,31 @@ export function AboutScreen() {
       </p>
       <Section title="Veri kaynağı ve zaman">
         {state.dataMode === "fictional" ? (
-          <p className="stock-description">
-            Bu moddaki tüm şirketler, fiyatlar ve karşılaştırma endeksi
-            kurgusaldır. Fiyatlar sabit kurgusal kapanış verileridir; grafik
-            geçmişi öğretici bir örnektir. Bir gerçek piyasayı veya canlı veriyi
-            temsil etmez.
-          </p>
+          <>
+            <h3 className="mb-3">Kurgusal senaryo</h3>
+            <p className="stock-description">
+              Tüm şirketler, günlük kapanışlar, haberler ve karşılaştırma
+              endeksi öğrenme amacıyla önceden yazılmıştır; gerçek olay, canlı
+              veri veya fiyat tahmini değildir. 5 Ocak–14 Eylül 2026 arasında,
+              0–180. senaryo işlem günlerini kapsar. Üç şirketin ve endeksin
+              farklı yolları yalnız seçili güne kadar gösterilir. Şirketlerin
+              temel verileri sabit kurgusal örneklerdir.
+            </p>
+            <p className="stock-description mt-4">
+              Zamanı yalnız sen ilerletirsin; gerçek takvim beklenmez. Hafta
+              sonları bir sonraki senaryo gününe geçer; gerçek borsa tatilleri
+              modellenmez. Günlük kapanıştan işlem yapılır. Vadesi senaryo
+              sonunu aşan kararlar son işlem gününde değerlendirmeye açılır.
+              Kurgusal endeks aynı dönemi karşılaştırır; yatırım önerisi
+              değildir.
+            </p>
+            <p className="stock-description mt-4">
+              Salt okunur görünüm fiyatları ve haberleri yalnız seçili senaryo
+              gününe kadar döndürür. Gelecek kayıtlar topluca tarayıcıya
+              gönderilmez. Yerel tarihi kasıtlı değiştirmeyi önleyen bir
+              güvenlik sınırı değildir.
+            </p>
+          </>
         ) : (
           <>
             <p className="stock-description">
