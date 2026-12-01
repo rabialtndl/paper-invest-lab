@@ -24,6 +24,12 @@ beforeAll(() => {
   sessions = manifest.sessions;
 });
 describe("No accidental look-ahead in the committed US history snapshot", () => {
+  it('uses the newest matched debt/equity period when the latest debt has no equity counterpart',()=>{
+    const unh=historySnapshot(raw,'2016-01-04').companies.find(c=>c.ticker==='UNH')!;
+    expect(unh.metrics[2].value).toBeCloseTo(15378000000/33020000000);
+    expect(unh.metrics[2].explanation).toContain('2015-06-30');
+    expect(unh.metrics[2].explanation).not.toContain('2015-09-30');
+  });
   it("cannot reach the 2022-01-04 AAPL price or FY2022 annual figures at 2022-01-03", () => {
     const aapl = raw.find((c) => c.ticker === "AAPL")!;
     expect(aapl.prices.some((p) => p[0] === "2022-01-04")).toBe(true);

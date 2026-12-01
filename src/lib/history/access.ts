@@ -67,9 +67,6 @@ export function asOfFilings(
 }
 const daysBetween = (a: string, b: string) =>
   (Date.parse(b) - Date.parse(a)) / 86400000;
-function latestConcept(rows: FundamentalRow[], concept: string) {
-  return rows.filter((r) => r[0] === concept).at(-1);
-}
 export function trailingEPS(
   annual: FundamentalRow[],
   quarterly: FundamentalRow[],
@@ -142,7 +139,7 @@ function metrics(
       ? (income[3] / revenue[3]) * 100
       : null;
   const combined = asOfFilings([...annual, ...quarterly], asOf),
-    debt = latestConcept(combined, "long_term_debt");
+    debt = combined.filter(r=>r[0]==='long_term_debt').toReversed().find(d=>combined.some(e=>e[0]==='equity'&&e[1]===d[1]&&e[3]!==0));
   const equity = combined.find((r) => r[0] === "equity" && r[1] === debt?.[1]);
   const ratio = debt && equity && equity[3] !== 0 ? debt[3] / equity[3] : null;
   const eps = trailingEPS(annual, quarterly);
