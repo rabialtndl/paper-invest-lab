@@ -1,0 +1,41 @@
+ticker,name,sector
+AAPL,Apple Inc.,Information Technology
+AMZN,Amazon,Consumer Discretionary
+BA,Boeing,Industrials
+BAC,Bank of America,Financials
+CAT,Caterpillar Inc.,Industrials
+COST,Costco,Consumer Staples
+CVX,Chevron Corporation,Energy
+DIS,Walt Disney Company (The),Communication Services
+DUK,Duke Energy,Utilities
+F,Ford Motor Company,Consumer Discretionary
+GE,GE Aerospace,Industrials
+GM,General Motors,Consumer Discretionary
+GOOGL,Alphabet Inc. (Class A),Communication Services
+GS,Goldman Sachs,Financials
+HD,Home Depot (The),Consumer Discretionary
+INTC,Intel,Information Technology
+JNJ,Johnson & Johnson,Health Care
+JPM,JPMorgan Chase,Financials
+KO,Coca-Cola Company (The),Consumer Staples
+MA,Mastercard,Financials
+MCD,McDonald's,Consumer Discretionary
+META,Meta Platforms,Communication Services
+MRK,Merck & Co.,Health Care
+MSFT,Microsoft,Information Technology
+NEE,NextEra Energy,Utilities
+NFLX,Netflix,Communication Services
+NKE,"Nike, Inc.",Consumer Discretionary
+NVDA,Nvidia,Information Technology
+PEP,PepsiCo,Consumer Staples
+PFE,Pfizer,Health Care
+PYPL,PayPal,Financials
+SBUX,Starbucks,Consumer Discretionary
+T,AT&T,Communication Services
+TGT,Target Corporation,Consumer Staples
+TSLA,"Tesla, Inc.",Consumer Discretionary
+UNH,UnitedHealth Group,Health Care
+V,Visa Inc.,Financials
+VZ,Verizon,Communication Services
+WMT,Walmart,Consumer Staples
+XOM,ExxonMobil,Energy

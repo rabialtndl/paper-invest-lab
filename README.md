@@ -26,6 +26,7 @@ Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip 
 | [`architecture/`](architecture/) | Ürün Mimarisi v1: site haritası, sayfa hiyerarşisi, A–H akışları, P0/P1/P2 ([diyagramlar](architecture/diagrams.md)) |
 | [`design/`](design/) | V7 arayüz tasarımları (Ana Sayfa v3, Hisse Detay) ve arşiv |
 | [`simulation/`](simulation/) | Kurgusal veriyle hesap ve kuru prova scriptleri |
+| [`data/us-history/`](data/us-history/) | Prototipin "Gerçek geçmiş veriyle dene" modu için 40 ABD hissesinin geçmiş verisi (ders verisinden alt küme) |
 
 ## Dokümanlar
 
