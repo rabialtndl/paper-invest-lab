@@ -66,6 +66,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const current = useRef(state),
     epoch = useRef(0);
   const replace = useCallback((next: LabState) => {
+    // Fictional quotes are synchronous. Publish the matching date and market
+    // together so clock rollover never unmounts a form holding unsaved text.
+    if(next.dataMode==='fictional') {
+      setMarket(fictionalSnapshot(next.account.simulationDate));
+      setLoading(false);
+    }
     current.current = next;
     setState(next);
   }, []);
@@ -178,7 +184,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, ready, writable]);
   const references = state.trades.map((t) => t.dataDate).join(",");
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || state.dataMode === 'fictional') return;
     const abort = new AbortController(),
       before = current.current;
     queueMicrotask(() => {
