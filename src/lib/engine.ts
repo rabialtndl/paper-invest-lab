@@ -51,8 +51,8 @@ export function forwardSimulationDate(state: LabState, requested: string) {
 
 export function reviewDateFor(mode: DataMode, date: string, horizon: number) {
   const target = addDays(date, horizon);
-  return mode === "fictional" && target > FICTIONAL_END_DATE
-    ? FICTIONAL_END_DATE
+  return mode === "fictional"
+    ? fictionalDate(target > FICTIONAL_END_DATE ? FICTIONAL_END_DATE : target)
     : target;
 }
 export function emptyState(

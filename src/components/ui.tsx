@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useLab } from "@/lib/store";
 import { dateLabel, money, percent } from "@/lib/format";
-import type { Company, Quote } from "@/lib/model";
+import type { Company, Quote, DataMode } from "@/lib/model";
 
 export function Logo() {
   return (
@@ -288,7 +288,15 @@ export function Info({
     </details>
   );
 }
-export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
+export function Chart({
+  series,
+  cost,
+  mode,
+}: {
+  series: Quote[];
+  cost?: number;
+  mode: DataMode;
+}) {
   if (!series.length)
     return <p className="muted">Bu tarihte grafik verisi yok.</p>;
   const values = series.map((p) => p.close),
@@ -307,7 +315,7 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
       <svg
         viewBox="0 0 350 172"
         role="img"
-        aria-label={`${dateLabel(series[0].date)} – ${dateLabel(series.at(-1)!.date)} fiyat grafiği`}
+        aria-label={`${dateLabel(series[0].date, mode)} – ${dateLabel(series.at(-1)!.date, mode)} fiyat grafiği`}
       >
         <line x1="0" x2="350" y1="151" y2="151" className="chart-grid" />
         {cost !== undefined && (
@@ -335,8 +343,8 @@ export function Chart({ series, cost }: { series: Quote[]; cost?: number }) {
         />
       </svg>
       <figcaption>
-        <span>{dateLabel(series[0].date)}</span>
-        <span>{dateLabel(series.at(-1)!.date)}</span>
+        <span>{dateLabel(series[0].date, mode)}</span>
+        <span>{dateLabel(series.at(-1)!.date, mode)}</span>
       </figcaption>
     </figure>
   );

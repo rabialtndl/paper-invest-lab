@@ -196,7 +196,7 @@ export function TradeScreen({
           <Row
             title="Son kapanış fiyatı"
             value={money(company.quote.close, mode)}
-            detail={dateLabel(company.quote.date)}
+            detail={dateLabel(company.quote.date, state.dataMode)}
           />
           <Row
             title="Kullanılabilir sanal nakit"
@@ -240,7 +240,7 @@ export function TradeScreen({
                   .find((p) => p.ticker === ticker)
                   ?.lots.map((l) => (
                     <p key={l.decisionId}>
-                      {dateLabel(l.date)} · {l.quantity} açık{" "}
+                      {dateLabel(l.date, state.dataMode)} · {l.quantity} açık{" "}
                       {quantityUnit(mode)}
                     </p>
                   ))}
@@ -339,8 +339,7 @@ export function TradeScreen({
                     onChange={(e) =>
                       patchReason({
                         checklistStatus: e.target.value as
-                          | "applied"
-                          | "skipped",
+                          "applied" | "skipped",
                       })
                     }
                   >
@@ -380,6 +379,7 @@ export function TradeScreen({
                   state.account.simulationDate,
                   reasonToShow.horizon!,
                 ),
+                mode,
               )}
             />
             <Row title="Güven düzeyi" value={`${reasonToShow.confidence}/5`} />
@@ -438,7 +438,7 @@ export function TradeDone({ id }: { id: string }) {
       />
       <Row
         title="Değerlendirme tarihi"
-        value={dateLabel(decision.reviewDate)}
+        value={dateLabel(decision.reviewDate, state.dataMode)}
       />
       {decision.side === "sell" && (
         <p className="notice">

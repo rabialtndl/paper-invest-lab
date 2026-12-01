@@ -16,6 +16,10 @@ import { useLab } from "@/lib/store";
 import { dateLabel, money } from "@/lib/format";
 import { START_MIN, START_MAX } from "@/lib/history/access";
 import type { DataMode } from "@/lib/model";
+import {
+  FICTIONAL_START_DATE,
+  FICTIONAL_END_DATE,
+} from "@/lib/fictional-scenario";
 
 export function SettingsScreen() {
   const { state, switchMode, setStartDate } = useLab(),
@@ -59,7 +63,7 @@ export function SettingsScreen() {
       />
       <Row
         title="Başlangıç tarihi"
-        value={dateLabel(state.account.initialDate)}
+        value={dateLabel(state.account.initialDate, state.dataMode)}
       />
       {state.dataMode === "history" && (
         <>
@@ -120,10 +124,20 @@ export function AboutScreen() {
             <p className="stock-description">
               Tüm şirketler, günlük kapanışlar, haberler ve karşılaştırma
               endeksi öğrenme amacıyla önceden yazılmıştır; gerçek olay, canlı
-              veri veya fiyat tahmini değildir. 5 Ocak–14 Eylül 2026 arasında,
-              0–180. senaryo işlem günlerini kapsar. Üç şirketin ve endeksin
-              farklı yolları yalnız seçili güne kadar gösterilir. Şirketlerin
-              temel verileri sabit kurgusal örneklerdir.
+              veri veya fiyat tahmini değildir. Üç şirketin ve endeksin farklı
+              yolları yalnız seçili güne kadar gösterilir. Şirketlerin temel
+              verileri sabit kurgusal örneklerdir.
+            </p>
+            <p className="stock-description mt-4">
+              Başlangıç: {dateLabel(FICTIONAL_START_DATE, "fictional")}.
+              <br />
+              Bitiş: {dateLabel(FICTIONAL_END_DATE, "fictional")}.
+              <br />
+              Bu yazılı serilerde günlerin yaklaşık %43–45’i düşüş içerir;
+              hiçbir günlük hareketin mutlak değeri %10’u aşmaz. ANDMK ve
+              endekste yükselişin yanında kısa geri çekilmeler de vardır.
+              KRDEN’in kurgusal faiz artışına tepkisi tek günle sınırlı
+              değildir.
             </p>
             <p className="stock-description mt-4">
               Zamanı yalnız sen ilerletirsin; gerçek takvim beklenmez. Hafta

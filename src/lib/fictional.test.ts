@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fictionalSnapshot } from "./fictional";
+import scenario from "./fictional-scenario.json";
+import { dateLabel } from "./format";
 import {
   fictionalDate,
   fictionalSessions,
@@ -15,6 +17,7 @@ import {
   forwardSimulationDate,
   isReady,
   portfolioValue,
+  reviewDateFor,
   storageKey,
 } from "./engine";
 
@@ -40,6 +43,71 @@ function buy(ticker: string) {
 }
 
 describe("Bounded authored fictional scenario", () => {
+  it.each(["ANDMK", "BGZSW", "KRDEN", "index"] as const)(
+    "%s has at least 30%% down days and no absolute single-session move above 10%%",
+    (ticker) => {
+      const prices = scenario.closes[ticker];
+      const changes = prices.slice(1).map((price, i) => price / prices[i] - 1);
+      expect(changes).toHaveLength(180);
+      expect(
+        changes.filter((r) => r < 0).length / changes.length,
+      ).toBeGreaterThanOrEqual(0.3);
+      expect(Math.max(...changes.map(Math.abs))).toBeLessThanOrEqual(0.1);
+    },
+  );
+
+  it.each(["ANDMK", "index"] as const)(
+    "%s drifts upward with 40–45%% down days, small daily noise and two short pullbacks",
+    (ticker) => {
+      const prices = scenario.closes[ticker];
+      const changes = prices.slice(1).map((price, i) => price / prices[i] - 1);
+      const downFraction = changes.filter((r) => r < 0).length / changes.length;
+      expect(downFraction).toBeGreaterThanOrEqual(0.4);
+      expect(downFraction).toBeLessThanOrEqual(0.45);
+      expect(Math.max(...changes.map(Math.abs))).toBeLessThanOrEqual(0.015);
+      const overall = prices.at(-1)! / prices[0] - 1;
+      expect(overall).toBeGreaterThanOrEqual(ticker === "ANDMK" ? 0.15 : 0.08);
+      expect(overall).toBeLessThanOrEqual(ticker === "ANDMK" ? 0.25 : 0.12);
+      for (const firstDay of [45, 115]) {
+        const pullback = prices[firstDay + 4] / prices[firstDay - 1] - 1;
+        expect(pullback).toBeGreaterThanOrEqual(-0.06);
+        expect(pullback).toBeLessThanOrEqual(-0.04);
+      }
+    },
+  );
+
+  it("stages the rate-hike loss across three sessions, then recovers partially and unevenly", () => {
+    const prices = scenario.closes.KRDEN;
+    expect(prices[5] / prices[4] - 1).toBeCloseTo(-0.07, 3);
+    expect(prices[7] / prices[4] - 1).toBeCloseTo(-0.12, 3);
+    expect(prices[5] / prices[0] - 1).toBeLessThan(-0.05);
+    expect(scenario.closes.index[5]).toBeLessThan(scenario.closes.index[4]);
+    expect(prices.at(-1)).toBeGreaterThan(prices[7]);
+    expect(Math.max(...prices.slice(8))).toBeLessThan(prices[4]);
+    const recoveryMoves = prices.slice(8).map((p, i) => p / prices[i + 7] - 1);
+    expect(recoveryMoves.some((r) => r < 0)).toBe(true);
+    expect(recoveryMoves.some((r) => r > 0)).toBe(true);
+    expect(Math.max(...recoveryMoves.map(Math.abs))).toBeLessThan(0.015);
+  });
+
+  it("labels fictional dates with their reachable scenario day without relabeling history", () => {
+    expect(dateLabel(FICTIONAL_START_DATE, "fictional")).toBe(
+      "5 Ocak 2026 · Senaryo günü 0 / 180",
+    );
+    expect(dateLabel("2026-01-12T09:00:00Z", "fictional")).toBe(
+      "12 Ocak 2026 · Senaryo günü 5 / 180",
+    );
+    expect(dateLabel(FICTIONAL_END_DATE, "fictional")).toContain(
+      "Senaryo günü 180 / 180",
+    );
+    expect(dateLabel("2022-01-03", "history")).toBe("3 Ocak 2022");
+    const weekendReview = reviewDateFor("fictional", "2026-01-15", 30);
+    expect(weekendReview).toBe("2026-02-16");
+    expect(dateLabel(weekendReview, "fictional")).toBe(
+      "16 Şubat 2026 · Senaryo günü 30 / 180",
+    );
+  });
+
   it("has 181 stable weekday closes, with complete and consistent quotes and charts", () => {
     const sessions = fictionalSessions();
     expect(sessions).toHaveLength(181);
@@ -86,7 +154,7 @@ describe("Bounded authored fictional scenario", () => {
       publisher: "Kurgusal haber",
       published: `${sessions[5]}T09:00:00Z`,
     });
-    expect(shock.quote.close / shock.previousQuote.close).toBeLessThan(0.8);
+    expect(shock.quote.close / shock.previousQuote.close).toBeCloseTo(0.93, 3);
     expect(
       fictionalSnapshot(FICTIONAL_END_DATE).companies.flatMap((c) => c.news),
     ).toHaveLength(5);
@@ -136,7 +204,10 @@ describe("Bounded authored fictional scenario", () => {
           (portfolioValue(reloaded, later) - state.account.startingBalance) *
             sign,
         ).toBeGreaterThan(0);
-        expect(later.comparisonByDate![FICTIONAL_START_DATE]).toBeCloseTo(0.4);
+        expect(later.comparisonByDate![FICTIONAL_START_DATE]).toBeCloseTo(
+          0.242,
+          3,
+        );
         expect(reloaded.decisions[0].reason).toBe(decision.reason);
         expect(reloaded.decisions[0].locked).toBe(true);
       } finally {

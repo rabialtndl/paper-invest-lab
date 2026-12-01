@@ -40,6 +40,7 @@ it("exposes all four fictional time controls in production, not a developer tool
   ])
     expect(html).toContain(label);
   expect(html).not.toContain("Geliştirici");
+  expect(html).toContain("5 Ocak 2026 · Senaryo günü 0 / 180");
   expect(html).not.toContain('disabled=""');
 });
 
@@ -47,6 +48,7 @@ it("clearly stops all four controls at the final fictional session", () => {
   fictional(FICTIONAL_END_DATE);
   const html = renderToStaticMarkup(<TimeControls />);
   expect(html).toContain("Senaryonun");
+  expect(html).toContain("14 Eylül 2026 · Senaryo günü 180 / 180");
   expect(html).toContain("sonuna ulaştın");
   expect(html.match(/disabled=""/g)).toHaveLength(4);
 });

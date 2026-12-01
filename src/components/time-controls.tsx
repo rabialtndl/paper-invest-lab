@@ -6,10 +6,7 @@ import { addDays, addMonth, isReady } from "@/lib/engine";
 import { dateLabel } from "@/lib/format";
 import { ErrorMessage } from "./ui";
 import { END_DATE } from "@/lib/history/access";
-import {
-  FICTIONAL_END_DATE,
-  fictionalSessions,
-} from "@/lib/fictional-scenario";
+import { FICTIONAL_END_DATE } from "@/lib/fictional-scenario";
 
 export function TimeControls() {
   const { state, advanceTime } = useLab(),
@@ -48,7 +45,8 @@ export function TimeControls() {
     <div className="timeline-controls">
       <p className="flex items-center gap-2">
         <Clock3 size={13} />
-        Zamanı ilerlet · {dateLabel(state.account.simulationDate)}
+        Zamanı ilerlet ·{" "}
+        {dateLabel(state.account.simulationDate, state.dataMode)}
       </p>
       <div className="chips">
         {[
@@ -68,9 +66,10 @@ export function TimeControls() {
       </div>
       <p className="mt-3">
         {fictional
-          ? `Kurgusal senaryo · ${fictionalSessions().indexOf(state.account.simulationDate)} / 180. işlem günü. Hafta sonları bir sonraki senaryo gününe ilerler.`
+          ? "Kurgusal senaryo. Hafta sonları bir sonraki senaryo gününe ilerler."
           : "Tatil günleri bir sonraki işlem gününe ilerler."}{" "}
-        {fictional ? "Senaryo sonu" : "Veri sonu"}: {dateLabel(endDate)}.
+        {fictional ? "Senaryo sonu" : "Veri sonu"}:{" "}
+        {dateLabel(endDate, state.dataMode)}.
       </p>
       {ended && (
         <p className="notice">

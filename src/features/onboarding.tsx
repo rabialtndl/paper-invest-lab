@@ -8,6 +8,8 @@ import { useLab } from "@/lib/store";
 import { newId } from "@/lib/engine";
 import { START_MIN, START_MAX } from "@/lib/history/access";
 import type { DataMode } from "@/lib/model";
+import { dateLabel } from "@/lib/format";
+import { FICTIONAL_START_DATE } from "@/lib/fictional-scenario";
 
 export function OnboardingScreen() {
   const { state, update, switchMode, setStartDate } = useLab(),
@@ -131,9 +133,10 @@ export function OnboardingScreen() {
           </p>
           {state.dataMode === "fictional" && (
             <p className="notice mt-4">
-              Kurgusal senaryo 5 Ocak 2026, gün 0’dan başlar. Zamanı kendin
-              ilerletirsin. Önceki sabit fiyatlı denemelerin tarayıcıda korunur;
-              bu ayrı senaryoya taşınmaz.
+              Kurgusal senaryo {dateLabel(FICTIONAL_START_DATE, "fictional")}{" "}
+              tarihinden başlar. Zamanı kendin ilerletirsin. Önceki sabit
+              fiyatlı denemelerin tarayıcıda korunur; bu ayrı senaryoya
+              taşınmaz.
             </p>
           )}
           <div className="bottom">
