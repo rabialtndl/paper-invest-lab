@@ -147,16 +147,19 @@ export function AboutScreen() {
       </Section>
       <Section title="Sanal işlem kuralları">
         <p className="stock-description">
-          Yalnız tam lotla işlem yapılır. Komisyon ve vergi uygulanmaz. Satışlar
-          en eski açık alımla eşleştirilir (FIFO). Gerekçe ve değerlendirme
-          vadesi olmadan işlem tamamlanmaz; onaylanan gerekçe değiştirilemez.
+          {state.dataMode === "history"
+            ? "Yalnız tam hisseyle"
+            : "Yalnız tam lotla"}{" "}
+          işlem yapılır. Komisyon ve vergi uygulanmaz. Satışlar en eski açık
+          alımla eşleştirilir (FIFO). Gerekçe ve değerlendirme vadesi olmadan
+          işlem tamamlanmaz; onaylanan gerekçe değiştirilemez.
         </p>
         {state.dataMode === "history" && (
           <p className="stock-description mt-4">
             İşlemler simülasyon gününün kapanış fiyatından yapılır. Değer ve
             getiri, alım gününden itibaren düzeltilmiş fiyat oranıyla
             hesaplanır; temettüler getiriye dahildir, nakde eklenmez. Satılan
-            lotların düzeltilmiş getiri farkı toplam değerde korunur;
+            hisselerin düzeltilmiş getiri farkı toplam değerde korunur;
             harcanabilir nakit değildir. Karşılaştırma, aynı dönemdeki 40
             hissenin getirilerinin eşit ağırlıklı ortalamasıdır; bir portföy
             önerisi değildir.

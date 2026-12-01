@@ -21,7 +21,7 @@ import {
   portfolioValue,
   addDays,
 } from "@/lib/engine";
-import { money, dateLabel, number } from "@/lib/format";
+import { money, dateLabel, number, quantityUnit } from "@/lib/format";
 import type { Horizon, ReasonDraft, ReasonType, Side } from "@/lib/model";
 
 const blankReason = (): ReasonDraft => ({
@@ -154,8 +154,13 @@ export function TradeScreen({
       </div>
       {step === "emir" && (
         <form onSubmit={onOrder}>
-          <h2>Kaç lot {side === "buy" ? "almak" : "satmak"} istiyorsun?</h2>
-          <p className="muted mt-2 text-xs">{company.name} · yalnız tam lot</p>
+          <h2>
+            Kaç {quantityUnit(mode)} {side === "buy" ? "almak" : "satmak"}{" "}
+            istiyorsun?
+          </h2>
+          <p className="muted mt-2 text-xs">
+            {company.name} · yalnız tam {quantityUnit(mode)}
+          </p>
           <div className="quantity-input">
             <button
               type="button"
@@ -168,7 +173,7 @@ export function TradeScreen({
               <Minus size={20} />
             </button>
             <input
-              aria-label="Lot adedi"
+              aria-label={mode === "history" ? "Hisse adedi" : "Lot adedi"}
               type="number"
               inputMode="numeric"
               min="1"
@@ -199,7 +204,7 @@ export function TradeScreen({
           />
           <Row
             title="Eldeki pozisyon"
-            value={`${number(quantityHeld(state, ticker), 0)} lot`}
+            value={`${number(quantityHeld(state, ticker), 0)} ${quantityUnit(mode)}`}
           />
           <Row
             title="Portföye oranı"
@@ -228,13 +233,15 @@ export function TradeScreen({
             {side === "sell" && (
               <div className="notice">
                 <strong>Bağlı alımlar · FIFO</strong>En eski açık alımdan
-                başlanır. Satılan lotlarla bağlı alımların değerlendirmesi erken
-                açılır.
+                başlanır. Satılan{" "}
+                {mode === "history" ? "hisselerle" : "lotlarla"} bağlı alımların
+                değerlendirmesi erken açılır.
                 {state.positions
                   .find((p) => p.ticker === ticker)
                   ?.lots.map((l) => (
                     <p key={l.decisionId}>
-                      {dateLabel(l.date)} · {l.quantity} açık lot
+                      {dateLabel(l.date)} · {l.quantity} açık{" "}
+                      {quantityUnit(mode)}
                     </p>
                   ))}
               </div>
@@ -353,7 +360,7 @@ export function TradeScreen({
             <h2>Kararına son bir bakış</h2>
             <Row
               title={`${ticker} · ${side === "buy" ? "Sanal alım" : "Sanal satış"}`}
-              detail={`${draft.quantity} lot × ${money(company.quote.close, mode)}`}
+              detail={`${draft.quantity} ${quantityUnit(mode)} × ${money(company.quote.close, mode)}`}
               value={money(draft.quantity * company.quote.close, mode)}
             />
             <LockedReason reason={reasonToShow.reason} locked={false} />

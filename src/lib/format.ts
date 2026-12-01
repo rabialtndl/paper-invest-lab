@@ -1,4 +1,6 @@
 import type { DataMode } from "./model";
+export const quantityUnit = (mode: DataMode) =>
+  mode === "history" ? "hisse" : "lot";
 export const money = (n: number, mode: DataMode = "fictional") =>
   new Intl.NumberFormat("tr-TR", {
     style: "currency",

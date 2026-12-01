@@ -20,7 +20,7 @@ import {
   quantityHeld,
   dailyPortfolioPnl,
 } from "@/lib/engine";
-import { money, number } from "@/lib/format";
+import { money, number, quantityUnit } from "@/lib/format";
 import { lessons, lessonForDecision } from "@/lib/lessons";
 
 export function HomeScreen() {
@@ -146,7 +146,7 @@ export function HomeScreen() {
                 key={p.ticker}
                 href={`/hisse/${p.ticker}`}
                 title={p.ticker}
-                detail={`${q} lot · ${money(market.companies.find((c) => c.ticker === p.ticker)!.quote.close, state.dataMode)}`}
+                detail={`${q} ${quantityUnit(state.dataMode)} · ${money(market.companies.find((c) => c.ticker === p.ticker)!.quote.close, state.dataMode)}`}
                 value={money(v, state.dataMode)}
                 subvalue={<Change value={(v / cost - 1) * 100} />}
                 icon={p.ticker.slice(0, 2)}

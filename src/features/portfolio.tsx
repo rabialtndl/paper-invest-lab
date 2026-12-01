@@ -25,7 +25,14 @@ import {
   positionValue,
   quantityHeld,
 } from "@/lib/engine";
-import { money, dateLabel, number, percent, timeLabel } from "@/lib/format";
+import {
+  money,
+  dateLabel,
+  number,
+  percent,
+  timeLabel,
+  quantityUnit,
+} from "@/lib/format";
 import { lessonForDecision } from "@/lib/lessons";
 import type { Evaluation } from "@/lib/model";
 
@@ -104,7 +111,7 @@ export function PortfolioScreen() {
                     key={p.ticker}
                     href={`/hisse/${p.ticker}`}
                     title={p.ticker}
-                    detail={`${q} lot · Ort. ${money(cost / q, state.dataMode)}`}
+                    detail={`${q} ${quantityUnit(state.dataMode)} · Ort. ${money(cost / q, state.dataMode)}`}
                     value={money(v, state.dataMode)}
                     subvalue={<Change value={(v / cost - 1) * 100} />}
                     icon={p.ticker.slice(0, 2)}
@@ -304,7 +311,7 @@ export function DecisionScreen({ id }: { id: string }) {
       <LockedReason reason={decision.reason} />
       <Row
         title="İşlem"
-        value={`${trade.quantity} lot × ${money(trade.price, state.dataMode)}`}
+        value={`${trade.quantity} ${quantityUnit(state.dataMode)} × ${money(trade.price, state.dataMode)}`}
         detail={dateLabel(decision.simulationDate)}
       />
       <Row title="Fiyat verisinin tarihi" value={dateLabel(trade.dataDate)} />
@@ -342,7 +349,7 @@ export function DecisionScreen({ id }: { id: string }) {
               className="text-link block mt-2"
               href={`/karar/${l.decisionId}`}
             >
-              Bağlı alım · {l.quantity} lot →
+              Bağlı alım · {l.quantity} {quantityUnit(state.dataMode)} →
             </Link>
           ))}
         </p>
@@ -355,8 +362,12 @@ export function DecisionScreen({ id }: { id: string }) {
         </div>
         <p>
           {decision.side === "sell"
-            ? "Satılan lotların gerçekleşen düzeltilmiş getirisi."
-            : "Satılan lotların sonucu ile kalan lotların bugünkü düzeltilmiş değeri birlikte gösterilir."}
+            ? state.dataMode === "history"
+              ? "Satılan hisselerin gerçekleşen düzeltilmiş getirisi."
+              : "Satılan lotların gerçekleşen düzeltilmiş getirisi."
+            : state.dataMode === "history"
+              ? "Satılan hisselerin sonucu ile kalan hisselerin bugünkü düzeltilmiş değeri birlikte gösterilir."
+              : "Satılan lotların sonucu ile kalan lotların bugünkü düzeltilmiş değeri birlikte gösterilir."}
         </p>
         {decision.side === "buy" && (
           <>
@@ -474,7 +485,8 @@ export function DecisionScreen({ id }: { id: string }) {
           <p className="notice">
             <LockKeyhole size={16} className="mb-2" />
             Öz değerlendirme {dateLabel(decision.reviewDate)} tarihinde veya
-            bağlı lotları sattığında açılır. Gerekçene şimdi not ekleyebilirsin.
+            bağlı {state.dataMode === "history" ? "hisseleri" : "lotları"}{" "}
+            sattığında açılır. Gerekçene şimdi not ekleyebilirsin.
           </p>
         )
       )}

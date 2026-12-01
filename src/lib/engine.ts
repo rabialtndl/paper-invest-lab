@@ -7,6 +7,7 @@ import type {
   Trade,
   DecisionRecord,
 } from "./model";
+import { quantityUnit } from "./format";
 
 export const moneyRound = (n: number) =>
   Math.round((n + Number.EPSILON) * 100) / 100;
@@ -142,7 +143,7 @@ export function orderError(
   )
     return "Bu tarihte kullanılabilir fiyat yok.";
   if (!Number.isSafeInteger(order.quantity) || order.quantity < 1)
-    return "En az 1 tam lot gir.";
+    return `En az 1 tam ${quantityUnit(state.dataMode)} gir.`;
   if (
     order.side === "buy" &&
     moneyRound(order.quantity * company.quote.close) > state.account.cash
@@ -152,7 +153,7 @@ export function orderError(
     order.side === "sell" &&
     order.quantity > quantityHeld(state, order.ticker)
   )
-    return "Eldeki lot sayısını aşamazsın.";
+    return `Eldeki ${quantityUnit(state.dataMode)} sayısını aşamazsın.`;
 }
 export function reasonError(
   reason: ReasonDraft,

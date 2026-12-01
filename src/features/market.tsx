@@ -18,7 +18,7 @@ import {
   Section,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { money, dateLabel, number } from "@/lib/format";
+import { money, dateLabel, number, quantityUnit } from "@/lib/format";
 import { isReady, positionValue, quantityHeld } from "@/lib/engine";
 import { matchesCompany } from "@/lib/search";
 
@@ -199,7 +199,7 @@ export function StockScreen({ ticker }: { ticker: string }) {
         {held ? (
           <>
             <Row
-              title={`${number(held, 0)} lot`}
+              title={`${number(held, 0)} ${quantityUnit(state.dataMode)}`}
               value={money(value, state.dataMode)}
               subvalue={
                 <Change
@@ -221,7 +221,8 @@ export function StockScreen({ ticker }: { ticker: string }) {
           </>
         ) : (
           <p className="notice">
-            Bu hissede sanal pozisyonun yok. Alım yaptığında lotların, ortalama
+            Bu hissede sanal pozisyonun yok. Alım yaptığında{" "}
+            {state.dataMode === "history" ? "hisselerin" : "lotların"}, ortalama
             maliyetin ve gerekçen burada görünür.
           </p>
         )}
@@ -239,7 +240,9 @@ export function StockScreen({ ticker }: { ticker: string }) {
                   <strong className="text-sm">
                     {i + 1}. alım · {dateLabel(d.simulationDate)}
                   </strong>
-                  <small>{t.quantity} lot</small>
+                  <small>
+                    {t.quantity} {quantityUnit(state.dataMode)}
+                  </small>
                 </div>
                 <span className="tag inline-block mt-3">{d.reasonType}</span>
                 <p>“{d.reason}”</p>
@@ -309,7 +312,7 @@ export function StockScreen({ ticker }: { ticker: string }) {
           </PillLink>
         ) : (
           <Button secondary disabled>
-            Satılacak lot yok
+            Satılacak {quantityUnit(state.dataMode)} yok
           </Button>
         )}
         <PillLink href={`/islem/${ticker}/buy/emir`}>Sanal al</PillLink>
