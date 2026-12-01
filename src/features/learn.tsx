@@ -94,6 +94,9 @@ export function LessonScreen({ id }: { id: string }) {
   useEffect(() => {
     if (lesson && !progress)
       update((s) => {
+        // Effects may replay in development; check the latest store, not the
+        // render's captured progress, before appending a persistent record.
+        if (s.lessonProgress.some((p) => p.lessonId === id)) return s;
         s.lessonProgress.push({
           lessonId: id,
           openedAt: new Date().toISOString(),
