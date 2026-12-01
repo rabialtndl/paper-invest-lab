@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hisse detay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:390px;height:{{frameH}};box-sizing:border-box;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#111315;position:relative">
+
+<header style="display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 8px;height:52px">
+<a href="AnaSayfa-v3.dc.html" aria-label="Geri" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a>
+<div style="display:flex">
+<button aria-label="Takip listesine ekle" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+<button aria-label="Fiyat alarmı" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M4 4l3 2.5M20 4l-3 2.5"/></svg></button>
+<button aria-label="Paylaş" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
+</div>
+</header>
+
+<section aria-label="Fiyat" style="padding:12px 20px 0">
+<h1 style="margin:0;font-size:22px;line-height:28px;font-weight:700">KRDEN</h1>
+<p style="margin:2px 0 0;font-size:14px;color:#6B7178">Karadeniz Enerji</p>
+<p style="font-variant-numeric:tabular-nums;margin:14px 0 0;display:flex;align-items:baseline;gap:10px"><span style="font-size:36px;line-height:42px;font-weight:600;letter-spacing:-0.01em">₺40,20</span><span style="font-size:16px;font-weight:600;color:#D93036">%−1,83</span></p>
+</section>
+
+<section aria-label="Fiyat grafiği" style="padding:20px 20px 0">
+<div style="position:relative;width:350px;height:190px">
+<svg width="350" height="190" viewBox="0 0 350 190" role="img" aria-label="Son bir ayın mum grafiği; fiyat 45 liradan 40,20 liraya düştü">
+<line x1="4.0" y1="30.1" x2="4.0" y2="38.3" stroke="#16A34A" stroke-width="1"/><rect x="1.8" y="35.6" width="4.4" height="1.2" fill="#16A34A"/><line x1="11.9" y1="31.1" x2="11.9" y2="41.3" stroke="#16A34A" stroke-width="1"/><rect x="9.7" y="32.6" width="4.4" height="4.2" fill="#16A34A"/><line x1="19.9" y1="31.6" x2="19.9" y2="42.4" stroke="#E5484D" stroke-width="1"/><rect x="17.7" y="33.2" width="4.4" height="7.5" fill="#E5484D"/><line x1="27.8" y1="35.8" x2="27.8" y2="40.8" stroke="#E5484D" stroke-width="1"/><rect x="25.7" y="37.8" width="4.4" height="1.2" fill="#E5484D"/><line x1="35.8" y1="27.4" x2="35.8" y2="37.9" stroke="#16A34A" stroke-width="1"/><rect x="33.6" y="32.4" width="4.4" height="1.7" fill="#16A34A"/><line x1="43.8" y1="14.7" x2="43.8" y2="39.5" stroke="#16A34A" stroke-width="1"/><rect x="41.6" y="21.6" width="4.4" height="14.8" fill="#16A34A"/><line x1="51.7" y1="21.9" x2="51.7" y2="38.0" stroke="#E5484D" stroke-width="1"/><rect x="49.5" y="25.1" width="4.4" height="6.4" fill="#E5484D"/><line x1="59.7" y1="25.3" x2="59.7" y2="40.7" stroke="#E5484D" stroke-width="1"/><rect x="57.5" y="30.7" width="4.4" height="6.4" fill="#E5484D"/><line x1="67.6" y1="31.8" x2="67.6" y2="43.5" stroke="#16A34A" stroke-width="1"/><rect x="65.4" y="33.3" width="4.4" height="7.7" fill="#16A34A"/><line x1="75.6" y1="24.9" x2="75.6" y2="39.0" stroke="#16A34A" stroke-width="1"/><rect x="73.4" y="28.2" width="4.4" height="5.8" fill="#16A34A"/><line x1="83.5" y1="23.0" x2="83.5" y2="35.8" stroke="#16A34A" stroke-width="1"/><rect x="81.3" y="29.4" width="4.4" height="1.2" fill="#16A34A"/><line x1="91.5" y1="24.1" x2="91.5" y2="41.5" stroke="#E5484D" stroke-width="1"/><rect x="89.3" y="28.8" width="4.4" height="5.7" fill="#E5484D"/><line x1="99.4" y1="23.4" x2="99.4" y2="38.3" stroke="#16A34A" stroke-width="1"/><rect x="97.2" y="31.1" width="4.4" height="5.3" fill="#16A34A"/><line x1="107.4" y1="26.7" x2="107.4" y2="39.6" stroke="#E5484D" stroke-width="1"/><rect x="105.2" y="28.8" width="4.4" height="6.4" fill="#E5484D"/><line x1="115.3" y1="27.4" x2="115.3" y2="50.5" stroke="#E5484D" stroke-width="1"/><rect x="113.2" y="33.7" width="4.4" height="11.8" fill="#E5484D"/><line x1="123.3" y1="29.5" x2="123.3" y2="52.3" stroke="#16A34A" stroke-width="1"/><rect x="121.1" y="35.3" width="4.4" height="11.9" fill="#16A34A"/><line x1="131.2" y1="27.9" x2="131.2" y2="43.2" stroke="#16A34A" stroke-width="1"/><rect x="129.1" y="34.7" width="4.4" height="1.2" fill="#16A34A"/><line x1="139.2" y1="31.7" x2="139.2" y2="42.2" stroke="#E5484D" stroke-width="1"/><rect x="137.0" y="33.2" width="4.4" height="3.2" fill="#E5484D"/><line x1="147.2" y1="25.3" x2="147.2" y2="43.3" stroke="#E5484D" stroke-width="1"/><rect x="145.0" y="32.0" width="4.4" height="8.3" fill="#E5484D"/><line x1="155.1" y1="37.5" x2="155.1" y2="52.3" stroke="#E5484D" stroke-width="1"/><rect x="152.9" y="38.8" width="4.4" height="9.3" fill="#E5484D"/><line x1="163.1" y1="50.0" x2="163.1" y2="63.9" stroke="#E5484D" stroke-width="1"/><rect x="160.9" y="51.5" width="4.4" height="6.0" fill="#E5484D"/><line x1="171.0" y1="56.1" x2="171.0" y2="71.5" stroke="#E5484D" stroke-width="1"/><rect x="168.8" y="59.8" width="4.4" height="4.7" fill="#E5484D"/><line x1="179.0" y1="60.1" x2="179.0" y2="77.1" stroke="#E5484D" stroke-width="1"/><rect x="176.8" y="65.0" width="4.4" height="5.0" fill="#E5484D"/><line x1="186.9" y1="55.7" x2="186.9" y2="70.7" stroke="#16A34A" stroke-width="1"/><rect x="184.7" y="58.7" width="4.4" height="8.1" fill="#16A34A"/><line x1="194.9" y1="47.6" x2="194.9" y2="89.4" stroke="#E5484D" stroke-width="1"/><rect x="192.7" y="55.2" width="4.4" height="32.1" fill="#E5484D"/><line x1="202.8" y1="87.0" x2="202.8" y2="114.0" stroke="#E5484D" stroke-width="1"/><rect x="200.7" y="89.7" width="4.4" height="19.9" fill="#E5484D"/><line x1="210.8" y1="110.6" x2="210.8" y2="119.7" stroke="#E5484D" stroke-width="1"/><rect x="208.6" y="111.7" width="4.4" height="4.0" fill="#E5484D"/><line x1="218.7" y1="107.6" x2="218.7" y2="129.9" stroke="#E5484D" stroke-width="1"/><rect x="216.6" y="115.1" width="4.4" height="9.0" fill="#E5484D"/><line x1="226.7" y1="117.4" x2="226.7" y2="128.2" stroke="#E5484D" stroke-width="1"/><rect x="224.5" y="123.1" width="4.4" height="3.6" fill="#E5484D"/><line x1="234.7" y1="113.6" x2="234.7" y2="130.7" stroke="#16A34A" stroke-width="1"/><rect x="232.5" y="120.6" width="4.4" height="3.6" fill="#16A34A"/><line x1="242.6" y1="119.7" x2="242.6" y2="140.1" stroke="#E5484D" stroke-width="1"/><rect x="240.4" y="121.5" width="4.4" height="13.2" fill="#E5484D"/><line x1="250.6" y1="136.1" x2="250.6" y2="152.8" stroke="#E5484D" stroke-width="1"/><rect x="248.4" y="138.6" width="4.4" height="12.0" fill="#E5484D"/><line x1="258.5" y1="153.4" x2="258.5" y2="157.4" stroke="#E5484D" stroke-width="1"/><rect x="256.3" y="154.6" width="4.4" height="1.2" fill="#E5484D"/><line x1="266.5" y1="155.2" x2="266.5" y2="170.1" stroke="#E5484D" stroke-width="1"/><rect x="264.3" y="156.5" width="4.4" height="6.6" fill="#E5484D"/><line x1="274.4" y1="155.1" x2="274.4" y2="169.7" stroke="#16A34A" stroke-width="1"/><rect x="272.2" y="157.9" width="4.4" height="8.4" fill="#16A34A"/><line x1="282.4" y1="152.7" x2="282.4" y2="169.1" stroke="#16A34A" stroke-width="1"/><rect x="280.2" y="159.5" width="4.4" height="1.7" fill="#16A34A"/><line x1="290.3" y1="156.8" x2="290.3" y2="161.5" stroke="#16A34A" stroke-width="1"/><rect x="288.2" y="158.5" width="4.4" height="1.2" fill="#16A34A"/><line x1="298.3" y1="153.7" x2="298.3" y2="162.8" stroke="#16A34A" stroke-width="1"/><rect x="296.1" y="160.4" width="4.4" height="1.2" fill="#16A34A"/><line x1="306.2" y1="151.7" x2="306.2" y2="165.4" stroke="#E5484D" stroke-width="1"/><rect x="304.1" y="156.3" width="4.4" height="7.0" fill="#E5484D"/><line x1="314.2" y1="150.1" x2="314.2" y2="175.3" stroke="#16A34A" stroke-width="1"/><rect x="312.0" y="154.7" width="4.4" height="12.8" fill="#16A34A"/><line x1="322.2" y1="139.8" x2="322.2" y2="156.6" stroke="#16A34A" stroke-width="1"/><rect x="320.0" y="142.7" width="4.4" height="10.3" fill="#16A34A"/><line x1="330.1" y1="135.5" x2="330.1" y2="155.3" stroke="#E5484D" stroke-width="1"/><rect x="327.9" y="140.2" width="4.4" height="8.7" fill="#E5484D"/><line x1="338.1" y1="143.1" x2="338.1" y2="159.1" stroke="#16A34A" stroke-width="1"/><rect x="335.9" y="149.7" width="4.4" height="1.7" fill="#16A34A"/><line x1="346.0" y1="130.0" x2="346.0" y2="153.6" stroke="#E5484D" stroke-width="1"/><rect x="343.8" y="133.4" width="4.4" height="16.8" fill="#E5484D"/>
+<line x1="0" y1="182" x2="350" y2="182" stroke="#D6D9DE" stroke-dasharray="2 4"/>
+</svg>
+<sc-if value="{{ pozisyonVar }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:40px;border-top:1.5px dashed #4B57E8;opacity:0.85"></div>
+<span style="position:absolute;right:0;top:46px;font-size:11px;font-weight:600;color:#4B57E8;background:#FFFFFF;padding:0 2px">Ort. maliyetin ₺45,09</span>
+</sc-if>
+</div>
+<svg width="350" height="36" viewBox="0 0 350 36" aria-hidden="true" style="display:block;margin-top:6px"><rect x="1.8" y="26.4" width="4.4" height="9.6" fill="#A7DDB9"/><rect x="9.7" y="21.7" width="4.4" height="14.3" fill="#A7DDB9"/><rect x="17.7" y="24.3" width="4.4" height="11.7" fill="#F4B4B6"/><rect x="25.7" y="29.5" width="4.4" height="6.5" fill="#F4B4B6"/><rect x="33.6" y="29.6" width="4.4" height="6.4" fill="#A7DDB9"/><rect x="41.6" y="25.5" width="4.4" height="10.5" fill="#A7DDB9"/><rect x="49.5" y="25.9" width="4.4" height="10.1" fill="#F4B4B6"/><rect x="57.5" y="18.9" width="4.4" height="17.1" fill="#F4B4B6"/><rect x="65.4" y="14.7" width="4.4" height="21.3" fill="#A7DDB9"/><rect x="73.4" y="22.8" width="4.4" height="13.2" fill="#A7DDB9"/><rect x="81.3" y="15.0" width="4.4" height="21.0" fill="#A7DDB9"/><rect x="89.3" y="14.2" width="4.4" height="21.8" fill="#F4B4B6"/><rect x="97.2" y="14.7" width="4.4" height="21.3" fill="#A7DDB9"/><rect x="105.2" y="24.2" width="4.4" height="11.8" fill="#F4B4B6"/><rect x="113.2" y="26.5" width="4.4" height="9.5" fill="#F4B4B6"/><rect x="121.1" y="26.4" width="4.4" height="9.6" fill="#A7DDB9"/><rect x="129.1" y="26.9" width="4.4" height="9.1" fill="#A7DDB9"/><rect x="137.0" y="26.7" width="4.4" height="9.3" fill="#F4B4B6"/><rect x="145.0" y="20.0" width="4.4" height="16.0" fill="#F4B4B6"/><rect x="152.9" y="15.6" width="4.4" height="20.4" fill="#F4B4B6"/><rect x="160.9" y="16.6" width="4.4" height="19.4" fill="#F4B4B6"/><rect x="168.8" y="22.3" width="4.4" height="13.7" fill="#F4B4B6"/><rect x="176.8" y="19.6" width="4.4" height="16.4" fill="#F4B4B6"/><rect x="184.7" y="17.2" width="4.4" height="18.8" fill="#A7DDB9"/><rect x="192.7" y="18.6" width="4.4" height="17.4" fill="#F4B4B6"/><rect x="200.7" y="9.4" width="4.4" height="26.6" fill="#F4B4B6"/><rect x="208.6" y="5.4" width="4.4" height="30.6" fill="#F4B4B6"/><rect x="216.6" y="7.5" width="4.4" height="28.5" fill="#F4B4B6"/><rect x="224.5" y="8.0" width="4.4" height="28.0" fill="#F4B4B6"/><rect x="232.5" y="12.4" width="4.4" height="23.6" fill="#A7DDB9"/><rect x="240.4" y="17.1" width="4.4" height="18.9" fill="#F4B4B6"/><rect x="248.4" y="17.4" width="4.4" height="18.6" fill="#F4B4B6"/><rect x="256.3" y="24.7" width="4.4" height="11.3" fill="#F4B4B6"/><rect x="264.3" y="17.2" width="4.4" height="18.8" fill="#F4B4B6"/><rect x="272.2" y="14.5" width="4.4" height="21.5" fill="#A7DDB9"/><rect x="280.2" y="23.7" width="4.4" height="12.3" fill="#A7DDB9"/><rect x="288.2" y="23.6" width="4.4" height="12.4" fill="#A7DDB9"/><rect x="296.1" y="14.9" width="4.4" height="21.1" fill="#A7DDB9"/><rect x="304.1" y="18.4" width="4.4" height="17.6" fill="#F4B4B6"/><rect x="312.0" y="27.3" width="4.4" height="8.7" fill="#A7DDB9"/><rect x="320.0" y="28.0" width="4.4" height="8.0" fill="#A7DDB9"/><rect x="327.9" y="27.6" width="4.4" height="8.4" fill="#F4B4B6"/><rect x="335.9" y="15.5" width="4.4" height="20.5" fill="#A7DDB9"/><rect x="343.8" y="17.1" width="4.4" height="18.9" fill="#F4B4B6"/></svg>
+<div style="display:flex;align-items:center;gap:4px;margin-top:14px">
+<div role="tablist" aria-label="Zaman aralığı" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;flex:1"><button role="tab" style="height:32px;border:0;border-radius:8px;background:transparent;font:500 13px Inter;color:#6B7178">1G</button><button role="tab" style="height:32px;border:0;border-radius:8px;background:transparent;font:500 13px Inter;color:#6B7178">1H</button><button role="tab" aria-selected="true" style="height:32px;border:0;border-radius:8px;background:#F1F2F4;font:600 13px Inter;color:#111315">1A</button><button role="tab" style="height:32px;border:0;border-radius:8px;background:transparent;font:500 13px Inter;color:#6B7178">3A</button><button role="tab" style="height:32px;border:0;border-radius:8px;background:transparent;font:500 13px Inter;color:#6B7178">1Y</button><button role="tab" style="height:32px;border:0;border-radius:8px;background:transparent;font:500 13px Inter;color:#6B7178">5Y</button></div>
+<button aria-label="Grafik türünü değiştir" style="width:36px;height:36px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg></button>
+<button aria-label="Grafiği büyüt" style="width:40px;height:40px;border:1px solid #E6E8EC;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+</div>
+</section>
+
+<section aria-label="Sanal pozisyonum" style="margin-top:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:44px"><h2 style="margin:0;font-size:18px;font-weight:700">Sanal pozisyonum</h2><a href="#" style="font-size:14px;font-weight:600;color:#4B57E8;text-decoration:none">İşlemler</a></div>
+<sc-if value="{{ pozisyonVar }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:56px;border-bottom:1px solid #EEEFF1;border-top:1px solid #EEEFF1">
+<span style="font-size:15px;font-weight:700">158 lot</span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-variant-numeric:tabular-nums;font-size:15px;font-weight:700">₺6.351,60</span><span style="font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;color:#D93036">−₺772,62 (%−10,84)</span></span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Ortalama maliyet<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A8AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">₺45,09</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Toplam maliyet</span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">₺7.124,22</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Bugünkü değişim</span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:#D93036">−₺118,50 (%−1,83)</span></div>
+</sc-if>
+<sc-if value="{{ pozisyonYok }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;padding:16px 20px;border-top:1px solid #EEEFF1;border-bottom:1px solid #EEEFF1;font-size:14px;line-height:20px;color:#6B7178">Bu hissede sanal pozisyonun yok. Alım yaptığında pozisyonun, ortalama maliyetin ve alım gerekçen burada görünür.</p>
+</sc-if>
+</section>
+
+<sc-if value="{{ pozisyonVar }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Alım gerekçelerin" style="margin-top:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:44px"><h2 style="margin:0;font-size:18px;font-weight:700">Alım gerekçelerin</h2><span style="font-size:13px;color:#6B7178">2 alım</span></div>
+<article aria-label="1. alım, 14 Kasım" style="border-top:1px solid #EEEFF1">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px 0"><span style="font-size:15px;font-weight:700">1. alım · 14 Kasım</span><span style="font-variant-numeric:tabular-nums;font-size:13px;color:#6B7178">78 lot × ₺45,80</span></div>
+<div style="padding:10px 20px 14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="font-size:13px;font-weight:500;background:#F1F2F4;border-radius:999px;padding:6px 12px">Benzerlerine göre ucuz</span><span style="font-size:13px;font-weight:500;background:#F1F2F4;border-radius:999px;padding:6px 12px">Bir haber / gelişme</span></div>
+<p style="margin:0;font-size:16px;line-height:23px;font-weight:500">“Elektrik zamları geliyor diye okudum.”</p>
+<p style="margin:0;font-size:13px;line-height:19px;color:#6B7178">Beklenti: satışlar artacak · Süre: birkaç ay · Eminlik: 3/5<br>Fikrini değiştirecek durum: elektrik fiyatları düşerse</p>
+</div>
+<a href="#" style="text-decoration:none;display:flex;align-items:center;gap:12px;margin:0 20px 14px;padding:12px 14px;border-radius:12px;background:#EDEFFD;color:#111315">
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#3640C4">14 Kasım alımının değerlendirmesi hazır</span><span style="font-size:12px;color:#4A5160">“Ucuz görünüyor” gerekçen tuttu mu? · 2 dk</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3640C4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</article>
+<article aria-label="2. alım, 19 Kasım" style="border-top:1px solid #EEEFF1">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px 0"><span style="font-size:15px;font-weight:700">2. alım · 19 Kasım</span><span style="font-variant-numeric:tabular-nums;font-size:13px;color:#6B7178">80 lot × ₺44,22</span></div>
+<div style="padding:10px 20px 14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="font-size:13px;font-weight:500;background:#F1F2F4;border-radius:999px;padding:6px 12px">Fiyatı düşmüş, toparlanabilir</span></div>
+<p style="margin:0;font-size:16px;line-height:23px;font-weight:500">“Düşüşte biraz daha ekledim.”</p>
+<p style="margin:0;font-size:13px;line-height:19px;color:#6B7178">Beklenti: fiyat toparlanacak · Süre: birkaç hafta · Eminlik: 2/5</p>
+</div>
+<p style="margin:0 20px 14px;padding:12px 14px;border-radius:12px;background:#F6F7F9;font-size:13px;line-height:18px;color:#6B7178">19 Kasım alımı için değerlendirme henüz yok. Fiyat bu alımdan ±%5 uzaklaşınca hazırlanır.</p>
+</article>
+</section>
+</sc-if>
+
+<section aria-label="Şirket hakkında" style="margin-top:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:44px"><h2 style="margin:0;font-size:18px;font-weight:700">Şirket hakkında</h2></div>
+<p style="margin:0;padding:0 20px 14px;font-size:14px;line-height:21px;color:#3D434B">Elektrik santralleri kurar ve işletir; ürettiği elektriği satar. <a href="#" style="font-weight:600;color:#4B57E8;text-decoration:none">Devamı</a></p>
+<div style="border-top:1px solid #EEEFF1">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Satış büyümesi<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A8AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">%+55 · enflasyon ~%30</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Kâr marjı<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A8AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">%9</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Borç / yıllık kâr<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A8AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">6 kat</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:48px;border-bottom:1px solid #EEEFF1"><span style="display:flex;align-items:center;gap:6px;font-size:14px;color:#6B7178">Fiyat / kazanç<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A8AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;">8 · benzerleri 11</span></div>
+</div>
+</section>
+
+<p style="margin:16px 20px 0;font-size:11px;line-height:16px;color:#6B7178">Kurgusal şirket ve fiyatlar. İşlemler sanaldır, gün sonu kapanış fiyatından gerçekleşir. Yatırım tavsiyesi değildir.</p>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:96px;box-sizing:border-box;background:#FFFFFF;border-top:1px solid #EEEFF1;padding:12px 20px 30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-if value="{{ pozisyonVar }}" hint-placeholder-val="{{ true }}">
+<a href="#" style="text-decoration:none;height:52px;border-radius:999px;background:#F1F2F4;color:#111315;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">Sanal sat</a>
+</sc-if>
+<sc-if value="{{ pozisyonYok }}" hint-placeholder-val="{{ false }}">
+<button disabled aria-disabled="true" title="Satılacak sanal pozisyon yok" style="height:52px;border:0;border-radius:999px;background:#F6F7F9;color:#A3A8AF;font:600 15px Inter">Sanal sat</button>
+</sc-if>
+<a href="#" style="text-decoration:none;height:52px;border-radius:999px;background:#4B57E8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">Sanal al</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pozisyonVar":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1740}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props.pozisyonVar ?? true;
+return { pozisyonVar: p, pozisyonYok: !p, frameH: p ? '1740px' : '1200px' };
+}
+}
+</script>
+</body>
+</html>

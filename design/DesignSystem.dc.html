@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tasarım sistemi v0.1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'IBM Plex Mono',monospace}
+</style>
+</helmet>
+<div style="width:1200px;height:1040px;box-sizing:border-box;background:#F7F7F4;font-family:Inter,system-ui,sans-serif;color:#121417;padding:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-content:start">
+
+<section style="display:flex;flex-direction:column;gap:14px" aria-label="Renkler">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#5B616B">Renkler · rol ile</h2>
+<div style="display:flex;flex-direction:column;border-top:1px solid #E6E5E0">
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#121417"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Mürekkep #121417</span><span style="font-size:12px;color:#5B616B">Metin, rakamlar, birincil buton</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#5B616B"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Gri metin #5B616B</span><span style="font-size:12px;color:#5B616B">Etiketler, açıklamalar (6:1)</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#F7F7F4;border:1px solid #E6E5E0"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Zemin #F7F7F4 · Yüzey #FFFFFF</span><span style="font-size:12px;color:#5B616B">Kırık beyaz zemin, beyaz yüzey</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#E6E5E0"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Çizgi #E6E5E0</span><span style="font-size:12px;color:#5B616B">Ayırıcılar; gölge yerine</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#0E7A47"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Kazanç #0E7A47 + ▲ +</span><span style="font-size:12px;color:#5B616B">Yalnızca para sonucu için</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#B3261E"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Kayıp #B3261E + ▼ −</span><span style="font-size:12px;color:#5B616B">Renk tek başına anlam taşımaz</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#B7791F"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Karar · amber #B7791F</span><span style="font-size:12px;color:#5B616B">Sanal hesap, gerekçe, öğrenme</span></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E6E5E0"><span style="width:36px;height:36px;border-radius:6px;background:#FBF1DE;border:1px solid #EBD3A6"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Amber zemin #FBF1DE · metin #7A4E0C</span><span style="font-size:12px;color:#5B616B">Kullanıcının kendi sözleri</span></span></div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px" aria-label="Tipografi">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#5B616B">Tipografi · Inter, rakamlar sabit genişlik</h2>
+<div style="display:flex;flex-direction:column;border-top:1px solid #E6E5E0">
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p class="num" style="margin:0;font-size:36px;line-height:42px;font-weight:600;letter-spacing:-0.02em">₺104.218,40</p><span style="font-size:12px;color:#5B616B">Ana değer · 36/42 · 600 · ekranda bir kez</span></div>
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p style="margin:0;font-size:20px;line-height:26px;font-weight:600">Karadeniz Enerji</p><span style="font-size:12px;color:#5B616B">Ekran başlığı · 20/26 · 600</span></div>
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p style="margin:0;font-size:16px;line-height:22px;font-weight:600">Kararlarına dönüş</p><span style="font-size:12px;color:#5B616B">Bölüm başlığı · 16/22 · 600</span></div>
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p style="margin:0;font-size:14px;line-height:20px">12 gün önce "ucuz" diyerek aldın.</p><span style="font-size:12px;color:#5B616B">Gövde · 14/20 · 400 / 500</span></div>
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p style="margin:0;font-size:12px;line-height:16px;color:#5B616B">Kullanılabilir sanal bakiye</p><span style="font-size:12px;color:#5B616B">Etiket · 12/16 · gri</span></div>
+<div style="padding:12px 0;border-bottom:1px solid #E6E5E0"><p class="mono" style="margin:0;font-size:12px;color:#5B616B">KRDEN · 158 lot</p><span style="font-size:12px;color:#5B616B">Hisse kodu · IBM Plex Mono 12</span></div>
+</div>
+<h2 style="margin:12px 0 0;font-size:13px;font-weight:600;color:#5B616B">Değer gösterimi</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="num" style="font-size:14px;font-weight:500;color:#0E7A47">▲ +₺3.215,02 (+%12,58)</span>
+<span class="num" style="font-size:14px;font-weight:500;color:#B3261E">▼ −₺772,62 (−%10,84)</span>
+<span class="num" style="font-size:14px;font-weight:500;color:#5B616B">— ₺0,00 (%0,00)</span>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px" aria-label="Bileşenler">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#5B616B">Butonlar · 44 px yükseklik</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button style="height:44px;padding:0 18px;border:0;border-radius:10px;background:#121417;color:#FFFFFF;font:500 14px Inter">Sanal al</button>
+<button style="height:44px;padding:0 18px;border:1px solid #C9C8C2;border-radius:10px;background:#FFFFFF;color:#121417;font:500 14px Inter">Sanal sat</button>
+<button style="height:44px;padding:0 12px;border:0;background:transparent;color:#121417;font:500 14px Inter;text-decoration:underline">Vazgeç</button>
+<button disabled style="height:44px;padding:0 18px;border:0;border-radius:10px;background:#E6E5E0;color:#8A8F97;font:500 14px Inter">Onayla</button>
+</div>
+<h2 style="margin:8px 0 0;font-size:13px;font-weight:600;color:#5B616B">Tutar alanı</h2>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="tutar" style="font-size:12px;color:#5B616B">Ne kadarlık alacaksın?</label>
+<div style="display:flex;align-items:center;height:48px;border:1.5px solid #B3261E;border-radius:10px;background:#FFFFFF;padding:0 14px;gap:6px"><span class="num" style="font-size:17px;color:#5B616B">₺</span><input id="tutar" class="num" value="3.000" style="border:0;outline:0;font:600 17px Inter;width:100%;background:transparent;color:#121417"></div>
+<span style="font-size:12px;color:#B3261E">En az ₺5.000 girmelisin.</span>
+</div>
+<h2 style="margin:8px 0 0;font-size:13px;font-weight:600;color:#5B616B">Gerekçe çipleri</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button aria-pressed="true" style="height:36px;padding:0 12px;border:1.5px solid #B7791F;border-radius:999px;background:#FBF1DE;color:#7A4E0C;font:500 13px Inter">✓ Ürünlerini kullanıyorum</button>
+<button aria-pressed="false" style="height:36px;padding:0 12px;border:1px solid #C9C8C2;border-radius:999px;background:#FFFFFF;color:#121417;font:400 13px Inter">Ucuz görünüyor</button>
+<button aria-pressed="false" style="height:36px;padding:0 12px;border:1px solid #C9C8C2;border-radius:999px;background:#FFFFFF;color:#121417;font:400 13px Inter">Biri önerdi</button>
+</div>
+<h2 style="margin:8px 0 0;font-size:13px;font-weight:600;color:#5B616B">Karar ve sonuç · her zaman ayrı</h2>
+<div style="display:flex;gap:8px">
+<span style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid #E6E5E0;border-radius:8px;background:#FFFFFF;flex:1"><span style="font-size:11px;color:#5B616B">Karar</span><span style="font-size:13px;font-weight:600;color:#7A4E0C">Eksik kontrol</span></span>
+<span style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid #E6E5E0;border-radius:8px;background:#FFFFFF;flex:1"><span style="font-size:11px;color:#5B616B">Sonuç</span><span class="num" style="font-size:13px;font-weight:600;color:#0E7A47">▲ Kâr</span></span>
+</div>
+<h2 style="margin:8px 0 0;font-size:13px;font-weight:600;color:#5B616B">Durumlar</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #BFDCCB;background:#EEF7F1;border-radius:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A47" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L19 8"/></svg><span style="font-size:13px;color:#0B5E37">Sanal alım kaydedildi. Gün sonu kapanış fiyatından gerçekleşecek.</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #EBC3BF;background:#FBEEEC;border-radius:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg><span style="font-size:13px;color:#8C1D17">Bakiyen yetmiyor. Kullanılabilir: ₺38.452,50</span></div>
+<div style="padding:14px 12px;border:1px dashed #C9C8C2;border-radius:8px;font-size:13px;color:#5B616B">Henüz değerlendirilecek bir kararın yok. İlk sanal alımından sonra burada göreceksin.</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

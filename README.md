@@ -1,2 +1,52 @@
-# paper-invest-lab
+# Paper Invest Lab
+
 Paper investing platform with real market data: practice with virtual money, log the reasoning behind each decision, and learn by reviewing it later. AD49F term project (prototype stage).
+
+Gerçek piyasa verisi ve sanal parayla yatırım pratiği yapılan; her kararın gerekçesinin kaydedildiği ve sonradan değerlendirilerek öğrenildiği bir platform.
+
+> **Durum:** Prototip / tasarım aşaması. Bu repoda çalışan bir uygulama yok; ürün araştırması, mimari, tasarım ve pilot dokümanları var.
+
+## Kapsam
+
+| Var | Yok |
+|---|---|
+| Sanal parayla işlem, gerçek piyasa verisi | Gerçek para ile işlem |
+| Karar gerekçesi kaydı ve değerlendirme | Kişiye özel al / sat / tut tavsiyesi |
+| Kararlardan çıkan konularda öğrenme | Yarışma, liderlik tablosu |
+
+## Öğrenme döngüsü
+
+Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip → Karar değerlendirmesi (finansal sonuç ve karar kalitesi ayrı) → İlgili konuda öğrenme → Yeni karar
+
+## Klasörler
+
+| Klasör | İçerik |
+|---|---|
+| [`docs/`](docs/) | V1–V6.2 ürün dokümanları (araştırma → strateji → deney planı → kuru prova) |
+| [`architecture/`](architecture/) | Ürün Mimarisi v1: site haritası, sayfa hiyerarşisi, A–H akışları, P0/P1/P2 ([diyagramlar](architecture/diagrams.md)) |
+| [`design/`](design/) | V7 arayüz tasarımları (Ana Sayfa v3, Hisse Detay) ve arşiv |
+| [`simulation/`](simulation/) | Kurgusal veriyle hesap ve kuru prova scriptleri |
+
+## Dokümanlar
+
+| # | Doküman | Konu |
+|---|---|---|
+| V1 | [Ürün keşfi ve iş araştırması](docs/01-v1-product-discovery.md) | Pazar, rakipler, ilk değerlendirme |
+| V2 | [Ürün stratejisi](docs/02-v2-product-strategy.md) | Tarihsel piyasa tekrarı fikri |
+| V3 | [Oyun tasarımı](docs/03-v3-gameplay-design.md) | Yarışma mekanikleri (sonra kapsam dışı bırakıldı) |
+| V4 | [Yön değişikliği](docs/04-v4-direction-reset.md) | Sanal borsa + öğrenme uygulamasına geçiş |
+| V5 | [Temel ürün deneyimi](docs/05-v5-core-experience.pdf) | Kendi kararlarından öğrenme (PDF) |
+| V6 | [Pilot deney planı](docs/06-v6-pilot-plan.md) | A/B deney tasarımı |
+| V6.1 | [Lansman hazırlığı](docs/07-v6.1-launch-readiness.md) | Türkiye uyarlaması |
+| V6.2 | [Kuru prova raporu](docs/08-v6.2-dry-run.md) | Kurgusal verilerle prova |
+
+## Bağlantılar
+
+- FigJam mimari panosu: https://www.figma.com/board/cgUL91F4NiHFuhXZsWDBMj
+- Tasarım tuvali: https://claude.ai/artifact/6GnMFL3ZkKMsS65A6vkeXZ
+
+## Notlar
+
+- Dokümanlardaki ve tasarımlardaki şirket, fiyat ve kişi örnekleri aksi belirtilmedikçe **kurgusaldır**.
+- Veri lisansı ve KVKK ile ilgili konular hukuki olarak doğrulanmamıştır.
+- Bu proje yatırım tavsiyesi vermez.

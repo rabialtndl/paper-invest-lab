@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ana sayfa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121417;text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'IBM Plex Mono',monospace;letter-spacing:0.02em}
+</style>
+</helmet>
+<div style="width:390px;height:1560px;box-sizing:border-box;background:#F7F7F4;font-family:Inter,system-ui,sans-serif;color:#121417;display:flex;flex-direction:column;position:relative">
+
+<header style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 8px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:13px;color:#5B616B">Günaydın</span>
+<span style="font-size:17px;font-weight:600">Deniz</span>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#7A4E0C;background:#FBF1DE;border:1px solid #EBD3A6;padding:5px 10px;border-radius:999px"><span style="width:6px;height:6px;border-radius:50%;background:#B7791F"></span>Sanal hesap</span>
+<button aria-label="Bildirimler" style="width:44px;height:44px;border:1px solid #E6E5E0;background:#FFFFFF;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#121417" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+<span style="position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:#B7791F"></span>
+</button>
+</div>
+</header>
+
+<section style="padding:20px 20px 0" aria-label="Portföy değeri">
+<p style="margin:0;font-size:13px;color:#5B616B">Toplam sanal portföy</p>
+<p class="num" style="margin:6px 0 0;font-size:36px;line-height:42px;font-weight:600;letter-spacing:-0.02em">₺104.218,40</p>
+<div style="display:flex;gap:16px;margin-top:8px;font-size:13px">
+<span class="num" style="color:#0E7A47;font-weight:500">▲ +₺4.218,40 (+%4,22) <span style="color:#5B616B;font-weight:400">başlangıçtan beri</span></span>
+</div>
+<div style="margin-top:4px;font-size:13px">
+<span class="num" style="color:#B3261E;font-weight:500">▼ −₺312,10 (−%0,30) <span style="color:#5B616B;font-weight:400">bugün</span></span>
+</div>
+</section>
+
+<section style="padding:20px 20px 0" aria-label="Performans karşılaştırması">
+<svg width="350" height="132" viewBox="0 0 350 132" role="img" aria-label="Portföy, endeks ve mevduat getirisi karşılaştırması">
+<line x1="0" y1="110" x2="350" y2="110" stroke="#E6E5E0"/>
+<line x1="0" y1="60" x2="350" y2="60" stroke="#EFEEEA" stroke-dasharray="3 4"/>
+<polyline fill="none" stroke="#9AA0A8" stroke-width="1.5" stroke-dasharray="4 3" points="0,104 70,101 140,98 210,95 280,92 350,89"/>
+<polyline fill="none" stroke="#B4B7BC" stroke-width="1.5" points="0,104 50,98 100,108 150,96 200,112 250,100 300,105 350,101"/>
+<polyline fill="none" stroke="#121417" stroke-width="2" points="0,104 40,96 80,92 120,100 160,78 200,70 240,82 280,58 320,52 350,48"/>
+<circle cx="350" cy="48" r="3.5" fill="#121417"/>
+</svg>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+<div style="display:flex;gap:14px;font-size:12px;color:#5B616B">
+<span class="num"><span style="display:inline-block;width:12px;height:2px;background:#121417;vertical-align:middle;margin-right:5px"></span>Sen +%4,22</span>
+<span class="num"><span style="display:inline-block;width:12px;height:2px;background:#B4B7BC;vertical-align:middle;margin-right:5px"></span>Endeks +%0,60</span>
+<span class="num"><span style="display:inline-block;width:12px;border-top:2px dashed #9AA0A8;vertical-align:middle;margin-right:5px"></span>Mevduat +%3,10</span>
+</div>
+</div>
+<div role="tablist" aria-label="Zaman aralığı" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;background:#EEEDE8;border-radius:10px;padding:3px">
+<button role="tab" style="height:34px;border:0;background:transparent;font:500 13px Inter;color:#5B616B;border-radius:8px">1H</button>
+<button role="tab" style="height:34px;border:0;background:transparent;font:500 13px Inter;color:#5B616B;border-radius:8px">1A</button>
+<button role="tab" style="height:34px;border:0;background:transparent;font:500 13px Inter;color:#5B616B;border-radius:8px">3A</button>
+<button role="tab" aria-selected="true" style="height:34px;border:0;background:#FFFFFF;font:600 13px Inter;color:#121417;border-radius:8px;box-shadow:0 0 0 1px #E6E5E0">Tümü</button>
+</div>
+</section>
+
+<section style="margin:20px 20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #E6E5E0;border-bottom:1px solid #E6E5E0" aria-label="Bakiye">
+<div style="padding:14px 0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:12px;color:#5B616B">Kullanılabilir sanal bakiye</span>
+<span class="num" style="font-size:17px;font-weight:600">₺38.452,50</span>
+</div>
+<div style="padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:4px;border-left:1px solid #E6E5E0">
+<span style="font-size:12px;color:#5B616B">Yatırımda</span>
+<span class="num" style="font-size:17px;font-weight:600">₺65.765,90</span>
+</div>
+</section>
+
+<section style="margin:28px 20px 0" aria-label="Seni bekleyen değerlendirmeler">
+<div style="display:flex;align-items:baseline;justify-content:space-between">
+<h2 style="margin:0;font-size:16px;font-weight:600">Kararlarına dönüş</h2>
+<span style="font-size:12px;color:#5B616B">2 bekliyor</span>
+</div>
+<div style="margin-top:12px;background:#FFFFFF;border:1px solid #E6E5E0;border-radius:12px">
+<div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="display:flex;gap:8px;align-items:center"><span class="mono" style="font-size:12px;color:#5B616B">KRDEN</span><span style="font-size:14px;font-weight:600">Karadeniz Enerji</span></span>
+<span class="num" style="font-size:13px;font-weight:500;color:#B3261E">▼ %10,8</span>
+</div>
+<p style="margin:0;font-size:13px;line-height:19px;color:#3A3F47">12 gün önce <span style="background:#FBF1DE;color:#7A4E0C;padding:1px 6px;border-radius:4px">"benzerlerine göre ucuz"</span> diyerek aldın. O günden beri ne değişti, birlikte bakalım.</p>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:12px;color:#5B616B">Yaklaşık 2 dakika</span>
+<a href="#" style="height:44px;display:flex;align-items:center;padding:0 18px;background:#121417;color:#FFFFFF;border-radius:10px;font-size:14px;font-weight:500">Değerlendir</a>
+</div>
+</div>
+<div style="border-top:1px solid #EFEEEA;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:500">Anadolu Market sonuç açıkladı</span><span style="font-size:12px;color:#5B616B">Beklentin: satışlar enflasyondan hızlı büyüyecek</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+</div>
+</section>
+
+<section style="margin:28px 20px 0" aria-label="Portföyündeki hisseler">
+<div style="display:flex;align-items:baseline;justify-content:space-between">
+<h2 style="margin:0;font-size:16px;font-weight:600">Portföyün</h2>
+<a href="#" style="font-size:13px;font-weight:500;color:#121417">Tümü</a>
+</div>
+<div style="margin-top:6px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #E6E5E0">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:500">Anadolu Market</span><span class="mono" style="font-size:12px;color:#5B616B">ANDMK · 249 lot</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;align-items:flex-end"><span class="num" style="font-size:14px;font-weight:500">₺30.651,90</span><span class="num" style="font-size:12px;color:#0E7A47">▲ +₺712,14 (+%2,38)</span></span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #E6E5E0">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:500">Boğaz Yazılım</span><span class="mono" style="font-size:12px;color:#5B616B">BGZSW · 628 lot</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;align-items:flex-end"><span class="num" style="font-size:14px;font-weight:500">₺28.762,40</span><span class="num" style="font-size:12px;color:#0E7A47">▲ +₺3.215,02 (+%12,58)</span></span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:500">Karadeniz Enerji</span><span class="mono" style="font-size:12px;color:#5B616B">KRDEN · 158 lot</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;align-items:flex-end"><span class="num" style="font-size:14px;font-weight:500">₺6.351,60</span><span class="num" style="font-size:12px;color:#B3261E">▼ −₺772,62 (−%10,84)</span></span>
+</div>
+</div>
+</section>
+
+<section style="margin:24px 20px 0" aria-label="Öğrenme ilerlemesi">
+<h2 style="margin:0;font-size:16px;font-weight:600">Kararlarından öğrendiklerin</h2>
+<div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+<div style="flex:1;height:6px;background:#E6E5E0;border-radius:3px;display:flex"><div style="width:37.5%;background:#B7791F;border-radius:3px"></div></div>
+<span class="num" style="font-size:12px;color:#5B616B">3 / 8 kavram</span>
+</div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+<span style="font-size:12px;padding:6px 10px;border:1px solid #E6E5E0;border-radius:999px;background:#FFFFFF">✓ Borç ve faiz</span>
+<span style="font-size:12px;padding:6px 10px;border:1px solid #E6E5E0;border-radius:999px;background:#FFFFFF">✓ Reel büyüme</span>
+<span style="font-size:12px;padding:6px 10px;border:1px solid #E6E5E0;border-radius:999px;background:#FFFFFF">✓ Sonuç ≠ karar</span>
+</div>
+<a href="#" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid #E6E5E0;border-bottom:1px solid #E6E5E0">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;color:#7A4E0C;font-weight:500">Sıradaki kavram</span><span style="font-size:14px;font-weight:500">Ucuz görünen hissenin bir sebebi olabilir</span><span style="font-size:12px;color:#5B616B">Karadeniz Enerji kararından çıktı · 3 dk</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+</section>
+
+<section style="margin:24px 20px 0" aria-label="Piyasa özeti">
+<h2 style="margin:0;font-size:16px;font-weight:600">Piyasa</h2>
+<div style="margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#FFFFFF;border:1px solid #E6E5E0;border-radius:12px">
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5B616B">Endeks</span><span class="num" style="font-size:15px;font-weight:600">10.010</span><span class="num" style="font-size:12px;color:#0E7A47">▲ +%0,60</span></div>
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px;border-left:1px solid #E6E5E0"><span style="font-size:12px;color:#5B616B">Mevduat faizi (yıllık)</span><span class="num" style="font-size:15px;font-weight:600">%40,00</span><span style="font-size:12px;color:#5B616B">Karşılaştırma için</span></div>
+</div>
+<p style="margin:10px 0 0;font-size:11px;line-height:16px;color:#6B7079">Fiyatlar 15 dk gecikmelidir. Bu uygulama yatırım tavsiyesi vermez; tüm işlemler sanaldır.</p>
+</section>
+
+<nav aria-label="Ana menü" style="position:absolute;left:0;right:0;bottom:0;height:84px;box-sizing:border-box;background:#FFFFFF;border-top:1px solid #E6E5E0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 26px">
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#121417"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#121417" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Ana sayfa</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#5B616B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Keşfet</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#5B616B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Portföy</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#5B616B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Öğren</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#5B616B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
