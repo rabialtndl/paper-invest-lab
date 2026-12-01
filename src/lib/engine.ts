@@ -142,6 +142,8 @@ export function orderError(
     market.asOf !== state.account.simulationDate
   )
     return "Bu tarihte kullanılabilir fiyat yok.";
+  if (order.dataDate !== state.account.simulationDate)
+    return "İşlem tarihi değişti. Emir adımına dönüp tarihi kontrol et.";
   if (!Number.isSafeInteger(order.quantity) || order.quantity < 1)
     return `En az 1 tam ${quantityUnit(state.dataMode)} gir.`;
   if (

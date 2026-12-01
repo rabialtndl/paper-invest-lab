@@ -22,7 +22,7 @@ function draft(
     side: "buy",
     quantity,
     price: 40.2,
-    dataDate: "2026-01-01",
+    dataDate: state.account.simulationDate,
   };
   state.reasonDraft = {
     reasonType: "Şirket verisi",
@@ -35,6 +35,18 @@ function draft(
   return state;
 }
 describe("Atomic paper trade and learning records", () => {
+  it("rejects a draft from a previous day even when the fixed fictional price is unchanged", () => {
+    const state = draft();
+    state.account.simulationDate = "2026-01-02";
+    expect(() => confirmTrade(state, fictionalSnapshot("2026-01-02"))).toThrow(
+      "İşlem tarihi değişti",
+    );
+    state.orderDraft!.dataDate = "2026-01-02";
+    expect(
+      confirmTrade(state, fictionalSnapshot("2026-01-02")).state.trades[0]
+        .dataDate,
+    ).toBe("2026-01-02");
+  });
   it("excludes same-day closing buys and keeps same-day sold lots in the daily return", () => {
     let market = {
       ...fictionalSnapshot("2026-01-01"),
