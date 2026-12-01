@@ -1,0 +1,194 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Button,
+  DataBadge,
+  DataNote,
+  ErrorMessage,
+  Field,
+  Header,
+  Row,
+  Section,
+} from "@/components/ui";
+import { TimeControls } from "@/components/time-controls";
+import { useLab } from "@/lib/store";
+import { dateLabel, money } from "@/lib/format";
+import { START_MIN, START_MAX } from "@/lib/history/access";
+import type { DataMode } from "@/lib/model";
+
+export function SettingsScreen() {
+  const { state, switchMode, setStartDate } = useLab(),
+    router = useRouter(),
+    [date, setDate] = useState(state.account.initialDate),
+    [error, setError] = useState(""),
+    [saved, setSaved] = useState(false);
+  const switchTo = (mode: DataMode) => {
+    if (mode !== state.dataMode) {
+      switchMode(mode);
+      router.replace("/");
+    }
+  };
+  return (
+    <>
+      <Header title="Profil ve Ayarlar" />
+      <DataBadge />
+      <Row
+        title="Yerel demo profili"
+        value={state.user?.name ?? "Henüz oluşturulmadı"}
+      />
+      <Section title="Veri modu">
+        <p className="muted text-xs">
+          Mod değiştirmek tüm bağlamı değiştirir. Her modun hesabı, işlemleri,
+          kararları, dersleri ve aramaları ayrıdır; kayıtların diğer modda
+          korunur.
+        </p>
+        <Field label="Çalışma alanı">
+          <select
+            value={state.dataMode}
+            onChange={(e) => switchTo(e.target.value as DataMode)}
+          >
+            <option value="fictional">Kurgusal piyasa</option>
+            <option value="history">Gerçek geçmiş veriyle dene</option>
+          </select>
+        </Field>
+      </Section>
+      <Row
+        title="Başlangıç sanal bakiyesi"
+        value={money(state.account.startingBalance, state.dataMode)}
+      />
+      <Row
+        title="Başlangıç tarihi"
+        value={dateLabel(state.account.initialDate)}
+      />
+      {state.dataMode === "history" && (
+        <>
+          <Field
+            label="Başlangıç tarihi"
+            hint="İzin verilen aralık: 04.01.2016–28.11.2025. Başlamış hesabın tarihi değiştirilmez; zamanı yalnız ileri alabilirsin."
+          >
+            <input
+              type="date"
+              min={START_MIN}
+              max={START_MAX}
+              disabled={Boolean(
+                state.user?.onboardingComplete || state.trades.length,
+              )}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </Field>
+          {!state.user?.onboardingComplete && !state.trades.length && (
+            <Button
+              onClick={() =>
+                void setStartDate(date)
+                  .then(() => setSaved(true))
+                  .catch((e) => setError(e.message))
+              }
+            >
+              Başlangıç tarihini kaydet
+            </Button>
+          )}
+          {saved && <p className="notice">Başlangıç tarihi kaydedildi.</p>}
+        </>
+      )}
+      <TimeControls />
+      <ErrorMessage>{error}</ErrorMessage>
+      <Section title="Bilgi">
+        <Row href="/hakkinda" title="Hakkında, Veri Kaynağı ve Uyarılar" />
+      </Section>
+      <DataNote />
+    </>
+  );
+}
+export function AboutScreen() {
+  const { state } = useLab();
+  return (
+    <>
+      <Header title="Hakkında" />
+      <DataBadge />
+      <p className="eyebrow">AD49F · ÖĞRENME PROTOTİPİ</p>
+      <h2 className="mt-3">Kendi kararından öğren.</h2>
+      <p className="stock-description mt-4">
+        Karar Atölyesi, sanal parayla deneme yapmak, gerekçeni kaydetmek ve
+        sonra o karara geri dönmek için bir öğrenci dönem projesidir.
+      </p>
+      <Section title="Veri kaynağı ve zaman">
+        {state.dataMode === "fictional" ? (
+          <p className="stock-description">
+            Bu moddaki tüm şirketler, fiyatlar ve karşılaştırma endeksi
+            kurgusaldır. Fiyatlar sabit kurgusal kapanış verileridir; grafik
+            geçmişi öğretici bir örnektir. Bir gerçek piyasayı veya canlı veriyi
+            temsil etmez.
+          </p>
+        ) : (
+          <>
+            <p className="stock-description">
+              Bu mod, AD49F ders veri kopyasının 40 ABD hissesini içerir: 2 Ocak
+              2015–27 Kasım 2026. Statik bir kopyadır; canlı değildir. Fiyatlar
+              Yahoo Finance üzerinden alınan ders veri kümesinden, finansal
+              bilgiler SEC EDGAR kayıtlarından gelir. Uygulama gerçek piyasa
+              API’sine bağlanmaz.
+            </p>
+            <p className="stock-description mt-4">
+              Hayatta kalan şirket yanılgısı: yalnız bugünkü S&amp;P 500 üyeleri
+              vardır. Geçmişte kapanan veya endeksten çıkan şirketler kapsam
+              dışındadır. Bu seçimin geçmiş sonuçları olduğundan farklı
+              gösterebileceğini unutma.
+            </p>
+            <p className="stock-description mt-4">
+              Görünüm simülasyon tarihine kadar kesilir; finansal bilgilerde
+              açıklanma tarihi esas alınır. Amaç yanlışlıkla geleceği görmeyi
+              önlemektir; kullanıcı tarafından değiştirilebilen yerel tarih,
+              kasıtlı geleceğe erişimi engelleyen bir güvenlik sınırı değildir.
+            </p>
+          </>
+        )}
+      </Section>
+      <Section title="Sanal işlem kuralları">
+        <p className="stock-description">
+          Yalnız tam lotla işlem yapılır. Komisyon ve vergi uygulanmaz. Satışlar
+          en eski açık alımla eşleştirilir (FIFO). Gerekçe ve değerlendirme
+          vadesi olmadan işlem tamamlanmaz; onaylanan gerekçe değiştirilemez.
+        </p>
+        {state.dataMode === "history" && (
+          <p className="stock-description mt-4">
+            İşlemler simülasyon gününün kapanış fiyatından yapılır. Değer ve
+            getiri, alım gününden itibaren düzeltilmiş fiyat oranıyla
+            hesaplanır; temettüler getiriye dahildir, nakde eklenmez. Satılan
+            lotların düzeltilmiş getiri farkı toplam değerde korunur;
+            harcanabilir nakit değildir. Karşılaştırma, aynı dönemdeki 40
+            hissenin getirilerinin eşit ağırlıklı ortalamasıdır; bir portföy
+            önerisi değildir.
+          </p>
+        )}
+      </Section>
+      <Section title="Prototip sınırları">
+        <p className="stock-description">
+          Gerçek kimlik doğrulaması, cihazlar arası eşitleme, bildirimler ve
+          otomatik haber çevirisi yoktur. Ders eşlemesi yapay zekâ değil, kaynak
+          / çıkış planı / pozisyon payı kontrol maddelerine dayanan basit bir
+          kuraldır. Hukuki metinler ve karar kalitesi maddeleri doğrulanmış bir
+          ürün değerlendirmesi değildir.
+        </p>
+      </Section>
+      <Section title="Yatırım tavsiyesi değildir">
+        <p className="stock-description">
+          Yalnız eğitim amaçlıdır. Gerçek para, gerçek emir veya aracı kurum
+          bağlantısı yoktur. Al, sat, tut önerisi, fiyat tahmini veya gerekçenin
+          doğru olduğuna dair sistem yargısı sunulmaz. Finansal sonuç ve kendi
+          karar değerlendirmen ayrı tutulur.
+        </p>
+      </Section>
+      <Section title="Verilerin nerede?">
+        <p className="stock-description">
+          Her veri modundaki hesabın ve kararların yalnız bu tarayıcının
+          localStorage alanında saklanır. Başka cihazda görünmez; tarayıcı
+          verileri silinirse kaybolur. Kaynak bağlantılarını açtığında ilgili
+          üçüncü taraf siteye gidersin.
+        </p>
+      </Section>
+      <DataNote />
+    </>
+  );
+}

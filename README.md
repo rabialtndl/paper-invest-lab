@@ -4,7 +4,34 @@ Paper investing platform with real market data: practice with virtual money, log
 
 Gerçek piyasa verisi ve sanal parayla yatırım pratiği yapılan; her kararın gerekçesinin kaydedildiği ve sonradan değerlendirilerek öğrenildiği bir platform.
 
-> **Durum:** Prototip / tasarım aşaması. Bu repoda çalışan bir uygulama yok; ürün araştırması, mimari, tasarım ve pilot dokümanları var.
+> **Durum:** Next.js ile çalışan, Türkçe ve mobil öncelikli P0 prototipi. Yalnız sanal para kullanılır; yatırım tavsiyesi değildir.
+
+## Prototipi çalıştırma
+
+Node.js 24, npm ve Python 3 gerekir. Harici API anahtarı veya veritabanı gerekmez.
+
+```sh
+npm install
+npm run dev
+```
+
+`http://localhost:3000` adresini aç. `predev` ve `prebuild`, repodaki CSV'lerden hisse başına sıkıştırılmış JSON üretir; veri indirmez. Üretilen dosyalar `src/generated/history/` altında, `public` dışında ve git tarafından yok sayılır. `/api/history` salt okunurdur; yalnız istenen simülasyon tarihine kadar kesilmiş görünümü döndürür. Tarih istemcide olduğu için bu bir hile önleme güvenlik sınırı değildir.
+
+```sh
+npm run preprocess
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm start
+```
+
+`npm test` öncesinde bir kez `npm run preprocess` çalıştır. Üretim derlemesinden sonra `npm start` kullanılır. Başlangıç ekranında veya Profil ve Ayarlar'da iki ayrı çalışma alanı seçilebilir:
+
+- **Kurgusal piyasa:** ANDMK, BGZSW, KRDEN; ₺100.000; sabit kurgusal kapanışlar. Zaman ileri alma yalnız geliştirme modunda.
+- **Gerçek geçmiş veriyle dene:** 40 ABD hissesi; $10.000; başlangıç 2016-01-04–2025-11-28, varsayılan 2022-01-03. Tatiller bir sonraki ortak işlem gününe ilerler. İşlem `close`, getiri `adj_close` oranını kullanır; temettüler nakde eklenmez.
+
+Her modun profili, hesabı, emir/gerekçe taslağı, kararları, dersleri ve aramaları ayrı localStorage anahtarlarında tutulur (`paper-invest-lab:v1:fictional`, `paper-invest-lab:v1:history`). Gerçek kimlik doğrulaması, eşitleme ve bildirim yoktur. Haber başlıklarının Türkçe çevirisi yoktur; uygun tarihli kayıtlar kaynak bağlantısı olarak gösterilir. Kurgusal karşılaştırma sabittir (%0). Bu sınırlar arayüzde de açıklanır.
 
 ## Kapsam
 
