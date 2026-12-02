@@ -4,6 +4,7 @@ import { TradeScreen, blankReason } from "./trade";
 import { DecisionScreen } from "./portfolio";
 import { ConceptBadge, LearnScreen } from "./learn";
 import { learningSummary } from "@/lib/learning-summary";
+import { lessons } from "@/lib/lessons";
 import { useLab } from "@/lib/store";
 import { confirmTrade, emptyState } from "@/lib/engine";
 import { fictionalSnapshot } from "@/lib/fictional";
@@ -232,4 +233,35 @@ describe("Actionable learning sheets", () => {
     );
     expect(html).not.toContain("İki karar sonra burada gelişimini göreceksin.");
   });
+  it.each(["fictional", "history"] as const)(
+    "keeps the populated %s overview within 40 words, excluding only lesson titles",
+    (mode) => {
+      const state = learnedState();
+      state.dataMode = mode;
+      state.decisions = Array.from({ length: 8 }, (_, i) => ({
+        ...state.decisions[1],
+        id: "decision-" + i,
+        dataMode: mode,
+        ticker: ["ANDMK", "KRDEN", "BGZSW", "ANDMK"][i % 4],
+        checklist: {
+          ...state.decisions[1].checklist!,
+          lessonId: lessons[i % 3].id,
+          kind: lessons[i % 3].kind,
+          sourceDecisionId: undefined,
+        },
+      }));
+      setup(state);
+      const html = renderToStaticMarkup(<LearnScreen />);
+      const visibleText = html
+        .replace(/<dialog\b[^>]*>[\s\S]*?<\/dialog>/g, "")
+        .replace(/<span class="lesson-list-title">[\s\S]*?<\/span>/g, "")
+        .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, "")
+        .replace(/<[^>]+>/g, " ");
+      const words = visibleText.match(/[\p{L}]+/gu) ?? [];
+      expect(words.length).toBeLessThanOrEqual(40);
+      expect(html.match(/class="quality-bar-track"/g)).toHaveLength(4);
+      expect(html).toContain('aria-label="2 dakika"');
+      expect(html).toContain('aria-label="3 dakika"');
+    },
+  );
 });

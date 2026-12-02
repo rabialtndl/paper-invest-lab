@@ -74,7 +74,7 @@ export function LearnScreen() {
   const concepts = learningSummary(state);
   const recent = state.decisions
     .filter((d) => d.dataMode === state.dataMode)
-    .slice(-8);
+    .slice(-4);
   const rules = concepts.filter((c) => c.saved);
   return (
     <>
@@ -118,7 +118,14 @@ export function LearnScreen() {
             key={lesson.id}
             href={"/ogren/" + lesson.id}
             title={<span className="lesson-list-title">{lesson.title}</span>}
-            value={lesson.duration}
+            value={
+              <span
+                title={lesson.duration}
+                aria-label={lesson.duration.replace("dk", "dakika")}
+              >
+                {lesson.duration.replace(" dk", "′")}
+              </span>
+            }
             icon={
               state.lessonProgress.some(
                 (p) => p.lessonId === lesson.id && p.completedAt,
@@ -136,7 +143,7 @@ export function LearnScreen() {
         action={
           <Sheet label="Karar kalitem nasıl okunur?" icon>
             <p>
-              Son sekiz kararında kaynak, vade ve çıkış koşulundan kaçını
+              Son dört kararında kaynak, vade ve çıkış koşulundan kaçını
               kaydettin? Bu sayım kazancı veya gerekçenin doğruluğunu
               değerlendirmez. Her karar kendi içinde 3 kontrol üzerinden
               gösterilir.
