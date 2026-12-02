@@ -27,6 +27,32 @@ export function reportResults(data: BacktestData, version: string) {
   );
   return { exploration, test: runTest(data, lock), lock };
 }
+/** One rectangular, full-precision table for direct spreadsheet/Pandas import. */
+export function monthlyReturnsCSV(result: ReturnType<typeof reportResults>) {
+  const fields = [
+    "strategy",
+    "strategyGross",
+    "equalWeight",
+    "equalWeightGross",
+    "spy",
+    "spyGross",
+    "turnover",
+    "benchmarkTurnover",
+    "costRate",
+    "benchmarkCostRate",
+    "eligible",
+    "excludedEquity",
+    "excludedRevenue",
+  ] as const;
+  const rows: (string | number)[][] = [["period", "month", ...fields]];
+  for (const [label, p] of [
+    ["discovery", result.exploration],
+    ["test", result.test],
+  ] as const)
+    for (const m of p.months)
+      rows.push([label, m.month, ...fields.map((f) => m[f])]);
+  return rows.map((r) => r.join(",")).join("\n") + "\n";
+}
 export function reportMarkdown(
   result: ReturnType<typeof reportResults>,
   version: string,

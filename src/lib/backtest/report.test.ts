@@ -1,15 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { POST } from "@/app/api/strategy-lab/route";
+import { EXAMPLE, type LockedRule, type PeriodResult } from "./model";
 import {
-  EXAMPLE,
-  type LockedRule,
-  type PeriodResult,
-  type Metrics,
-} from "./model";
-import { reportMarkdown, reportBiasNotes } from "./report";
+  reportMarkdown,
+  reportBiasNotes,
+  reportResults,
+  monthlyReturnsCSV,
+} from "./report";
 import { dataVersion } from "./repository";
-import { resultsCSV } from "./export";
 it("committed reports match fresh app API results exactly for every metric and monthly return", async () => {
   const response = await POST(
     new Request("http://localhost/api/strategy-lab", {
@@ -41,41 +40,57 @@ it("committed reports match fresh app API results exactly for every metric and m
   const { result: test } = (await tested.json()) as { result: PeriodResult };
   const result = { exploration: sealed.exploration, test, lock: sealed.lock };
   const csv = readFileSync("reports/strategy-lab/monthly_returns.csv", "utf8");
-  expect(csv).toBe(
-    resultsCSV(result.exploration, {
-      ...sealed,
-      test,
-      variationCount: 4,
-      notes: [],
-    }),
-  );
+  expect(csv).toBe(monthlyReturnsCSV(result));
   expect(readFileSync("reports/strategy-lab/results.md", "utf8")).toBe(
     reportMarkdown(result, dataVersion()),
   );
   expect(readFileSync("reports/strategy-lab/bias_notes.md", "utf8")).toBe(
     reportBiasNotes(result),
   );
-  // Independent cell checks: 2 periods × 6 series × 6 metrics, at full precision.
-  const rows = csv
-    .replace(/^\uFEFF/, "")
-    .split("\r\n")
-    .filter((line) => line.startsWith('"Ölçüt"'))
-    .map((line) => line.slice(1, -1).split('","'));
-  let index = 0;
-  for (const p of [result.exploration, result.test])
-    for (const series of [
-      "strategy",
-      "strategyGross",
-      "equalWeight",
-      "equalWeightGross",
-      "spy",
-      "spyGross",
-    ] as const)
-      for (const metric of Object.keys(p[series]) as (keyof Metrics)[]) {
-        const value = rows[index++][6];
-        expect(value === "Veri yok" ? null : Number(value)).toBe(
-          p[series][metric],
-        );
-      }
-  expect(index).toBe(72);
+  const generated = reportResults(
+    JSON.parse(readFileSync("src/generated/strategy-lab/data.json", "utf8")),
+    dataVersion(),
+  );
+  expect(generated.exploration).toEqual(result.exploration);
+  expect(generated.test).toEqual(result.test);
+  // Independently parse a single rectangular CSV table, preserving every raw number.
+  const [header, ...rows] = csv
+    .trim()
+    .split("\n")
+    .map((line) => line.split(","));
+  expect(header).toEqual([
+    "period",
+    "month",
+    "strategy",
+    "strategyGross",
+    "equalWeight",
+    "equalWeightGross",
+    "spy",
+    "spyGross",
+    "turnover",
+    "benchmarkTurnover",
+    "costRate",
+    "benchmarkCostRate",
+    "eligible",
+    "excludedEquity",
+    "excludedRevenue",
+  ]);
+  expect(rows).toHaveLength(
+    result.exploration.months.length + result.test.months.length,
+  );
+  const expected = [...result.exploration.months, ...result.test.months];
+  rows.forEach((row, i) => {
+    expect(row).toHaveLength(header.length);
+    expect(row[0]).toBe(
+      i < result.exploration.months.length ? "discovery" : "test",
+    );
+    expect(row[1]).toBe(expected[i].month);
+    header
+      .slice(2)
+      .forEach((key, c) =>
+        expect(Number(row[c + 2])).toBe(
+          expected[i][key as keyof (typeof expected)[number]],
+        ),
+      );
+  });
 });

@@ -5,8 +5,8 @@ import {
   reportResults,
   reportMarkdown,
   reportBiasNotes,
+  monthlyReturnsCSV,
 } from "../src/lib/backtest/report";
-import { resultsCSV } from "../src/lib/backtest/export";
 import type { BacktestData, PeriodResult } from "../src/lib/backtest/model";
 
 const root = process.cwd(),
@@ -26,14 +26,7 @@ await writeFile(
 );
 await writeFile(
   path.join(target, "monthly_returns.csv"),
-  resultsCSV(result.exploration, {
-    lock: result.lock,
-    receipt: "report-only-not-a-browser-receipt",
-    exploration: result.exploration,
-    test: result.test,
-    variationCount: 4,
-    notes: [],
-  }),
+  monthlyReturnsCSV(result),
 );
 await writeFile(path.join(target, "bias_notes.md"), reportBiasNotes(result));
 
