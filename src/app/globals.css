@@ -4,6 +4,401 @@
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
 
+/* Quiet account screens; the independent Strategy Lab keeps its own layout. */
+.number-decimals {
+  color: var(--muted);
+}
+.bottom-nav a {
+  min-width: 48px;
+  min-height: 48px;
+  justify-content: center;
+}
+.bottom-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 520px);
+  max-width: 520px;
+  max-height: 85dvh;
+  margin: 0 auto;
+  padding: 24px 24px max(28px, env(safe-area-inset-bottom));
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+  box-shadow: 0 -12px 60px #0002;
+}
+.bottom-sheet::backdrop {
+  background: #11131566;
+}
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.sheet-heading h2 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.bottom-sheet p,
+.sheet-copy {
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 14px 0;
+}
+.bottom-sheet .chips {
+  flex-wrap: wrap;
+}
+.sheet-trigger {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  min-height: 44px;
+  padding: 10px 0;
+}
+.info-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -10px -8px -10px 0;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.sheet-trigger:hover,
+.info-trigger:hover {
+  color: var(--accent);
+}
+.info-trigger:focus-visible,
+.sheet-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.time-bar {
+  margin: 24px 0 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.time-bar > .sheet-trigger {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  color: var(--text);
+  font-weight: 500;
+}
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 53px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.chart-toolbar .chips {
+  gap: 6px;
+}
+.chart-toolbar .chips button {
+  padding: 9px 15px;
+  min-height: 40px;
+}
+.chart figcaption {
+  gap: 16px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.chart figcaption > span:last-child {
+  text-align: right;
+}
+.news-item {
+  padding: 8px 0 12px;
+}
+.news-item strong {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.news-item small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.choice-field {
+  border: 0;
+  padding: 0;
+  margin: 24px 0;
+  min-width: 0;
+}
+.choice-field legend {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.choice-field .chips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice-field .chips button {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+.optional-field {
+  margin: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.optional-field summary {
+  min-height: 44px;
+  padding: 12px 0;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+  list-style: none;
+}
+.optional-field summary::-webkit-details-marker {
+  display: none;
+}
+.optional-field .field {
+  margin: 8px 0 20px;
+}
+.confidence-dots {
+  display: flex;
+  gap: 8px;
+}
+.confidence-dots button {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.confidence-dots button span {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #aeb3bb;
+  border-radius: 50%;
+}
+.confidence-dots button.filled span {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.confidence-dots button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.order-amount {
+  text-align: center;
+  margin: 48px 0 24px;
+}
+.order-amount label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.order-amount input {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  text-align: center;
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -3px;
+  box-shadow: none;
+  appearance: textfield;
+}
+.order-amount input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.order-amount strong {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.quantity-chips {
+  justify-content: center;
+}
+.quantity-chips button {
+  min-height: 44px;
+}
+.order-context {
+  margin: 24px 0 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.flow-cta {
+  margin-top: 28px;
+  display: grid;
+  gap: 10px;
+}
+.flow-cta:has(button:only-child) {
+  position: fixed;
+  z-index: 21;
+  bottom: 0;
+  margin-left: -20px;
+  width: min(100%, 520px);
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.confirmation-note {
+  margin: 20px 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.carried-rule {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  margin: 20px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.carried-rule .choice-field {
+  margin: 12px 0 0;
+}
+.decision-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+.decision-card {
+  min-width: 0;
+  padding: 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.card-heading h2 {
+  font-size: 14px;
+}
+.result-number {
+  display: block;
+  font-size: 25px;
+  letter-spacing: -1px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+.decision-card > small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.quality-number {
+  display: block;
+  font-size: 32px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.quality-number > span {
+  color: var(--muted);
+  font-size: 20px;
+}
+.compact-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.compact-check > :first-child {
+  width: 14px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.detail-tools {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+.saved-status {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.concept-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.concept-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  font-size: 13px;
+}
+.concept-badge.locked {
+  color: var(--muted);
+  background: var(--surface);
+}
+.concept-badge.earned {
+  color: var(--accent);
+  background: #f1f0ff;
+  border-color: #d9d5ff;
+}
+.quality-bars {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  height: 110px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px 4px;
+}
+.quality-bars > a {
+  flex: 1;
+  max-width: 48px;
+  min-width: 20px;
+  text-align: center;
+}
+.quality-bar-track {
+  display: flex;
+  align-items: end;
+  height: 78px;
+  background: var(--surface);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.quality-bar-track i {
+  display: block;
+  width: 100%;
+  background: #aca7e8;
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+}
+.quality-bars small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
 /* Strategy Lab is independent of account/position styling and state. */
 .lab-builder {
   display: grid;

@@ -150,6 +150,15 @@ export interface Quote {
   close: number;
   adjustedClose: number;
 }
+/** Display-only, split-adjusted OHLC. Never used by the trading engine. */
+export interface Candle {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  preScenario?: boolean;
+}
 export interface Company {
   ticker: string;
   name: string;
@@ -158,6 +167,7 @@ export interface Company {
   quote: Quote;
   previousQuote: Quote;
   series: Quote[];
+  candles?: Candle[];
   metrics: {
     label: string;
     value: number | null;

@@ -7,12 +7,13 @@ import {
   CircleHelp,
   LockKeyhole,
   Search,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useLab } from "@/lib/store";
 import { dateLabel, money, percent } from "@/lib/format";
-import type { Company, Quote, DataMode } from "@/lib/model";
+import type { Candle, Company, Quote, DataMode } from "@/lib/model";
 
 export function Logo() {
   return (
@@ -91,24 +92,105 @@ export function DataBadge() {
   return (
     <div
       className={`data-badge ${state.dataMode === "history" ? "historical" : ""}`}
+      aria-label={
+        state.dataMode === "history"
+          ? "Gerçek geçmiş veri (ABD) · canlı değil"
+          : "Kurgusal veri"
+      }
     >
       <span className="status-dot" />
       {state.dataMode === "history"
-        ? "Gerçek geçmiş veri (ABD) · canlı değil"
+        ? "Gerçek geçmiş veri · canlı değil"
         : "Kurgusal veri"}
     </div>
   );
 }
 export function DataNote() {
-  const { state } = useLab();
+  // Disclosures live in onboarding, the first-run notice and Hakkında.
+  return null;
+}
+export function MoneyValue({ value, mode }: { value: number; mode: DataMode }) {
+  const [whole, decimals] = money(value, mode).split(",");
   return (
-    <p className="data-note">
-      {state.dataMode === "history"
-        ? "Statik ders verisi · canlı fiyat değil. Komisyon ve vergi uygulanmaz."
-        : "Kurgusal senaryo. İşlemler seçili senaryo gününün kapanışından gerçekleşir. Komisyon ve vergi uygulanmaz."}
-      <br />
-      Sanal para kullanılır. Yatırım tavsiyesi değildir.
-    </p>
+    <>
+      {whole}
+      <span className="number-decimals">,{decimals}</span>
+    </>
+  );
+}
+export function Sheet({
+  label,
+  children,
+  icon = false,
+}: {
+  label: string;
+  children: ReactNode;
+  icon?: boolean;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={icon ? "info-trigger" : "sheet-trigger"}
+        aria-label={label}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        {icon ? <CircleHelp size={17} /> : label}
+      </button>
+      <dialog
+        ref={dialog}
+        className="bottom-sheet"
+        aria-label={label}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className="sheet-heading">
+          <h2>{label}</h2>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Kapat"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={21} />
+          </button>
+        </div>
+        {children}
+      </dialog>
+    </>
+  );
+}
+export function Choices<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value?: T;
+  options: readonly (readonly [T, string])[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="choice-field">
+      <legend>{label}</legend>
+      <div className="chips" role="group" aria-label={label}>
+        {options.map(([key, text]) => (
+          <button
+            type="button"
+            key={key}
+            aria-pressed={value === key}
+            className={value === key ? "selected" : ""}
+            onClick={() => onChange(key)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 export function Section({
@@ -257,17 +339,17 @@ export function LockedReason({
   return (
     <div className="locked-reason">
       <span className="eyebrow">
-        <LockKeyhole size={13} />{" "}
-        {locked
-          ? "Kayıtlı gerekçen · kilitli"
-          : "Gerekçe taslağın · henüz onaylanmadı"}
+        <LockKeyhole size={13} /> {locked ? "Kilitli gerekçe" : "Gerekçen"}
       </span>
-      <blockquote>“{reason}”</blockquote>
-      <p>
-        {locked
-          ? "Gerekçen değiştirilemez. Yeni düşüncelerini zaman damgalı not olarak ekleyebilirsin."
-          : "Onaydan sonra kilitlenecek. Şimdi Gerekçeye dön ile düzenleyebilirsin."}
-      </p>
+      <blockquote>
+        “{reason.split(/\s+/).slice(0, 18).join(" ")}
+        {reason.split(/\s+/).length > 18 ? "…" : ""}”
+      </blockquote>
+      {reason.split(/\s+/).length > 18 && (
+        <Sheet label="Tam gerekçe">
+          <blockquote>{reason}</blockquote>
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -279,24 +361,34 @@ export function Info({
   children: ReactNode;
 }) {
   return (
-    <details className="info">
-      <summary>
-        {title}
-        <CircleHelp size={15} />
-      </summary>
-      <p>{children}</p>
-    </details>
+    <div className="metric-row">
+      <span>{title}</span>
+      <Sheet label={title} icon>
+        <div className="sheet-copy">{children}</div>
+      </Sheet>
+    </div>
   );
 }
 export function Chart({
   series,
   cost,
   mode,
+  candles,
 }: {
   series: Quote[];
   cost?: number;
   mode: DataMode;
+  candles?: Candle[];
 }) {
+  if (candles?.length)
+    return (
+      <CandleChart
+        candles={candles}
+        cost={cost}
+        mode={mode}
+        firstTradable={series[0]?.date}
+      />
+    );
   if (!series.length)
     return <p className="muted">Bu tarihte grafik verisi yok.</p>;
   const values = series.map((p) => p.close),
@@ -345,6 +437,99 @@ export function Chart({
       <figcaption>
         <span>{dateLabel(series[0].date, mode)}</span>
         <span>{dateLabel(series.at(-1)!.date, mode)}</span>
+      </figcaption>
+    </figure>
+  );
+}
+function CandleChart({
+  candles,
+  cost,
+  mode,
+  firstTradable,
+}: {
+  candles: Candle[];
+  cost?: number;
+  mode: DataMode;
+  firstTradable?: string;
+}) {
+  const min = Math.min(...candles.map((c) => c.low), cost ?? Infinity) * 0.99;
+  const max = Math.max(...candles.map((c) => c.high), cost ?? 0) * 1.01;
+  const y = (value: number) => 152 - ((value - min) / (max - min || 1)) * 140;
+  const width = 350 / candles.length;
+  const preCount = candles.filter((c) => c.preScenario).length;
+  const label = (c: Candle) =>
+    c.preScenario ? "Senaryo öncesi" : dateLabel(c.date, mode);
+  return (
+    <figure className="chart">
+      <svg
+        viewBox="0 0 350 172"
+        role="img"
+        aria-label="Mum fiyat grafiği"
+        aria-description={
+          firstTradable
+            ? `İşlem geçmişi başlangıcı: ${dateLabel(firstTradable, mode)}`
+            : undefined
+        }
+      >
+        {preCount > 0 && (
+          <rect
+            x="0"
+            y="0"
+            width={preCount * width}
+            height="160"
+            fill="#f5f5f8"
+          />
+        )}
+        {[40, 90, 140].map((line) => (
+          <line
+            key={line}
+            x1="0"
+            x2="350"
+            y1={line}
+            y2={line}
+            stroke="#eeeff1"
+          />
+        ))}
+        {candles.map((c, i) => (
+          <g
+            key={c.date}
+            fill={c.close >= c.open ? "#0f8c4f" : "#d93036"}
+            stroke={c.close >= c.open ? "#0f8c4f" : "#d93036"}
+          >
+            <title>
+              {c.preScenario ? "Senaryo öncesi · " : ""}
+              {c.date}: Açılış {c.open.toFixed(2)}, yüksek {c.high.toFixed(2)},
+              düşük {c.low.toFixed(2)}, kapanış {c.close.toFixed(2)}
+            </title>
+            <line
+              x1={(i + 0.5) * width}
+              x2={(i + 0.5) * width}
+              y1={y(c.high)}
+              y2={y(c.low)}
+            />
+            <rect
+              x={(i + 0.2) * width}
+              width={Math.max(0.5, width * 0.6)}
+              y={Math.min(y(c.open), y(c.close))}
+              height={Math.max(1, Math.abs(y(c.open) - y(c.close)))}
+              stroke="none"
+            />
+          </g>
+        ))}
+        {cost !== undefined && (
+          <line
+            x1="0"
+            x2="350"
+            y1={y(cost)}
+            y2={y(cost)}
+            stroke="#6b7178"
+            strokeDasharray="4 4"
+          />
+        )}
+      </svg>
+      <figcaption>
+        <span>{label(candles[0])}</span>
+        <span>{label(candles.at(-1)!)}</span>
       </figcaption>
     </figure>
   );

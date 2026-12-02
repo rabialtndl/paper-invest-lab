@@ -99,10 +99,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   : ""
               }
               aria-current={path === href ? "page" : undefined}
+              aria-label={label}
               key={href}
             >
               <Icon size={21} strokeWidth={1.7} />
-              <span>{label}</span>
             </Link>
           ))}
         </nav>

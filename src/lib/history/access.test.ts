@@ -24,6 +24,61 @@ beforeAll(() => {
   sessions = manifest.sessions;
 });
 describe("No accidental look-ahead in the committed US history snapshot", () => {
+  it("passes through real split-adjusted OHLC and clips every candle at the same cutoff as closes", () => {
+    for (const date of [
+      "2016-01-04",
+      "2020-08-28",
+      "2020-08-31",
+      "2026-11-27",
+    ]) {
+      const snapshot = historySnapshot(raw, date);
+      for (const company of snapshot.companies) {
+        const source = raw.find((c) => c.ticker === company.ticker)!;
+        const visible = source.prices.filter((r) => r[0] <= date).slice(-252);
+        expect(company.candles).toHaveLength(visible.length);
+        expect(company.candles!.every((c) => c.date <= date)).toBe(true);
+        expect(company.candles!.at(-1)!.date).toBe(date);
+        expect(company.candles).toEqual(
+          visible.map(([date, close, , open, high, low]) => ({
+            date,
+            open,
+            high,
+            low,
+            close,
+          })),
+        );
+        expect(company.quote.adjustedClose).toBe(visible.at(-1)![2]);
+        for (const candle of company.candles!) {
+          expect(candle.low).toBeLessThanOrEqual(
+            Math.min(candle.open, candle.close),
+          );
+          expect(candle.high).toBeGreaterThanOrEqual(
+            Math.max(candle.open, candle.close),
+          );
+        }
+      }
+    }
+  });
+  it("uses raw CSV open/high/low unchanged across AAPL's split, not dividend-adjusted values", () => {
+    const rows = readFileSync("data/us-history/prices_daily.csv", "utf8")
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(","));
+    for (const date of ["2020-08-28", "2020-08-31"]) {
+      const row = rows.find((r) => r[0] === date && r[1] === "AAPL")!;
+      const candle = historySnapshot(raw, date)
+        .companies.find((c) => c.ticker === "AAPL")!
+        .candles!.at(-1)!;
+      expect(candle).toEqual({
+        date,
+        open: Number(row[2]),
+        high: Number(row[3]),
+        low: Number(row[4]),
+        close: Number(row[5]),
+      });
+    }
+  });
   it("uses the newest matched debt/equity period when the latest debt has no equity counterpart", () => {
     const unh = historySnapshot(raw, "2016-01-04").companies.find(
       (c) => c.ticker === "UNH",

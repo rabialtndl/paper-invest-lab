@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Circle, LockKeyhole } from "lucide-react";
+import { CheckCircle2, LockKeyhole } from "lucide-react";
 import {
   Button,
   Change,
+  Choices,
   DataBadge,
   DataNote,
   Empty,
@@ -16,6 +17,7 @@ import {
   PillLink,
   Row,
   Section,
+  Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
 import {
@@ -36,6 +38,7 @@ import {
 import { lessonForDecision } from "@/lib/lessons";
 import type { Evaluation } from "@/lib/model";
 import { fictionalDate } from "@/lib/fictional-scenario";
+import { conceptNames, decisionChecks } from "@/lib/learning-summary";
 
 export function PortfolioScreen() {
   const { state, market } = useLab(),
@@ -296,188 +299,126 @@ export function DecisionScreen({ id }: { id: string }) {
     setSaved(true);
     setError("");
   };
+  const checks = decisionChecks(decision),
+    score = checks.filter((c) => c.yes).length;
   return (
     <>
       <Header
         title="Karar detayı"
-        eyebrow={`${decision.ticker} · ${decision.side === "buy" ? "Sanal alım" : "Sanal satış"}`}
+        eyebrow={
+          decision.ticker +
+          " · Sanal " +
+          (decision.side === "buy" ? "alım" : "satış")
+        }
       />
       <DataBadge />
       <p className="eyebrow">
         {decision.side === "sell"
-          ? "Satış gerekçesi kayıtlı"
+          ? "Satış kaydı"
           : ready
             ? "Değerlendirme hazır"
-            : `Değerlendirmeye ${remainingDays} gün`}
+            : "Değerlendirmeye " + remainingDays + " gün"}
       </p>
       <LockedReason reason={decision.reason} />
-      <Link
-        className="text-link block my-5"
-        href={`/ogren/strateji-laboratuvari?karar=${encodeURIComponent(decision.id)}`}
-      >
-        Bu gerekçeyi bir kurala çevirip geçmişte dene
-      </Link>
-      {state.dataMode === "fictional" && (
-        <p className="muted text-sm">
-          Strateji Laboratuvarı kurgusal modda kullanılamaz; yalnız gerçek
-          geçmiş ABD verisiyle çalışır.
-        </p>
-      )}
-      <Row
-        title="İşlem"
-        value={`${trade.quantity} ${quantityUnit(state.dataMode)} × ${money(trade.price, state.dataMode)}`}
-        detail={dateLabel(decision.simulationDate, state.dataMode)}
-      />
-      <Row
-        title="Fiyat verisinin tarihi"
-        value={dateLabel(trade.dataDate, state.dataMode)}
-      />
-      <Row title="Onay zamanı" value={timeLabel(decision.confirmedAt)} />
-      <Row title="Gerekçe türü" value={decision.reasonType} />
-      <Row
-        title="Vade / değerlendirme tarihi"
-        value={`${decision.horizon} gün`}
-        detail={dateLabel(decision.reviewDate, state.dataMode)}
-      />
-      <Row title="Güven düzeyi" value={`${decision.confidence}/5`} />
-      {decision.source && (
-        <a
-          className="text-link inline-block mt-4 break-all"
-          target="_blank"
-          rel="noreferrer"
-          href={decision.source}
-        >
-          Kaynağı aç ↗
-        </a>
-      )}
-      {decision.exitPlan && (
-        <p className="notice">
-          <strong>Fikrini değiştirecek durum</strong>
-          {decision.exitPlan}
-        </p>
-      )}
-      {decision.side === "sell" && (
-        <p className="notice">
-          Satış kararının kendi değerlendirmesi P1 kapsamındadır. Bağlı
-          alımların değerlendirmesini açabilirsin.
-          {trade.linkedBuys.map((l) => (
-            <Link
-              key={l.decisionId}
-              className="text-link block mt-2"
-              href={`/karar/${l.decisionId}`}
-            >
-              Bağlı alım · {l.quantity} {quantityUnit(state.dataMode)} →
-            </Link>
+      <div className="decision-cards">
+        <section className="decision-card">
+          <div className="card-heading">
+            <h2>Sonuç</h2>
+            <Sheet label="Finansal sonucun ayrıntıları" icon>
+              <p>
+                {decision.side === "sell"
+                  ? "Satışın gerçekleşen düzeltilmiş getirisi."
+                  : sold.length === 0
+                    ? "Henüz satış yok. Açık pozisyonun bugünkü düzeltilmiş değeri gösterilir."
+                    : remaining === 0
+                      ? "Tamamı satılan pozisyonun gerçekleşen düzeltilmiş sonucu gösterilir."
+                      : "Satılan kısmın sonucu ile kalan kısmın bugünkü düzeltilmiş değeri birlikte gösterilir."}
+              </p>
+              <Row title="Değişim" value={money(pnl, state.dataMode)} />
+              {decision.side === "buy" && (
+                <>
+                  <Row
+                    title={
+                      state.dataMode === "fictional"
+                        ? "Kurgusal karşılaştırma endeksi"
+                        : "40 hisse · eşit ağırlıklı karşılaştırma"
+                    }
+                    value={average === null ? "Veri yok" : percent(average)}
+                  />
+                  <p>
+                    Aynı dönemin karşılaştırmasıdır; bir başarı puanı değildir.
+                  </p>
+                </>
+              )}
+              <p>
+                {dateLabel(trade.dataDate, state.dataMode)} —{" "}
+                {dateLabel(state.account.simulationDate, state.dataMode)}
+              </p>
+            </Sheet>
+          </div>
+          <strong className="result-number">
+            <Change value={returnPercent} />
+          </strong>
+          <small>{money(pnl, state.dataMode)}</small>
+        </section>
+        <section className="decision-card">
+          <div className="card-heading">
+            <h2>Karar</h2>
+            <Sheet label="Karar kontrolleri" icon>
+              <p>
+                Kaynak, vade ve çıkış koşulu kaydını sayar. Kazancı veya
+                gerekçenin doğruluğunu puanlamaz; bunu sen değerlendirirsin.
+              </p>
+              <Row
+                title="İşlem sonrası pozisyon payı"
+                value={"%" + number(Math.max(0, decision.positionPercent))}
+              />
+              {decision.checklist && (
+                <p>
+                  {decision.checklist.text} ·{" "}
+                  {decision.checklist.status === "applied"
+                    ? "Uygulandı"
+                    : "Geçerli değil"}
+                </p>
+              )}
+            </Sheet>
+          </div>
+          <strong className="quality-number">
+            {score}
+            <span>/3</span>
+          </strong>
+          {checks.map((c) => (
+            <div className="compact-check" key={c.label}>
+              {c.yes ? (
+                <CheckCircle2 size={14} />
+              ) : (
+                <span aria-label="Kaydedilmedi">×</span>
+              )}
+              <span>{c.label}</span>
+            </div>
           ))}
-        </p>
-      )}
-      <section className="evaluation-block financial">
-        <span className="eyebrow">01 · NE OLDU?</span>
-        <h2>Finansal sonuç</h2>
-        <div className="big-number">
-          <Change value={returnPercent} amount={money(pnl, state.dataMode)} />
-        </div>
-        <p>
-          {decision.side === "sell"
-            ? state.dataMode === "history"
-              ? "Satılan hisselerin gerçekleşen düzeltilmiş getirisi."
-              : "Satılan lotların gerçekleşen düzeltilmiş getirisi."
-            : state.dataMode === "history"
-              ? "Satılan hisselerin sonucu ile kalan hisselerin bugünkü düzeltilmiş değeri birlikte gösterilir."
-              : "Satılan lotların sonucu ile kalan lotların bugünkü düzeltilmiş değeri birlikte gösterilir."}
-        </p>
-        {decision.side === "buy" && (
-          <>
-            <Row
-              title={
-                state.dataMode === "fictional"
-                  ? "Kurgusal karşılaştırma endeksi"
-                  : "40 hisse · eşit ağırlıklı karşılaştırma"
-              }
-              value={average === null ? "Veri yok" : percent(average)}
-            />
-            <p>
-              {state.dataMode === "fictional"
-                ? "Aynı dönemin kurgusal senaryo endeksi; bir gerçek endeksi temsil etmez."
-                : "Aynı dönemin düzeltilmiş fiyat değişimlerinin basit ortalaması. Bir yatırım önerisi değildir."}{" "}
-              {dateLabel(trade.dataDate, state.dataMode)} –{" "}
-              {dateLabel(state.account.simulationDate, state.dataMode)}
-            </p>
-          </>
-        )}
-      </section>
-      <section className="evaluation-block quality">
-        <span className="eyebrow">02 · NASIL KARAR VERDİM?</span>
-        <h2>Karar kalitesi</h2>
-        <p>
-          Sonuç bir puan değildir. Yalnız karar anında kaydettiğin, kontrol
-          edilebilir bilgiler gösterilir.
-        </p>
-        {[
-          [Boolean(decision.source), "Kaynak bağlantısı eklendi"],
-          [true, `${decision.horizon} günlük vade belirlendi`],
-          [
-            Boolean(decision.exitPlan),
-            "Çıkış / yeniden düşünme koşulu yazıldı",
-          ],
-        ].map(([yes, label]) => (
-          <div className="check-row" key={String(label)}>
-            {yes ? (
-              <CheckCircle2 size={17} />
-            ) : (
-              <Circle size={17} className="muted" />
-            )}
-            <span>
-              {label}
-              {!yes ? " · eklenmedi" : ""}
-            </span>
-          </div>
-        ))}
-        <div className="check-row">
-          <CheckCircle2 size={17} />
-          <span>
-            İşlem sonrası pozisyon payı: %
-            {number(Math.max(0, decision.positionPercent))}
-          </span>
-        </div>
-        {decision.checklist && (
-          <div className="notice">
-            <strong>Önceki dersin kontrol maddesi</strong>
-            {decision.checklist.text}
-            <p>
-              {decision.checklist.status === "applied"
-                ? "Uygulandı olarak kaydedildi"
-                : "Bu karar için geçerli değil olarak kaydedildi"}
-            </p>
-          </div>
-        )}
-        <p>Gerekçenin doğru olup olmadığına uygulama karar vermez.</p>
-      </section>
+        </section>
+      </div>
       {ready ? (
         <form onSubmit={onAssessment}>
-          <Section title="Kendi değerlendirmen">
-            <Field label="Gerekçende beklediğin şey gerçekleşti mi?">
-              <select
-                value={assessment ?? ""}
-                onChange={(e) => {
-                  setAssessment(e.target.value as Evaluation["selfAssessment"]);
-                  setSaved(false);
-                }}
-              >
-                <option value="" disabled>
-                  Sen değerlendir
-                </option>
-                {[
-                  "Gerçekleşti",
-                  "Kısmen",
-                  "Gerçekleşmedi",
-                  "Henüz bilmiyorum",
-                ].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Bu karardan ne öğrendin? (isteğe bağlı)">
+          <Choices
+            label="Gerekçen tuttu mu?"
+            value={assessment}
+            options={
+              [
+                ["Gerçekleşti", "Evet"],
+                ["Kısmen", "Kısmen"],
+                ["Gerçekleşmedi", "Hayır"],
+              ] as const
+            }
+            onChange={(value) => {
+              setAssessment(value);
+              setSaved(false);
+            }}
+          />
+          <details className="optional-field">
+            <summary>+ Düşünceni ekle</summary>
+            <Field label="Bu karardan ne öğrendin?">
               <textarea
                 value={reflection}
                 maxLength={2000}
@@ -487,79 +428,123 @@ export function DecisionScreen({ id }: { id: string }) {
                 }}
               />
             </Field>
-            <Button type="submit" className="full">
-              Değerlendirmemi kaydet
-            </Button>
-            {saved && (
-              <p role="status" className="notice">
-                Değerlendirmen kaydedildi.
-              </p>
-            )}
-          </Section>
+          </details>
+          <Button type="submit" className="full">
+            Değerlendirmemi kaydet
+          </Button>
+          {(saved || evaluation?.savedAt) && (
+            <p role="status" className="saved-status">
+              Kaydedildi.
+            </p>
+          )}
         </form>
       ) : (
         decision.side === "buy" && (
-          <p className="notice">
-            <LockKeyhole size={16} className="mb-2" />
-            Öz değerlendirme {dateLabel(
-              decision.reviewDate,
-              state.dataMode,
-            )}{" "}
-            tarihinde veya bağlı{" "}
-            {state.dataMode === "history" ? "hisseleri" : "lotları"} sattığında
-            açılır. Gerekçene şimdi not ekleyebilirsin.
+          <p className="muted text-xs">
+            <LockKeyhole size={14} className="inline" /> Değerlendirme için{" "}
+            {remainingDays} gün.
           </p>
         )
       )}
-      {ready && (evaluation?.selfAssessment || saved) && (
-        <Section title="Sonuç ve düşüncen">
+      <div className="detail-tools">
+        <Sheet label="Ayrıntılar">
           <Row
-            title="Finansal sonuç"
-            value={pnl >= 0 ? "Pozitif / değişmedi" : "Negatif"}
+            title="İşlem"
+            value={
+              trade.quantity +
+              " " +
+              quantityUnit(state.dataMode) +
+              " × " +
+              money(trade.price, state.dataMode)
+            }
+            detail={dateLabel(decision.simulationDate, state.dataMode)}
           />
-          <Row title="Senin değerlendirmen" value={assessment} />
-          <p className="muted text-xs mt-3">
-            Fiyat sonucu ile kendi gerekçene verdiğin yanıt ayrı bilgilerdir;
-            biri diğerini doğrulamaz.
-          </p>
-        </Section>
-      )}
-      {ready && (
-        <Section title="Bu karardan bir konu">
-          <Link className="list-row" href={`/ogren/${lesson.id}?karar=${id}`}>
-            <span className="grow">
-              <strong>{lesson.title}</strong>
-              <small className="block mt-2">
-                Eksik kontrol maddene göre · {lesson.duration}
-              </small>
-            </span>
-            <span className="text-link">Derse git →</span>
-          </Link>
-        </Section>
-      )}
-      <Section title="Zaman damgalı notların">
-        {decision.notes.map((n) => (
-          <article className="note-entry" key={n.id}>
-            <p>{n.text}</p>
-            <small>{timeLabel(n.at)}</small>
-          </article>
-        ))}
-        <form onSubmit={onNote}>
-          <Field label="Yeni not ekle">
-            <textarea
-              placeholder="Bugün düşünceme ne eklemek istiyorum?"
-              value={note}
-              maxLength={2000}
-              onChange={(e) => setNote(e.target.value)}
+          <Row
+            title="Değerlendirme tarihi"
+            value={dateLabel(decision.reviewDate, state.dataMode)}
+          />
+          <Row title="Onay zamanı" value={timeLabel(decision.confirmedAt)} />
+          <Row title="Gerekçe türü" value={decision.reasonType} />
+          <Row title="Güven" value={decision.confidence + "/5"} />
+          {decision.source && (
+            <a
+              className="text-link break-all"
+              target="_blank"
+              rel="noreferrer"
+              href={decision.source}
+            >
+              Kaynağı aç ↗
+            </a>
+          )}
+          {decision.exitPlan && <p>{decision.exitPlan}</p>}
+          {evaluation?.selfAssessment && (
+            <Row
+              title="Kendi değerlendirmen"
+              value={evaluation.selfAssessment}
             />
-          </Field>
-          <Button secondary type="submit">
-            Notu ekle
-          </Button>
-        </form>
-      </Section>
+          )}
+          {evaluation?.reflection && <p>{evaluation.reflection}</p>}
+          {decision.side === "sell" && (
+            <p>
+              Satışın kendi değerlendirmesi bu prototipte yoktur.
+              {trade.linkedBuys.map((l) => (
+                <Link
+                  className="text-link block"
+                  key={l.decisionId}
+                  href={"/karar/" + l.decisionId}
+                >
+                  Bağlı alım · {l.quantity} {quantityUnit(state.dataMode)}
+                </Link>
+              ))}
+            </p>
+          )}
+        </Sheet>
+        <Sheet
+          label={
+            "Notlar" +
+            (decision.notes.length ? " (" + decision.notes.length + ")" : "")
+          }
+        >
+          {decision.notes.map((n) => (
+            <article className="note-entry" key={n.id}>
+              <p>{n.text}</p>
+              <small>{timeLabel(n.at)}</small>
+            </article>
+          ))}
+          <form onSubmit={onNote}>
+            <Field label="Tarihli not">
+              <textarea
+                value={note}
+                maxLength={2000}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </Field>
+            <Button secondary type="submit">
+              Notu ekle
+            </Button>
+            <ErrorMessage>{error}</ErrorMessage>
+          </form>
+        </Sheet>
+      </div>
       <ErrorMessage>{error}</ErrorMessage>
-      <DataNote />
+      {ready && (
+        <Section title="Bir sonraki adım">
+          <Row
+            href={"/ogren/" + lesson.id + "?karar=" + id}
+            title={conceptNames[lesson.id]}
+            value="Dersi aç"
+          />
+        </Section>
+      )}
+      <Link
+        className="text-link block mt-6"
+        href={
+          "/ogren/strateji-laboratuvari?karar=" +
+          encodeURIComponent(decision.id)
+        }
+      >
+        Bu gerekçeyi bir kurala çevirip geçmişte dene
+      </Link>
     </>
   );
 }

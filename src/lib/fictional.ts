@@ -2,6 +2,7 @@ import "server-only";
 import type { MarketSnapshot } from "./model";
 import scenario from "./fictional-scenario.json";
 import { fictionalDate, FICTIONAL_START_DATE } from "./fictional-scenario";
+import { fictionalCandles } from "./fictional-candles";
 
 // Server-only scenario facade. The client imports the calendar, never this data.
 const definitions = [
@@ -73,6 +74,11 @@ export function fictionalSnapshot(date = FICTIONAL_START_DATE): MarketSnapshot {
         quote,
         previousQuote,
         series,
+        candles: fictionalCandles(
+          c.ticker,
+          visibleDates,
+          prices.slice(0, end + 1),
+        ),
         news: scenario.news
           .filter((n) => n.ticker === c.ticker && n.published <= cutoff)
           .toReversed()

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { BookOpen, Check, ArrowRight } from "lucide-react";
+import { BookOpen, Check, ArrowRight, LockKeyhole } from "lucide-react";
 import {
   Button,
   DataBadge,
@@ -10,88 +10,115 @@ import {
   Header,
   Row,
   Section,
+  Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
 import { newId } from "@/lib/engine";
-import { lessons, lessonForDecision } from "@/lib/lessons";
+import { lessons } from "@/lib/lessons";
+import { decisionChecks, learningSummary } from "@/lib/learning-summary";
 
 export function LearnScreen() {
-  const { state } = useLab(),
-    completed = state.lessonProgress.filter((p) => p.completedAt).length;
-  const suggested = [
-    ...new Map(
-      state.decisions
-        .filter((d) => d.side === "buy")
-        .map((d) => [
-          lessonForDecision(d).id,
-          { lesson: lessonForDecision(d), decision: d },
-        ]),
-    ).values(),
-  ];
+  const { state } = useLab();
+  const concepts = learningSummary(state);
+  const recent = state.decisions
+    .filter((d) => d.dataMode === state.dataMode)
+    .slice(-8);
+  const rules = concepts.filter((c) => c.saved);
   return (
     <>
       <Header title="Öğren" back={false} />
       <DataBadge />
-      <p className="eyebrow">KENDİ KARARLARINDAN ÖĞREN</p>
-      <h2 className="mt-2">Bir sonraki kararına bir şey taşı.</h2>
-      <p className="muted text-sm mt-3">
-        Amaç daha çok işlem yapmak değil; nasıl düşündüğünü fark etmek.
-      </p>
-      <div className="progress-track">
-        <span style={{ width: `${(completed / lessons.length) * 100}%` }} />
-      </div>
-      <small>
-        {completed} / {lessons.length} konu tamamlandı
-      </small>
-      <Section title="Fikrini bir kuralla sına">
+      <Section
+        title="Öğrendiklerin"
+        action={
+          <Sheet label="Kavramlar nasıl açılır?" icon>
+            <p>
+              Bir dersi bitirip kontrol maddesini daha sonraki bir kararda
+              uyguladığında kavramın açılır. Okumak tek başına yetmez. Kilitler
+              bir puan veya sıralama değildir.
+            </p>
+          </Sheet>
+        }
+      >
+        <div className="concept-badges">
+          {concepts.map((c) => (
+            <Link
+              key={c.lesson.id}
+              href={"/ogren/" + c.lesson.id}
+              className={"concept-badge " + (c.earned ? "earned" : "locked")}
+              aria-label={c.name + (c.earned ? " · kazanıldı" : " · kilitli")}
+            >
+              {c.earned ? <Check size={16} /> : <LockKeyhole size={16} />}
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      </Section>
+      <Section title="Kurallarım">
+        {rules.length ? (
+          rules.map((c) => (
+            <Row
+              key={c.lesson.id}
+              href={"/ogren/" + c.lesson.id}
+              title={c.rule}
+              value={c.applications + " ×"}
+            />
+          ))
+        ) : (
+          <p className="muted text-sm">Henüz yok.</p>
+        )}
+      </Section>
+      <Section
+        title="Kontrol izi"
+        action={
+          <Sheet label="Kontrol izi nedir?" icon>
+            <p>
+              Son sekiz kararında kaynak, vade ve çıkış koşulundan kaçını
+              kaydettin? Bu sayım kazancı veya gerekçenin doğruluğunu
+              değerlendirmez. Her karar kendi içinde 3 kontrol üzerinden
+              gösterilir.
+            </p>
+          </Sheet>
+        }
+      >
+        {recent.length ? (
+          <div
+            className="quality-bars"
+            role="img"
+            aria-label="Son kararların kontrol sayıları"
+          >
+            {recent.map((d) => {
+              const score = decisionChecks(d).filter((c) => c.yes).length;
+              return (
+                <Link
+                  href={"/karar/" + d.id}
+                  key={d.id}
+                  aria-label={d.ticker + " · " + score + "/3 kontrol"}
+                >
+                  <span className="quality-bar-track">
+                    <i style={{ height: (score / 3) * 100 + "%" }} />
+                  </span>
+                  <small>{score}/3</small>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="muted text-sm">İlk kararınla başlar.</p>
+        )}
+      </Section>
+      <Section title="Strateji Laboratuvarı">
         <Row
           href="/ogren/strateji-laboratuvari"
-          title="Strateji Laboratuvarı"
+          title="Kuralını dene"
           detail={
-            state.dataMode === "history"
-              ? "Karar → kural → test → ders · portföylerden ayrı"
-              : "Kurgusal modda kullanılamaz · yalnız gerçek geçmiş ABD verisi"
+            state.dataMode === "fictional"
+              ? "Kurgusal modda kullanılamaz."
+              : undefined
           }
           icon={<BookOpen size={17} />}
         />
       </Section>
-      {suggested.length > 0 && (
-        <Section title="Kararlarından çıkan konular">
-          {suggested.map(({ lesson, decision }) => (
-            <Row
-              key={lesson.id}
-              href={`/ogren/${lesson.id}?karar=${decision.id}`}
-              title={lesson.title}
-              detail={`${decision.ticker} kararından · ${lesson.duration}`}
-              icon={<BookOpen size={17} />}
-            />
-          ))}
-        </Section>
-      )}
-      <Section title="Tüm konular">
-        {lessons.map((l) => (
-          <Row
-            key={l.id}
-            href={`/ogren/${l.id}`}
-            title={l.title}
-            detail={`${l.duration} · kısa okuma`}
-            value={
-              state.lessonProgress.find((p) => p.lessonId === l.id)
-                ?.completedAt ? (
-                <Check size={17} />
-              ) : undefined
-            }
-            icon={<BookOpen size={17} />}
-          />
-        ))}
-      </Section>
-      {state.activeChecklist && (
-        <Section title="Aktif kontrol madden">
-          <p className="notice">{state.activeChecklist.text}</p>
-          <small>Bir sonraki işleminin Gerekçe adımında görünecek.</small>
-        </Section>
-      )}
-      <DataNote />
     </>
   );
 }
