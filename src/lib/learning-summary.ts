@@ -60,9 +60,9 @@ export function learningSummary(state: LabState) {
         (p) =>
           Date.parse(p.completedAt!) < Date.parse(earningDecision.confirmedAt),
       );
-    const sourceId =
-      completion?.sourceDecisionId ??
-      earningDecision?.checklist?.sourceDecisionId;
+    // A later checklist can be saved from another decision without changing
+    // where this lesson was learned. Attribute only the completion's source.
+    const sourceId = completion?.sourceDecisionId;
     return {
       lesson,
       name: conceptNames[lesson.id],

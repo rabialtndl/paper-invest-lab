@@ -204,19 +204,22 @@ describe("Actionable learning sheets", () => {
       ),
     ).toContain("Bir derste öğrenip sonraki kararında uygula");
   });
-  it("attributes standalone learning to the lesson without calling its later practice a teaching decision", () => {
-    const state = learnedState();
-    delete state.lessonProgress[0].sourceDecisionId;
-    delete state.decisions[1].checklist!.sourceDecisionId;
-    const concept = learningSummary(state)[0];
-    const html = renderToStaticMarkup(<ConceptBadge concept={concept} />);
-    expect(concept.earned).toBe(true);
-    expect(concept.taughtBy).toBeUndefined();
-    expect(html).toContain("dersin ardından");
-    expect(html).toContain('href="/karar/later"');
-    expect(html).toContain("kararında uyguladın");
-    expect(html).not.toContain("kararından");
-  });
+  it.each([undefined, "source"])(
+    "keeps standalone attribution when a later checklist source is %s",
+    (checklistSource) => {
+      const state = learnedState();
+      delete state.lessonProgress[0].sourceDecisionId;
+      state.decisions[1].checklist!.sourceDecisionId = checklistSource;
+      const concept = learningSummary(state)[0];
+      const html = renderToStaticMarkup(<ConceptBadge concept={concept} />);
+      expect(concept.earned).toBe(true);
+      expect(concept.taughtBy).toBeUndefined();
+      expect(html).toContain("dersin ardından");
+      expect(html).toContain('href="/karar/later"');
+      expect(html).toContain("kararında uyguladın");
+      expect(html).not.toContain("kararından");
+    },
+  );
   it("shows all three lessons, completion checks, ticker bars and a 0–3 scale", () => {
     setup(learnedState());
     const html = renderToStaticMarkup(<LearnScreen />);
