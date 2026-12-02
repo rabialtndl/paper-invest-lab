@@ -10,8 +10,9 @@ export function openLesson(
   at = new Date().toISOString(),
 ) {
   if (!lessons.some((l) => l.id === id)) throw new Error("Ders bulunamadı.");
-  if (sourceDecisionId && !s.decisions.some((d) => d.id === sourceDecisionId))
-    throw new Error("Karar bulunamadı.");
+  // A bookmarked decision link can outlive a confirmed workspace reset.
+  if (!s.decisions.some((d) => d.id === sourceDecisionId))
+    sourceDecisionId = undefined;
   if (!s.lessonProgress.some((p) => p.lessonId === id))
     s.lessonProgress.push({
       lessonId: id,
@@ -43,8 +44,8 @@ export function saveChecklist(
     !s.lessonProgress.some((p) => p.lessonId === id && p.completedAt)
   )
     throw new Error("Önce dersi tamamla.");
-  if (sourceDecisionId && !s.decisions.some((d) => d.id === sourceDecisionId))
-    throw new Error("Karar bulunamadı.");
+  if (!s.decisions.some((d) => d.id === sourceDecisionId))
+    sourceDecisionId = undefined;
   s.activeChecklist = {
     id: newId(),
     kind: lesson.kind,
