@@ -321,7 +321,7 @@ export function DecisionScreen({ id }: { id: string }) {
       </p>
       <LockedReason reason={decision.reason} />
       <div className="decision-cards">
-        <section className="decision-card">
+        <section className="decision-card" aria-label="Finansal sonuç">
           <div className="card-heading">
             <h2>Sonuç</h2>
             <Sheet label="Finansal sonucun ayrıntıları" icon>
@@ -361,7 +361,7 @@ export function DecisionScreen({ id }: { id: string }) {
           </strong>
           <small>{money(pnl, state.dataMode)}</small>
         </section>
-        <section className="decision-card">
+        <section className="decision-card" aria-label="Karar kalitesi">
           <div className="card-heading">
             <h2>Karar</h2>
             <Sheet label="Karar kontrolleri" icon>
@@ -486,7 +486,7 @@ export function DecisionScreen({ id }: { id: string }) {
           {evaluation?.reflection && <p>{evaluation.reflection}</p>}
           {decision.side === "sell" && (
             <p>
-              Satışın kendi değerlendirmesi bu prototipte yoktur.
+              Satış kararının kendi değerlendirmesi P1 kapsamındadır.
               {trade.linkedBuys.map((l) => (
                 <Link
                   className="text-link block"

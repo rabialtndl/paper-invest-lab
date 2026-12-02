@@ -122,10 +122,12 @@ export function Sheet({
   label,
   children,
   icon = false,
+  heading,
 }: {
   label: string;
   children: ReactNode;
   icon?: boolean;
+  heading?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -142,13 +144,13 @@ export function Sheet({
       <dialog
         ref={dialog}
         className="bottom-sheet"
-        aria-label={label}
+        aria-label={heading ?? label}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
       >
         <div className="sheet-heading">
-          <h2>{label}</h2>
+          <h2>{heading ?? label}</h2>
           <button
             type="button"
             className="icon-button"
@@ -464,12 +466,7 @@ function CandleChart({
       <svg
         viewBox="0 0 350 172"
         role="img"
-        aria-label="Mum fiyat grafiği"
-        aria-description={
-          firstTradable
-            ? `İşlem geçmişi başlangıcı: ${dateLabel(firstTradable, mode)}`
-            : undefined
-        }
+        aria-label={`Mum fiyat grafiği${firstTradable ? ` · İşlem geçmişi başlangıcı: ${dateLabel(firstTradable, mode)}` : ""}`}
       >
         {preCount > 0 && (
           <rect

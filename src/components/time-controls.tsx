@@ -46,6 +46,7 @@ export function TimeControls() {
   return (
     <div className="time-bar">
       <Sheet
+        heading="Zamanı ilerlet"
         label={
           fictional
             ? `Gün ${fictionalSessions().indexOf(state.account.simulationDate)} / 180 · İlerlet ›`
@@ -58,7 +59,7 @@ export function TimeControls() {
             ["day", "+1 gün"],
             ["week", "+1 hafta"],
             ["month", "+1 ay"],
-            ["review", "Sıradaki değerlendirme"],
+            ["review", "Sıradaki değerlendirmeye git"],
           ].map(([kind, label]) => (
             <button
               key={kind}
