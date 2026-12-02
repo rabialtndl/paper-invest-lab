@@ -68,9 +68,8 @@ export function learningSummary(state: LabState) {
       name: conceptNames[lesson.id],
       rule: ruleNames[lesson.id],
       earned: Boolean(earningDecision),
-      taughtBy:
-        earningDecision &&
-        (decisions.find((d) => d.id === sourceId) ?? earningDecision),
+      taughtBy: earningDecision && decisions.find((d) => d.id === sourceId),
+      appliedIn: earningDecision,
       applications: applications.length,
       saved:
         state.activeChecklist?.lessonId === lesson.id ||

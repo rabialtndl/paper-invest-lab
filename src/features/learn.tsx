@@ -26,7 +26,7 @@ export function ConceptBadge({
 }: {
   concept: ReturnType<typeof learningSummary>[number];
 }) {
-  const source = concept.taughtBy;
+  const source = concept.taughtBy ?? concept.appliedIn;
   const date =
     source &&
     new Date(source.simulationDate + "T12:00:00Z").toLocaleDateString("tr-TR", {
@@ -49,8 +49,10 @@ export function ConceptBadge({
       {source ? (
         <p>
           {conceptMeanings[concept.lesson.id]} ·{" "}
+          {!concept.taughtBy && "dersin ardından "}
           <Link className="text-link" href={"/karar/" + source.id}>
-            {source.ticker} · {date} kararından
+            {source.ticker} · {date}{" "}
+            {concept.taughtBy ? "kararından" : "kararında uyguladın"}
           </Link>
           .
         </p>
