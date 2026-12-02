@@ -37,6 +37,7 @@ export function replaceWorkspace(
 export async function buildDemo(
   mode: DataMode,
   snapshot: Snapshot,
+  origin: string,
   now = Date.now(),
 ): Promise<LabState> {
   let s = emptyState(mode, mode === "history" ? "2022-01-03" : undefined);
@@ -91,7 +92,7 @@ export async function buildDemo(
   if (mode === "fictional") {
     await buy(
       "KRDEN",
-      "https://github.com/rabialtndl/paper-invest-lab/blob/main/src/lib/fictional-scenario.json",
+      new URL("/demo-kaynaklari/krden.html", origin).href,
       "Finansman maliyetleri artarsa gerekçemi yeniden incele.",
       7,
     );
@@ -102,7 +103,7 @@ export async function buildDemo(
     await advance(fictionalSessions()[29]);
     await buy(
       "BGZSW",
-      "https://github.com/rabialtndl/paper-invest-lab/blob/main/src/lib/fictional-scenario.json",
+      new URL("/demo-kaynaklari/bgzsw.html", origin).href,
       "Proje takvimi değişirse gerekçemi yeniden incele.",
       30,
     );

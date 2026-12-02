@@ -6,8 +6,10 @@ import { fictionalSessions } from "./fictional-scenario";
 import { decisionChecks, learningSummary } from "./learning-summary";
 import { historyRepository } from "./history/repository";
 import { historySnapshot } from "./history/access";
-import { completeLesson, saveChecklist } from "./learning-actions";
+import { openLesson, completeLesson, saveChecklist } from "./learning-actions";
 import type { LabState } from "./model";
+import { readFileSync } from "node:fs";
+const origin = "https://course-demo.example";
 const snapshot = async (s: LabState, date: string) =>
   s.dataMode === "fictional"
     ? fictionalSnapshot(date)
@@ -18,7 +20,7 @@ const snapshot = async (s: LabState, date: string) =>
       );
 describe("Validated, isolated demo replay", () => {
   it("creates opposite financial/quality outcomes, a later application and exactly one earned badge", async () => {
-    const s = await buildDemo("fictional", snapshot);
+    const s = await buildDemo("fictional", snapshot, origin);
     expect(s.account.simulationDate).toBe(fictionalSessions()[30]);
     expect(s.decisions).toHaveLength(3);
     expect(
@@ -49,7 +51,7 @@ describe("Validated, isolated demo replay", () => {
     );
   });
   it("creates one ready and one pending real-history decision without fictional records", async () => {
-    const s = await buildDemo("history", snapshot);
+    const s = await buildDemo("history", snapshot, origin);
     expect(s.decisions.map((d) => isReady(s, d))).toEqual([true, false]);
     expect(s.decisions.map((d) => d.ticker)).toEqual(["AAPL", "MSFT"]);
     expect(s.trades.every((t) => t.dataMode === "history")).toBe(true);
@@ -58,7 +60,7 @@ describe("Validated, isolated demo replay", () => {
     const user = emptyState("fictional");
     user.recentSearches = ["user record"];
     const before = JSON.stringify(user),
-      demo = await buildDemo("fictional", snapshot);
+      demo = await buildDemo("fictional", snapshot, origin);
     expect(() => replaceWorkspace(user, demo, false)).toThrow("onay");
     const next = replaceWorkspace(user, demo, true);
     expect(next.recentSearches).toEqual([]);
@@ -72,7 +74,7 @@ describe("Validated, isolated demo replay", () => {
     expect(() => validateWorkspace(mixed)).toThrow("aynı çalışma alanında");
     const repeated = replaceWorkspace(
       next,
-      await buildDemo("fictional", snapshot),
+      await buildDemo("fictional", snapshot, origin),
       true,
     );
     expect(repeated.decisions).toHaveLength(3);
@@ -87,5 +89,26 @@ describe("Validated, isolated demo replay", () => {
     expect(() => saveChecklist(emptyState("fictional"), "kaynak")).toThrow(
       "dersi tamamla",
     );
+  });
+  it("uses public same-origin source notes available by each decision date, not private repository or future data", async () => {
+    const s = await buildDemo("fictional", snapshot, origin);
+    for (const d of s.decisions.filter((d) => d.source)) {
+      const url = new URL(d.source!);
+      expect(url.origin).toBe(origin);
+      const html = readFileSync("public" + url.pathname, "utf8");
+      expect(html).toContain("Kurgusal veri");
+      const published = /datetime="([\d-]+)"/.exec(html)![1];
+      expect(published <= d.simulationDate).toBe(true);
+      expect(html).not.toMatch(/<script|fictional-scenario.json/);
+    }
+  });
+  it("opens a bookmarked lesson after its source decision was reset without inventing attribution", () => {
+    const s = emptyState("fictional");
+    openLesson(s, "plan", "old-deleted-decision");
+    completeLesson(s, "plan");
+    saveChecklist(s, "plan", "old-deleted-decision");
+    expect(s.lessonProgress[0].sourceDecisionId).toBeUndefined();
+    expect(s.activeChecklist?.sourceDecisionId).toBeUndefined();
+    expect(learningSummary(s).some((c) => c.earned)).toBe(false);
   });
 });

@@ -268,7 +268,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const before = current.current,
       requestEpoch = ++epoch.current;
     const next = demo
-      ? await buildDemo(before.dataMode, (s, date) => fetchSnapshot(s, date))
+      ? await buildDemo(
+          before.dataMode,
+          (s, date) => fetchSnapshot(s, date),
+          window.location.origin,
+        )
       : emptyState(before.dataMode);
     const data = await fetchSnapshot(next);
     if (current.current !== before || requestEpoch !== epoch.current)
