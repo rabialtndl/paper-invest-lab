@@ -83,9 +83,7 @@ export function TradeScreen({
   const amount = Number(quantity) * company.quote.close;
   const total = portfolioValue(state, market);
   const share =
-    total > 0
-      ? (positionValue(state, market, ticker) / total) * 100
-      : 0;
+    total > 0 ? (positionValue(state, market, ticker) / total) * 100 : 0;
   const onOrder = (event: React.FormEvent) => {
     event.preventDefault();
     const order = {
@@ -208,7 +206,8 @@ export function TradeScreen({
             ))}
           </div>
           <p className="order-context">
-            Nakit {money(state.account.cash, mode)} · Mevcut pozisyon %{number(share)}
+            Nakit {money(state.account.cash, mode)} · Mevcut pozisyon %
+            {number(share)}
           </p>
           <Sheet label="İşlem ayrıntıları">
             <Row

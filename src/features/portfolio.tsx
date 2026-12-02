@@ -432,11 +432,13 @@ export function DecisionScreen({ id }: { id: string }) {
           <Button type="submit" className="full">
             Değerlendirmemi kaydet
           </Button>
-          {(saved || evaluation?.savedAt) && (
-            <p role="status" className="saved-status">
-              Kaydedildi.
-            </p>
-          )}
+          {(saved || evaluation?.savedAt) &&
+            assessment === evaluation?.selfAssessment &&
+            reflection.trim() === (evaluation?.reflection ?? "") && (
+              <p role="status" className="saved-status">
+                Kaydedildi.
+              </p>
+            )}
         </form>
       ) : (
         decision.side === "buy" && (
