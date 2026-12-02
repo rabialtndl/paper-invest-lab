@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TradeScreen, blankReason } from "./trade";
 import { DecisionScreen } from "./portfolio";
+import { StockScreen } from "./market";
 import { ConceptBadge, LearnScreen } from "./learn";
 import { learningSummary } from "@/lib/learning-summary";
 import { lessons } from "@/lib/lessons";
@@ -15,10 +16,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
-function setup(state: LabState) {
+function setup(
+  state: LabState,
+  market = fictionalSnapshot(state.account.simulationDate),
+) {
   vi.mocked(useLab).mockReturnValue({
     state,
-    market: fictionalSnapshot(state.account.simulationDate),
+    market,
     ready: true,
     loading: false,
     editingBlocked: false,
@@ -31,6 +35,22 @@ function setup(state: LabState) {
   });
 }
 describe("Explicit choices and compact decision feedback", () => {
+  it("uses Turkish percent-prefix and minus formatting for company metrics as well as return figures", () => {
+    const state = emptyState("fictional");
+    const market = fictionalSnapshot();
+    market.companies[0].metrics[0].value = -6.07;
+    market.companies[0].metrics[1].value = 55;
+    market.companies[0].metrics[2].value = -1.2;
+    setup(state, market);
+    const html = renderToStaticMarkup(
+      <StockScreen ticker={market.companies[0].ticker} />,
+    );
+    expect(html).toContain("Satış büyümesi · −%6,07");
+    expect(html).toContain("Kâr marjı · %55");
+    expect(html).toContain("Borç/özkaynak · −1,2 kat");
+    expect(html).not.toContain("55 %");
+    expect(html).not.toContain("6,07 %");
+  });
   it("starts fresh reason type, horizon, confidence and checklist choices unselected, with no dropdown", () => {
     const state = emptyState("fictional");
     state.orderDraft = {

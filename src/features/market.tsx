@@ -20,7 +20,7 @@ import {
   Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { money, dateLabel, number, quantityUnit } from "@/lib/format";
+import { money, dateLabel, number, percent, quantityUnit } from "@/lib/format";
 import { positionValue, quantityHeld } from "@/lib/engine";
 import { matchesCompany } from "@/lib/search";
 
@@ -248,7 +248,9 @@ export function StockScreen({ ticker }: { ticker: string }) {
               " · " +
               (metric.value === null
                 ? (metric.display ?? "Veri yok")
-                : number(metric.value) + " " + metric.suffix)
+                : metric.suffix === "%"
+                  ? percent(metric.value, { signed: false })
+                  : number(metric.value) + " " + metric.suffix)
             }
           >
             {metric.explanation}
