@@ -30,7 +30,6 @@ import {
 import {
   money,
   dateLabel,
-  number,
   percent,
   timeLabel,
   quantityUnit,
@@ -371,7 +370,9 @@ export function DecisionScreen({ id }: { id: string }) {
               </p>
               <Row
                 title="İşlem sonrası pozisyon payı"
-                value={"%" + number(Math.max(0, decision.positionPercent))}
+                value={percent(Math.max(0, decision.positionPercent), {
+                  signed: false,
+                })}
               />
               {decision.checklist && (
                 <p>

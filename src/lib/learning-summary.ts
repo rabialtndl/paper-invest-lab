@@ -2,9 +2,14 @@ import type { DecisionRecord, LabState } from "./model";
 import { lessons } from "./lessons";
 
 export const conceptNames: Record<string, string> = {
-  kaynak: "Kaynak",
-  plan: "Plan",
-  pay: "Pozisyon",
+  kaynak: "Haberi kaynağından doğrula",
+  plan: "Çıkış planı yaz",
+  pay: "Tek hisseye çok para koyma",
+};
+export const conceptMeanings: Record<string, string> = {
+  kaynak: "Bir iddiayı asıl kaynağına kadar izleyip kontrol etmeyi öğrendin",
+  plan: "Fikrini değiştirecek koşulu işlemden önce yazmayı öğrendin",
+  pay: "Tek bir kararın portföyündeki ağırlığını kontrol etmeyi öğrendin",
 };
 export const ruleNames: Record<string, string> = {
   kaynak: "Kaynak ekle",
@@ -44,15 +49,28 @@ export function learningSummary(state: LabState) {
                 Date.parse(source.confirmedAt) < Date.parse(d.confirmedAt),
             ))),
     );
+    const earningDecision = applications.find((d) =>
+      progress.some(
+        (p) => Date.parse(p.completedAt!) < Date.parse(d.confirmedAt),
+      ),
+    );
+    const completion =
+      earningDecision &&
+      progress.find(
+        (p) =>
+          Date.parse(p.completedAt!) < Date.parse(earningDecision.confirmedAt),
+      );
+    const sourceId =
+      completion?.sourceDecisionId ??
+      earningDecision?.checklist?.sourceDecisionId;
     return {
       lesson,
       name: conceptNames[lesson.id],
       rule: ruleNames[lesson.id],
-      earned: applications.some((d) =>
-        progress.some(
-          (p) => Date.parse(p.completedAt!) < Date.parse(d.confirmedAt),
-        ),
-      ),
+      earned: Boolean(earningDecision),
+      taughtBy:
+        earningDecision &&
+        (decisions.find((d) => d.id === sourceId) ?? earningDecision),
       applications: applications.length,
       saved:
         state.activeChecklist?.lessonId === lesson.id ||

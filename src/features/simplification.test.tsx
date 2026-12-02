@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TradeScreen, blankReason } from "./trade";
 import { DecisionScreen } from "./portfolio";
-import { LearnScreen } from "./learn";
+import { ConceptBadge, LearnScreen } from "./learn";
+import { learningSummary } from "@/lib/learning-summary";
 import { useLab } from "@/lib/store";
 import { confirmTrade, emptyState } from "@/lib/engine";
 import { fictionalSnapshot } from "@/lib/fictional";
-import type { LabState } from "@/lib/model";
+import type { DecisionRecord, LabState } from "@/lib/model";
 
 vi.mock("@/lib/store", () => ({ useLab: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -121,7 +122,101 @@ describe("Explicit choices and compact decision feedback", () => {
     expect(html).toContain("Öğrendiklerin");
     expect(html.match(/concept-badge locked/g)).toHaveLength(3);
     expect(html).toContain("Kurallarım");
-    expect(html).toContain("Kontrol izi");
+    expect(html).toContain("Karar kalitem");
+    expect(html).toContain("İki karar sonra burada gelişimini göreceksin.");
     expect(html).not.toMatch(/liderlik|sıralaman|puan topladın/i);
+  });
+});
+
+describe("Actionable learning sheets", () => {
+  function learnedState() {
+    const state = emptyState("fictional");
+    const source: DecisionRecord = {
+      id: "source",
+      dataMode: "fictional",
+      tradeId: "t1",
+      ticker: "KRDEN",
+      side: "buy",
+      reasonType: "Haber",
+      reason: "Asıl kaynağı ara.",
+      horizon: 7,
+      confidence: 3,
+      positionPercent: 1,
+      confirmedAt: "2026-12-02T10:00:00Z",
+      simulationDate: "2026-01-05",
+      reviewDate: "2026-01-12",
+      locked: true,
+      notes: [],
+    };
+    state.decisions = [
+      source,
+      {
+        ...source,
+        id: "later",
+        tradeId: "t2",
+        ticker: "ANDMK",
+        confirmedAt: "2026-12-02T10:02:00Z",
+        checklist: {
+          itemId: "rule",
+          lessonId: "kaynak",
+          kind: "source",
+          status: "applied",
+          text: "Kaynak ekle",
+          sourceDecisionId: source.id,
+        },
+      },
+    ];
+    state.lessonProgress = [
+      {
+        lessonId: "kaynak",
+        sourceDecisionId: source.id,
+        openedAt: source.confirmedAt,
+        completedAt: "2026-12-02T10:01:00Z",
+      },
+    ];
+    return state;
+  }
+  it("explains the learned action and links to the original teaching decision, not the later application", () => {
+    const concept = learningSummary(learnedState())[0];
+    const html = renderToStaticMarkup(<ConceptBadge concept={concept} />);
+    expect(concept.taughtBy?.id).toBe("source");
+    expect(html).toContain('aria-label="Haberi kaynağından doğrula"');
+    expect(html).toContain(
+      "Bir iddiayı asıl kaynağına kadar izleyip kontrol etmeyi öğrendin",
+    );
+    expect(html).toContain('href="/karar/source"');
+    expect(html).toContain("KRDEN · 5 Ocak kararından");
+    expect(html).not.toContain('href="/karar/later"');
+  });
+  it("keeps completed-but-unapplied and other-mode concepts locked with the requested instruction", () => {
+    const state = learnedState();
+    state.decisions.pop();
+    const html = renderToStaticMarkup(
+      <ConceptBadge concept={learningSummary(state)[0]} />,
+    );
+    expect(html).toContain("Bir derste öğrenip sonraki kararında uygula");
+    expect(html).not.toContain('href="/karar/');
+    state.dataMode = "history";
+    expect(
+      renderToStaticMarkup(
+        <ConceptBadge concept={learningSummary(state)[0]} />,
+      ),
+    ).toContain("Bir derste öğrenip sonraki kararında uygula");
+  });
+  it("shows all three lessons, completion checks, ticker bars and a 0–3 scale", () => {
+    setup(learnedState());
+    const html = renderToStaticMarkup(<LearnScreen />);
+    expect(html).toContain("Haberi kaynağından doğrula");
+    expect(html).toContain("Çıkış planı yaz");
+    expect(html).toContain("Tek hisseye çok para koyma");
+    expect(html.match(/class="lesson-list-title"/g)).toHaveLength(3);
+    expect(html).toContain('aria-label="Tamamlandı"');
+    expect(html).toContain("Her karar için 3 kontrolden kaçı tamamdı");
+    expect(html).toContain("<small>KRDEN</small>");
+    expect(html).toContain("<small>ANDMK</small>");
+    expect(html).toContain(
+      "<span>3</span><span>2</span><span>1</span><span>0</span>",
+    );
+    expect(html).not.toContain("İki karar sonra burada gelişimini göreceksin.");
   });
 });

@@ -15,7 +15,57 @@ import {
 import { useLab } from "@/lib/store";
 import { newId } from "@/lib/engine";
 import { lessons } from "@/lib/lessons";
-import { decisionChecks, learningSummary } from "@/lib/learning-summary";
+import {
+  conceptMeanings,
+  decisionChecks,
+  learningSummary,
+} from "@/lib/learning-summary";
+
+export function ConceptBadge({
+  concept,
+}: {
+  concept: ReturnType<typeof learningSummary>[number];
+}) {
+  const source = concept.taughtBy;
+  const date =
+    source &&
+    new Date(source.simulationDate + "T12:00:00Z").toLocaleDateString("tr-TR", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+  return (
+    <Sheet
+      label={concept.name}
+      className={"concept-badge " + (concept.earned ? "earned" : "locked")}
+      triggerIcon={
+        concept.earned ? (
+          <Check size={16} aria-label="Kazanıldı" />
+        ) : (
+          <LockKeyhole size={16} aria-label="Kilitli" />
+        )
+      }
+    >
+      {source ? (
+        <p>
+          {conceptMeanings[concept.lesson.id]} ·{" "}
+          <Link className="text-link" href={"/karar/" + source.id}>
+            {source.ticker} · {date} kararından
+          </Link>
+          .
+        </p>
+      ) : (
+        <p>Bir derste öğrenip sonraki kararında uygula</p>
+      )}
+      <Link
+        className="text-link block mt-6"
+        href={"/ogren/" + concept.lesson.id}
+      >
+        Dersi aç
+      </Link>
+    </Sheet>
+  );
+}
 
 export function LearnScreen() {
   const { state } = useLab();
@@ -42,15 +92,7 @@ export function LearnScreen() {
       >
         <div className="concept-badges">
           {concepts.map((c) => (
-            <Link
-              key={c.lesson.id}
-              href={"/ogren/" + c.lesson.id}
-              className={"concept-badge " + (c.earned ? "earned" : "locked")}
-              aria-label={c.name + (c.earned ? " · kazanıldı" : " · kilitli")}
-            >
-              {c.earned ? <Check size={16} /> : <LockKeyhole size={16} />}
-              {c.name}
-            </Link>
+            <ConceptBadge key={c.lesson.id} concept={c} />
           ))}
         </div>
       </Section>
@@ -68,10 +110,29 @@ export function LearnScreen() {
           <p className="muted text-sm">Henüz yok.</p>
         )}
       </Section>
+      <Section title="Dersler">
+        {lessons.map((lesson) => (
+          <Row
+            key={lesson.id}
+            href={"/ogren/" + lesson.id}
+            title={<span className="lesson-list-title">{lesson.title}</span>}
+            value={lesson.duration}
+            icon={
+              state.lessonProgress.some(
+                (p) => p.lessonId === lesson.id && p.completedAt,
+              ) ? (
+                <Check size={17} aria-label="Tamamlandı" />
+              ) : (
+                <BookOpen size={17} />
+              )
+            }
+          />
+        ))}
+      </Section>
       <Section
-        title="Kontrol izi"
+        title="Karar kalitem"
         action={
-          <Sheet label="Kontrol izi nedir?" icon>
+          <Sheet label="Karar kalitem nasıl okunur?" icon>
             <p>
               Son sekiz kararında kaynak, vade ve çıkış koşulundan kaçını
               kaydettin? Bu sayım kazancı veya gerekçenin doğruluğunu
@@ -81,44 +142,60 @@ export function LearnScreen() {
           </Sheet>
         }
       >
-        {recent.length ? (
-          <div
-            className="quality-bars"
-            role="img"
-            aria-label="Son kararların kontrol sayıları"
-          >
-            {recent.map((d) => {
-              const score = decisionChecks(d).filter((c) => c.yes).length;
-              return (
-                <Link
-                  href={"/karar/" + d.id}
-                  key={d.id}
-                  aria-label={d.ticker + " · " + score + "/3 kontrol"}
-                >
-                  <span className="quality-bar-track">
-                    <i style={{ height: (score / 3) * 100 + "%" }} />
-                  </span>
-                  <small>{score}/3</small>
-                </Link>
-              );
-            })}
-          </div>
+        {recent.length >= 2 ? (
+          <>
+            <p className="muted text-xs mb-3">
+              Her karar için 3 kontrolden kaçı tamamdı
+            </p>
+            <div
+              className="quality-chart"
+              role="group"
+              aria-label="Son kararların kontrol sayıları"
+            >
+              <div className="quality-axis" aria-hidden="true">
+                <span>3</span>
+                <span>2</span>
+                <span>1</span>
+                <span>0</span>
+              </div>
+              <div className="quality-bars">
+                {recent.map((d) => {
+                  const score = decisionChecks(d).filter((c) => c.yes).length;
+                  return (
+                    <Link
+                      href={"/karar/" + d.id}
+                      key={d.id}
+                      aria-label={d.ticker + " · " + score + "/3 kontrol"}
+                    >
+                      <span className="quality-bar-track">
+                        <i style={{ height: (score / 3) * 100 + "%" }} />
+                      </span>
+                      <small>{d.ticker}</small>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </>
         ) : (
-          <p className="muted text-sm">İlk kararınla başlar.</p>
+          <p className="muted text-sm">
+            İki karar sonra burada gelişimini göreceksin.
+          </p>
         )}
       </Section>
-      <Section title="Strateji Laboratuvarı">
-        <Row
-          href="/ogren/strateji-laboratuvari"
-          title="Kuralını dene"
-          detail={
-            state.dataMode === "fictional"
-              ? "Kurgusal modda kullanılamaz."
-              : undefined
-          }
-          icon={<BookOpen size={17} />}
-        />
-      </Section>
+      <div className="mt-6 flex items-center gap-2">
+        <Link className="text-link" href="/ogren/strateji-laboratuvari">
+          Strateji Laboratuvarı
+        </Link>
+        {state.dataMode === "fictional" && (
+          <Sheet label="Strateji Laboratuvarı hakkında" icon>
+            <p>
+              Kurgusal modda kullanılamaz. Strateji Laboratuvarı yalnız gerçek
+              geçmiş veriyi kullanır.
+            </p>
+          </Sheet>
+        )}
+      </div>
     </>
   );
 }

@@ -23,7 +23,7 @@ import {
   positionValue,
   reviewDateFor,
 } from "@/lib/engine";
-import { money, dateLabel, number, quantityUnit } from "@/lib/format";
+import { money, dateLabel, percent, quantityUnit } from "@/lib/format";
 import type { Horizon, ReasonDraft, ReasonType, Side } from "@/lib/model";
 
 type ReasonForm = Omit<ReasonDraft, "reasonType"> & { reasonType?: ReasonType };
@@ -206,8 +206,8 @@ export function TradeScreen({
             ))}
           </div>
           <p className="order-context">
-            Nakit {money(state.account.cash, mode)} · Mevcut pozisyon %
-            {number(share)}
+            Nakit {money(state.account.cash, mode)} · Mevcut pozisyon{" "}
+            {percent(share, { signed: false })}
           </p>
           <Sheet label="İşlem ayrıntıları">
             <Row

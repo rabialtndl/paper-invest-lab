@@ -32,15 +32,20 @@ import {
   type Rule,
 } from "@/lib/backtest/model";
 import { resultsCSV } from "@/lib/backtest/export";
+import { percent } from "@/lib/format";
 
 const fmt = (n: number | null, ratio = true) =>
   n === null
     ? "Veri yok"
-    : new Intl.NumberFormat("tr-TR", {
-        style: ratio ? "percent" : "decimal",
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2,
-      }).format(n);
+    : ratio
+      ? percent(n * 100, { signed: false, minimumFractionDigits: 2 })
+      : new Intl.NumberFormat("tr-TR", {
+          style: "decimal",
+          maximumFractionDigits: 2,
+          minimumFractionDigits: 2,
+        })
+          .format(n)
+          .replaceAll("-", "−");
 const ruleName = (r: Rule) =>
   r.signals.map((s) => SIGNALS.find((x) => x.id === s)!.title).join(" + ");
 function RuleSummary({ rule }: { rule: Rule }) {

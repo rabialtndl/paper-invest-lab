@@ -123,23 +123,34 @@ export function Sheet({
   children,
   icon = false,
   heading,
+  className,
+  triggerIcon,
 }: {
   label: string;
   children: ReactNode;
   icon?: boolean;
   heading?: string;
+  className?: string;
+  triggerIcon?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button
         type="button"
-        className={icon ? "info-trigger" : "sheet-trigger"}
+        className={className ?? (icon ? "info-trigger" : "sheet-trigger")}
         aria-label={label}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        {icon ? <CircleHelp size={17} /> : label}
+        {icon ? (
+          <CircleHelp size={17} />
+        ) : (
+          <>
+            {triggerIcon}
+            {label}
+          </>
+        )}
       </button>
       <dialog
         ref={dialog}
