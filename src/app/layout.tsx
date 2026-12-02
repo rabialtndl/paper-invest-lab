@@ -3,7 +3,8 @@ import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Karar Atölyesi · Sanal yatırım ve öğrenme",
+  title: "Paper Invest Lab · Sanal yatırım ve öğrenme",
+  robots: { index: false, follow: false },
   description:
     "Kararını kaydet, kendinden öğren. AD49F eğitim prototipi; gerçek para kullanılmaz.",
   icons: { icon: "/icon.svg" },

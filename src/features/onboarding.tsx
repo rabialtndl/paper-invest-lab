@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button, DataBadge, ErrorMessage, Field, Logo } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { newId } from "@/lib/engine";
+import { createProfile, finishProfile } from "@/lib/profile-actions";
 import { START_MIN, START_MAX } from "@/lib/history/access";
 import type { DataMode } from "@/lib/model";
 import { dateLabel } from "@/lib/format";
@@ -42,14 +42,7 @@ export function OnboardingScreen() {
     }
     update((s) => {
       if (s.user) return s;
-      s.user = {
-        id: newId(),
-        name: name.trim(),
-        consentAt: new Date().toISOString(),
-        consentVersion: "prototip-v1",
-        onboardingComplete: false,
-      };
-      return s;
+      return createProfile(s, name, consent);
     });
     setError("");
     setStep(3);
@@ -60,12 +53,11 @@ export function OnboardingScreen() {
     try {
       if (state.dataMode === "history") await setStartDate(start);
       update((s) => {
-        if (s.user && !s.user.onboardingComplete) {
-          s.user.onboardingComplete = true;
-          s.user.experience = skip ? undefined : experience || undefined;
-          s.user.goal = skip ? undefined : goal || undefined;
-        }
-        return s;
+        return finishProfile(
+          s,
+          skip ? undefined : experience,
+          skip ? undefined : goal,
+        );
       });
       router.replace("/");
     } catch (e) {
@@ -84,6 +76,7 @@ export function OnboardingScreen() {
     <div className="onboarding">
       <div className="top">
         <Logo />
+        <strong>Paper Invest Lab</strong>
         <small>{step} / 3</small>
       </div>
       <div className="mt-6">

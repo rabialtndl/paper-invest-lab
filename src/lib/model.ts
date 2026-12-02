@@ -39,6 +39,7 @@ export interface Position {
   lots: Lot[];
 }
 export interface Trade {
+  demo?: true;
   id: string;
   dataMode: DataMode;
   decisionId: string;
@@ -60,6 +61,7 @@ export interface Trade {
   }[];
 }
 export interface DecisionRecord {
+  demo?: true;
   id: string;
   dataMode: DataMode;
   tradeId: string;
@@ -100,6 +102,7 @@ export interface Evaluation {
   savedAt?: string;
 }
 export interface LessonProgress {
+  demo?: true;
   lessonId: string;
   openedAt: string;
   completedAt?: string;
@@ -130,6 +133,7 @@ export interface ReasonDraft {
   checklistStatus?: "applied" | "skipped";
 }
 export interface LabState {
+  demo?: true;
   version: 1;
   dataMode: DataMode;
   user?: User;

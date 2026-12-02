@@ -14,6 +14,7 @@ import {
   Choices,
 } from "@/components/ui";
 import { TimeControls } from "@/components/time-controls";
+import { DemoControls } from "./demo-controls";
 import { useLab } from "@/lib/store";
 import { dateLabel, money } from "@/lib/format";
 import { START_MIN, START_MAX } from "@/lib/history/access";
@@ -103,6 +104,8 @@ export function SettingsScreen() {
         </>
       )}
       <TimeControls />
+      <DemoControls />
+      {state.dataMode === "history" && <DemoControls lab />}
       <ErrorMessage>{error}</ErrorMessage>
       <Section title="Bilgi">
         <Row href="/hakkinda" title="Hakkında, Veri Kaynağı ve Uyarılar" />
@@ -120,7 +123,7 @@ export function AboutScreen() {
       <p className="eyebrow">AD49F · ÖĞRENME PROTOTİPİ</p>
       <h2 className="mt-3">Kendi kararından öğren.</h2>
       <p className="stock-description mt-4">
-        Karar Atölyesi, sanal parayla deneme yapmak, gerekçeni kaydetmek ve
+        Paper Invest Lab, sanal parayla deneme yapmak, gerekçeni kaydetmek ve
         sonra o karara geri dönmek için bir öğrenci dönem projesidir.
       </p>
       <Section title="Veri kaynağı ve zaman">

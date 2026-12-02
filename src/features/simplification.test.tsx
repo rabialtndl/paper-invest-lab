@@ -32,6 +32,7 @@ function setup(
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
 }
 describe("Explicit choices and compact decision feedback", () => {

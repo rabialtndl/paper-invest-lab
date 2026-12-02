@@ -43,3 +43,20 @@ export function updateExperiments(
 export function useExperiments() {
   return useSyncExternalStore(subscribe, snapshot, () => server);
 }
+/** Explicit confirmed replacement; never reads/merges the old ledger. */
+export function replaceExperiments(
+  next: ExperimentLedger,
+  expectedRaw: string | null,
+  confirmed: boolean,
+) {
+  if (!confirmed)
+    throw new Error("Çalışma alanını sıfırlamak için onay gerekli.");
+  if (window.localStorage.getItem(STORAGE_KEY) !== expectedRaw)
+    throw new Error("Kayıtlar değişti; yeniden onayla.");
+  if (next.experiments.some((e) => Boolean(e.demo) !== Boolean(next.demo)))
+    throw new Error("Demo ve kişisel kayıtlar karıştırılamaz.");
+  readLedger({ getItem: () => JSON.stringify(next) });
+  writeLedger(window.localStorage, next);
+  raw = undefined;
+  listeners.forEach((f) => f());
+}

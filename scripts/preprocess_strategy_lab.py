@@ -3,7 +3,6 @@ import csv
 import hashlib
 import json
 import math
-import secrets
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,12 +49,6 @@ def main():
     version = hashlib.sha256(encoded.encode()).hexdigest()[:16]
     (TARGET / 'data.json').write_text(encoded, encoding='utf-8')
     (TARGET / 'version.json').write_text(json.dumps(version), encoding='utf-8')
-    # A local server-only seal, not authentication. Reuse across builds on this installation.
-    # Never emitted to the browser, returned by the API, printed, or committed.
-    key_file = TARGET / 'lock-key'
-    if not key_file.exists():
-        key_file.write_text(secrets.token_hex(32), encoding='utf-8')
-        key_file.chmod(0o600)
     print(f'Strateji Laboratuvarı: {len(stocks)} hisse, {len(months)} ay, sürüm {version}.')
 
 

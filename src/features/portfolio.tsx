@@ -159,6 +159,7 @@ export function PortfolioScreen() {
                 detail={
                   <>
                     <span className="truncate block">{d.reason}</span>
+                    {d.demo && <small className="demo-label">Demo kaydı</small>}
                     <span>
                       {dateLabel(d.simulationDate, state.dataMode)} ·{" "}
                       {d.side === "sell"

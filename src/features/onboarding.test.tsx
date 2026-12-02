@@ -29,6 +29,7 @@ it("never presents profile creation or personalization forms for a completed wor
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
   const html = renderToStaticMarkup(<OnboardingScreen />);
   expect(html).toContain("Deneme alanına dön");

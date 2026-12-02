@@ -1553,7 +1553,7 @@ small {
     padding-right: 28px;
   }
   .app::before {
-    content: "KARAR ATÖLYESİ / AD49F";
+    content: "PAPER INVEST LAB / AD49F";
     position: fixed;
     left: 24px;
     top: 28px;
@@ -1561,6 +1561,60 @@ small {
     letter-spacing: 1px;
     color: var(--muted);
     writing-mode: vertical-rl;
+  }
+}
+.demo-label {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+.demo-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (min-width: 901px) {
+  body {
+    padding: 24px 0;
+    background: #eceef1;
+  }
+  .app {
+    width: 390px;
+    max-width: 390px;
+    min-height: calc(100dvh - 48px);
+    border: 1px solid #dfe2e7;
+    border-radius: 28px;
+    box-shadow: 0 12px 60px #161d3020;
+  }
+  .app::before {
+    display: none;
+  }
+  .content {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .bottom-nav,
+  .sticky-actions,
+  .flow-cta:has(button:only-child) {
+    width: 390px;
+    max-width: 390px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 24px;
+    margin-left: 0;
+    border-radius: 0 0 28px 28px;
+  }
+  .sticky-actions,
+  .flow-cta:has(button:only-child) {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .bottom-sheet {
+    width: 390px;
+    max-width: 390px;
+    margin-bottom: 24px;
+    max-height: calc(100dvh - 72px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

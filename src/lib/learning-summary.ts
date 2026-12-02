@@ -12,9 +12,9 @@ export const conceptMeanings: Record<string, string> = {
   pay: "Tek bir kararın portföyündeki ağırlığını kontrol etmeyi öğrendin",
 };
 export const ruleNames: Record<string, string> = {
-  kaynak: "Kaynak ekle",
-  plan: "Plan yaz",
-  pay: "Payı izle",
+  kaynak: "Doğrula",
+  plan: "Planla",
+  pay: "Sınırla",
 };
 /** Checklist evidence only: never scores investment correctness or performance. */
 export function decisionChecks(decision: DecisionRecord) {

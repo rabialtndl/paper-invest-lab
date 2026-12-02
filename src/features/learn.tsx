@@ -13,7 +13,11 @@ import {
   Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { newId } from "@/lib/engine";
+import {
+  openLesson,
+  completeLesson,
+  saveChecklist,
+} from "@/lib/learning-actions";
 import { lessons } from "@/lib/lessons";
 import {
   conceptMeanings,
@@ -118,12 +122,19 @@ export function LearnScreen() {
             key={lesson.id}
             href={"/ogren/" + lesson.id}
             title={<span className="lesson-list-title">{lesson.title}</span>}
+            detail={
+              state.lessonProgress.some(
+                (p) => p.lessonId === lesson.id && p.demo,
+              ) ? (
+                <small className="demo-label">Demo kaydı</small>
+              ) : undefined
+            }
             value={
               <span
                 title={lesson.duration}
                 aria-label={lesson.duration.replace("dk", "dakika")}
               >
-                {lesson.duration.replace(" dk", "′")}
+                {lesson.duration}
               </span>
             }
             icon={
@@ -222,12 +233,7 @@ export function LessonScreen({ id }: { id: string }) {
         // Effects may replay in development; check the latest store, not the
         // render's captured progress, before appending a persistent record.
         if (s.lessonProgress.some((p) => p.lessonId === id)) return s;
-        s.lessonProgress.push({
-          lessonId: id,
-          openedAt: new Date().toISOString(),
-          sourceDecisionId: sourceId,
-        });
-        return s;
+        return openLesson(s, id, sourceId);
       });
   }, [id, lesson, progress, sourceId, update]);
   if (!lesson)
@@ -239,21 +245,11 @@ export function LessonScreen({ id }: { id: string }) {
     );
   const finish = () =>
     update((s) => {
-      const p = s.lessonProgress.find((p) => p.lessonId === id);
-      if (p) p.completedAt ??= new Date().toISOString();
-      return s;
+      return completeLesson(s, id);
     });
   const save = () => {
     update((s) => {
-      s.activeChecklist = {
-        id: newId(),
-        kind: lesson.kind,
-        text: lesson.checklist,
-        lessonId: id,
-        sourceDecisionId: sourceId,
-        savedAt: new Date().toISOString(),
-      };
-      return s;
+      return saveChecklist(s, id, sourceId);
     });
     setSaved(true);
   };

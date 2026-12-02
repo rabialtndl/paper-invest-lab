@@ -24,6 +24,7 @@ function fictional(date: string) {
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
 }
 

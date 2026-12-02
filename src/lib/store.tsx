@@ -17,6 +17,7 @@ import {
 } from "./engine";
 import { validateStartDate } from "./history/access";
 import type { DataMode, LabState, MarketSnapshot } from "./model";
+import { buildDemo, validateWorkspace, replaceWorkspace } from "./demo";
 
 interface ContextValue {
   state: LabState;
@@ -30,6 +31,7 @@ interface ContextValue {
   confirm: () => Promise<string>;
   advanceTime: (target: string) => Promise<void>;
   setStartDate: (date: string) => Promise<void>;
+  replaceWorkspace: (demo: boolean, confirmed: boolean) => Promise<void>;
 }
 const StoreContext = createContext<ContextValue | null>(null);
 async function fetchSnapshot(
@@ -66,6 +68,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const current = useRef(state),
     epoch = useRef(0);
   const replace = useCallback((next: LabState) => {
+    validateWorkspace(next);
     current.current = next;
     setState(next);
   }, []);
@@ -257,6 +260,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return s;
     });
   };
+  const replaceCurrentWorkspace = async (demo: boolean, confirmed: boolean) => {
+    if (!confirmed || !writable || editingBlocked)
+      throw new Error(
+        "Çalışma alanını değiştirmek için onay ve sekme sahipliği gerekli.",
+      );
+    const before = current.current,
+      requestEpoch = ++epoch.current;
+    const next = demo
+      ? await buildDemo(before.dataMode, (s, date) => fetchSnapshot(s, date))
+      : emptyState(before.dataMode);
+    const data = await fetchSnapshot(next);
+    if (current.current !== before || requestEpoch !== epoch.current)
+      throw new Error(
+        "Çalışma alanı değişti; yeniden onayla. Kayıtların korunuyor.",
+      );
+    const validated = replaceWorkspace(before, next, confirmed);
+    localStorage.setItem(
+      storageKey(before.dataMode),
+      JSON.stringify(validated),
+    );
+    setMarket(data);
+    replace(validated);
+  };
   return (
     <StoreContext.Provider
       value={{
@@ -271,6 +297,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         confirm,
         advanceTime,
         setStartDate,
+        replaceWorkspace: replaceCurrentWorkspace,
       }}
     >
       {children}
