@@ -1,5 +1,12 @@
 import type { Company, MarketSnapshot, Quote } from "../model";
-export type PriceRow = [date: string, close: number, adjustedClose: number];
+export type PriceRow = [
+  date: string,
+  close: number,
+  adjustedClose: number,
+  open?: number,
+  high?: number,
+  low?: number,
+];
 export type FundamentalRow = [
   concept: string,
   periodEnd: string,
@@ -233,6 +240,19 @@ export function historySnapshot(
         quote,
         previousQuote: quoteOf(c.prices.at(-2) ?? c.prices.at(-1)!),
         series: c.prices.slice(-252).map(quoteOf),
+        candles: c.prices
+          .slice(-252)
+          .filter(
+            (r) =>
+              r[3] !== undefined && r[4] !== undefined && r[5] !== undefined,
+          )
+          .map((r) => ({
+            date: r[0],
+            close: r[1],
+            open: r[3]!,
+            high: r[4]!,
+            low: r[5]!,
+          })),
         metrics: metrics(c, asOf, quote),
         news: c.news
           .slice(-5)

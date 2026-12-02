@@ -13,13 +13,15 @@ import {
   Empty,
   Header,
   Info,
+  MoneyValue,
   PillLink,
   Row,
   Section,
+  Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { money, dateLabel, number, quantityUnit } from "@/lib/format";
-import { isReady, positionValue, quantityHeld } from "@/lib/engine";
+import { money, dateLabel, number, percent, quantityUnit } from "@/lib/format";
+import { positionValue, quantityHeld } from "@/lib/engine";
 import { matchesCompany } from "@/lib/search";
 
 export function MarketScreen() {
@@ -128,220 +130,172 @@ export function MarketScreen() {
 }
 export function StockScreen({ ticker }: { ticker: string }) {
   const { state, market } = useLab(),
-    [range, setRange] = useState(30);
+    router = useRouter();
+  const [range, setRange] = useState(30);
   const company = market.companies.find((c) => c.ticker === ticker);
   if (!company)
     return (
       <>
         <Header title="Hisse bulunamadı" />
-        <Empty
-          title="Bu modda veri yok"
-          action={<PillLink href="/piyasalar">Piyasalara dön</PillLink>}
-        >
-          Hisse bu veri modunda yer almıyor veya bu tarihte fiyatı yok.
-        </Empty>
+        <PillLink href="/piyasalar">Piyasalara dön</PillLink>
       </>
     );
-  const held = quantityHeld(state, ticker),
-    position = state.positions.find((p) => p.ticker === ticker);
+  const held = quantityHeld(state, ticker);
+  const position = state.positions.find((p) => p.ticker === ticker);
   const cost =
-      position?.lots.reduce((s, l) => s + l.quantity * l.price, 0) ?? 0,
-    value = positionValue(state, market, ticker);
+    position?.lots.reduce((sum, lot) => sum + lot.quantity * lot.price, 0) ?? 0;
+  const value = positionValue(state, market, ticker);
   const buys = state.decisions.filter(
     (d) => d.ticker === ticker && d.side === "buy",
   );
-  const series = company.series.slice(-range);
+  const news = (item: (typeof company.news)[number]) => (
+    <article key={item.published} className="news-item">
+      <strong>{item.title}</strong>
+      <small>
+        {item.publisher} · {dateLabel(item.published, state.dataMode)}
+      </small>
+      {item.url && (
+        <a
+          className="text-link"
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Kaynağı aç ↗
+        </a>
+      )}
+    </article>
+  );
   return (
     <>
       <Header title={ticker} eyebrow={company.name} />
       <DataBadge />
       <div className="stock-price">
-        {money(company.quote.close, state.dataMode)}
+        <MoneyValue value={company.quote.close} mode={state.dataMode} />
       </div>
       <p className="text-xs">
         <Change
           value={(company.quote.close / company.previousQuote.close - 1) * 100}
         />{" "}
         <span className="muted">
-          son işlem günü · {dateLabel(company.quote.date, state.dataMode)}
+          {dateLabel(company.quote.date, state.dataMode)}
         </span>
       </p>
       <Chart
-        series={series}
+        series={company.series.slice(-range)}
+        candles={company.candles?.slice(-range)}
         cost={held ? cost / held : undefined}
         mode={state.dataMode}
       />
-      <div className="chips">
-        {[
-          [7, "1H"],
-          [30, "1A"],
-          [90, "3A"],
-          [252, "1Y"],
-        ].map(([n, label]) => (
-          <button
-            key={n}
-            className={range === n ? "selected" : ""}
-            onClick={() => setRange(Number(n))}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="chart-toolbar">
+        <div className="chips">
+          {[
+            [7, "1H"],
+            [30, "1A"],
+            [90, "3A"],
+            [252, "1Y"],
+          ].map(([n, label]) => (
+            <button
+              type="button"
+              key={n}
+              className={range === n ? "selected" : ""}
+              aria-pressed={range === n}
+              onClick={() => setRange(Number(n))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <Sheet label="Grafik" icon>
+          <p>
+            Mumlar bölünmeye göre düzeltilmiş açılış, yüksek, düşük ve kapanışı
+            gösterir. Getiri ve portföy değerleri temettüleri de içeren
+            adj_close oranıyla hesaplanır. Kesikli çizgi ortalama maliyetindir.
+          </p>
+          {state.dataMode === "fictional" && (
+            <p>
+              Gri alan: Senaryo öncesi, gün −90…−1. Yalnız grafik içindir;
+              işlem, getiri, endeks veya değerlendirmelere katılmaz. Saat gün
+              0’da başlar.
+            </p>
+          )}
+        </Sheet>
       </div>
-      {held > 0 && (
-        <p className="muted text-xs">
-          Kesikli çizgi: ortalama maliyetin {money(cost / held, state.dataMode)}
-        </p>
-      )}
-      <Section
-        title="Sanal pozisyonum"
-        action={
-          <Link className="text-link" href="/portfoy?sekme=kararlar">
-            İşlemler
-          </Link>
-        }
-      >
+      <Section title="Pozisyon">
         {held ? (
           <>
             <Row
-              title={`${number(held, 0)} ${quantityUnit(state.dataMode)}`}
-              value={money(value, state.dataMode)}
-              subvalue={
-                <Change
-                  value={(value / cost - 1) * 100}
-                  amount={money(value - cost, state.dataMode)}
-                />
-              }
+              title="Miktar"
+              value={number(held, 0) + " " + quantityUnit(state.dataMode)}
             />
+            <Row title="Ortalama" value={money(cost / held, state.dataMode)} />
             <Row
-              title="Ortalama maliyet"
-              value={money(cost / held, state.dataMode)}
+              title="Değer"
+              value={money(value, state.dataMode)}
+              subvalue={<Change value={(value / cost - 1) * 100} />}
             />
-            <Row title="Toplam maliyet" value={money(cost, state.dataMode)} />
-            {state.dataMode === "history" && (
-              <p className="muted text-xs mt-3">
-                Pozisyon değeri düzeltilmiş getiriyle hesaplanır.
-              </p>
-            )}
           </>
         ) : (
-          <p className="notice">
-            Bu hissede sanal pozisyonun yok. Alım yaptığında{" "}
-            {state.dataMode === "history" ? "hisselerin" : "lotların"}, ortalama
-            maliyetin ve gerekçen burada görünür.
+          <p className="muted text-sm">Pozisyonun yok.</p>
+        )}
+      </Section>
+      <Section title="Şirket">
+        {company.metrics.map((metric, index) => (
+          <Info
+            key={metric.label}
+            title={
+              ["Satış büyümesi", "Kâr marjı", "Borç/özkaynak", "F/K"][index] +
+              " · " +
+              (metric.value === null
+                ? (metric.display ?? "Veri yok")
+                : metric.suffix === "%"
+                  ? percent(metric.value, { signed: false })
+                  : number(metric.value) + " " + metric.suffix)
+            }
+          >
+            {metric.explanation}
+          </Info>
+        ))}
+        <Sheet label="Şirket hakkında">
+          <p>{company.description}</p>
+          {buys.map((d) => (
+            <Row
+              key={d.id}
+              href={"/karar/" + d.id}
+              title="Alım gerekçen"
+              detail={dateLabel(d.simulationDate, state.dataMode)}
+            />
+          ))}
+        </Sheet>
+      </Section>
+      <Section title="Haber">
+        {company.news.length ? (
+          <>
+            <article className="news-item">
+              <strong>{company.news[0].title}</strong>
+              <small>
+                {state.dataMode === "fictional"
+                  ? "Kurgusal haber"
+                  : company.news[0].publisher}
+              </small>
+            </article>
+            <Sheet label="Haberler">{company.news.map(news)}</Sheet>
+          </>
+        ) : (
+          <p className="muted text-xs" data-testid="empty-news">
+            Bu simülasyon tarihine kadar yayımlanmış haber yok.
           </p>
         )}
       </Section>
-      {buys.length > 0 && (
-        <Section
-          title="Alım gerekçelerin"
-          action={<small>{buys.length} alım</small>}
-        >
-          {buys.map((d, i) => {
-            const t = state.trades.find((t) => t.id === d.tradeId)!;
-            return (
-              <article className="reason-entry" key={d.id}>
-                <div className="flex justify-between gap-3">
-                  <strong className="text-sm">
-                    {i + 1}. alım ·{" "}
-                    {dateLabel(d.simulationDate, state.dataMode)}
-                  </strong>
-                  <small>
-                    {t.quantity} {quantityUnit(state.dataMode)}
-                  </small>
-                </div>
-                <span className="tag inline-block mt-3">{d.reasonType}</span>
-                <p>“{d.reason}”</p>
-                <small>
-                  Vade: {d.horizon} gün · Güven: {d.confidence}/5
-                </small>
-                <Link className="text-link" href={`/karar/${d.id}`}>
-                  {isReady(state, d)
-                    ? "Değerlendirme hazır"
-                    : "Kararı aç · " +
-                      dateLabel(d.reviewDate, state.dataMode)}{" "}
-                  →
-                </Link>
-              </article>
-            );
-          })}
-        </Section>
-      )}
-      <Section title="Şirket hakkında">
-        <p className="stock-description">{company.description}</p>
-        {company.metrics.map((m) => (
-          <Info
-            key={m.label}
-            title={`${m.label} · ${m.value === null ? (m.display ?? "Veri yok") : `${number(m.value)} ${m.suffix}`}`}
-          >
-            {m.explanation}
-          </Info>
-        ))}
-      </Section>
-      {state.dataMode === "fictional" && (
-        <Section title="Kurgusal haberler">
-          {company.news.length ? (
-            company.news.map((news) => (
-              <article className="list-row" key={news.published}>
-                <span className="grow">
-                  <strong>{news.title}</strong>
-                  <small className="block mt-1">
-                    Kurgusal haber · {dateLabel(news.published, state.dataMode)}
-                  </small>
-                </span>
-              </article>
-            ))
-          ) : (
-            <p className="notice" data-testid="empty-news">
-              Bu senaryo gününe kadar yayımlanmış kurgusal haber yok.
-            </p>
-          )}
-        </Section>
-      )}
-      {state.dataMode === "history" && (
-        <Section title="Haberler">
-          {company.news.length ? (
-            <>
-              <p className="notice">
-                Türkçe başlık çevirisi bu prototipte yok. Yalnız yayın zamanı ve
-                kaynak bağlantısı gösterilir; başlığı kaynağında okuyabilirsin.
-              </p>
-              {company.news.map((n, i) => (
-                <a
-                  key={`${n.url}-${i}`}
-                  href={n.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="list-row"
-                >
-                  <span className="grow">
-                    <strong>{ticker} hakkında yayımlanmış haber</strong>
-                    <small className="block mt-1">
-                      {n.publisher} · {dateLabel(n.published, state.dataMode)}
-                    </small>
-                  </span>
-                  <span className="text-link">Kaynak ↗</span>
-                </a>
-              ))}
-            </>
-          ) : (
-            <p className="notice" data-testid="empty-news">
-              Bu simülasyon tarihine kadar yayımlanmış haber yok.
-            </p>
-          )}
-        </Section>
-      )}
-      <DataNote />
       <div className="sticky-actions">
-        {held ? (
-          <PillLink href={`/islem/${ticker}/sell/emir`} secondary>
-            Sanal sat
-          </PillLink>
-        ) : (
-          <Button secondary disabled>
-            Satılacak {quantityUnit(state.dataMode)} yok
-          </Button>
-        )}
-        <PillLink href={`/islem/${ticker}/buy/emir`}>Sanal al</PillLink>
+        <Button
+          secondary
+          disabled={!held}
+          onClick={() => router.push("/islem/" + ticker + "/sell/emir")}
+        >
+          Sanal sat
+        </Button>
+        <PillLink href={"/islem/" + ticker + "/buy/emir"}>Sanal al</PillLink>
       </div>
     </>
   );

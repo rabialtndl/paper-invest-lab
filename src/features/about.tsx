@@ -10,6 +10,8 @@ import {
   Header,
   Row,
   Section,
+  Sheet,
+  Choices,
 } from "@/components/ui";
 import { TimeControls } from "@/components/time-controls";
 import { useLab } from "@/lib/store";
@@ -42,20 +44,24 @@ export function SettingsScreen() {
         value={state.user?.name ?? "Henüz oluşturulmadı"}
       />
       <Section title="Veri modu">
-        <p className="muted text-xs">
-          Mod değiştirmek tüm bağlamı değiştirir. Her modun hesabı, işlemleri,
-          kararları, dersleri ve aramaları ayrıdır; kayıtların diğer modda
-          korunur.
-        </p>
-        <Field label="Çalışma alanı">
-          <select
-            value={state.dataMode}
-            onChange={(e) => switchTo(e.target.value as DataMode)}
-          >
-            <option value="fictional">Kurgusal piyasa</option>
-            <option value="history">Gerçek geçmiş veriyle dene</option>
-          </select>
-        </Field>
+        <Sheet label="Modlar nasıl ayrılır?" icon>
+          <p>
+            Mod değiştirmek tüm bağlamı değiştirir. Her modun hesabı, işlemleri,
+            kararları, dersleri ve aramaları ayrıdır; kayıtların diğer modda
+            korunur.
+          </p>
+        </Sheet>
+        <Choices
+          label="Çalışma alanı"
+          value={state.dataMode}
+          options={
+            [
+              ["fictional", "Kurgusal piyasa"],
+              ["history", "Gerçek geçmiş"],
+            ] as const
+          }
+          onChange={(mode) => switchTo(mode)}
+        />
       </Section>
       <Row
         title="Başlangıç sanal bakiyesi"
@@ -129,6 +135,13 @@ export function AboutScreen() {
               verileri sabit kurgusal örneklerdir.
             </p>
             <p className="stock-description mt-4">
+              Mumların açılış, yüksek ve düşük değerleri deterministik çizim
+              verisidir; gün 0–180 kapanışları aynıdır. Gün −90…−1, grafikte
+              “Senaryo öncesi” olarak işaretlidir: işlem yapılamaz; getirilere,
+              karşılaştırma endeksine veya değerlendirme vadesine girmez. Saat
+              gün 0’da başlar.
+            </p>
+            <p className="stock-description mt-4">
               Başlangıç: {dateLabel(FICTIONAL_START_DATE, "fictional")}.
               <br />
               Bitiş: {dateLabel(FICTIONAL_END_DATE, "fictional")}.
@@ -162,6 +175,12 @@ export function AboutScreen() {
               Yahoo Finance üzerinden alınan ders veri kümesinden, finansal
               bilgiler SEC EDGAR kayıtlarından gelir. Uygulama gerçek piyasa
               API’sine bağlanmaz.
+            </p>
+            <p className="stock-description mt-4">
+              Mumlar ders kopyasındaki bölünmeye göre düzeltilmiş açılış,
+              yüksek, düşük ve kapanışı kullanır; simülasyon tarihinden sonrası
+              gösterilmez. Getiri ve portföy değerlerinin adj_close temeli
+              değişmez.
             </p>
             <p className="stock-description mt-4">
               Hayatta kalan şirket yanılgısı: yalnız bugünkü S&amp;P 500 üyeleri

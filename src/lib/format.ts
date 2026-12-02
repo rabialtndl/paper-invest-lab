@@ -13,10 +13,29 @@ export const money = (n: number, mode: DataMode = "fictional") =>
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(n);
+  })
+    .format(n)
+    .replaceAll("-", "−");
 export const number = (n: number, digits = 2) =>
-  new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(n);
-export const percent = (n: number) => `%${n > 0 ? "+" : ""}${number(n)}`;
+  new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits })
+    .format(n)
+    .replaceAll("-", "−");
+/** Percentage points in, Turkish display out; ratios must be multiplied by 100 by the caller. */
+export function percent(
+  n: number,
+  {
+    signed = true,
+    minimumFractionDigits = 0,
+  }: { signed?: boolean; minimumFractionDigits?: number } = {},
+) {
+  if (!Number.isFinite(n)) return "Veri yok";
+  const magnitude = new Intl.NumberFormat("tr-TR", {
+    maximumFractionDigits: 2,
+    minimumFractionDigits,
+  }).format(Math.abs(n));
+  const nonzero = /[1-9]/.test(magnitude);
+  return `${nonzero && n < 0 ? "−" : nonzero && n > 0 && signed ? "+" : ""}%${magnitude}`;
+}
 export const dateLabel = (s: string, mode?: DataMode) => {
   // Review horizons can land on weekends; label the next reachable session,
   // just as the forward-only time control does. Wall-clock timestamps use timeLabel.

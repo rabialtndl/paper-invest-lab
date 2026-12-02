@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
-import { Clock3 } from "lucide-react";
 import { useLab } from "@/lib/store";
 import { addDays, addMonth, isReady } from "@/lib/engine";
 import { dateLabel } from "@/lib/format";
-import { ErrorMessage } from "./ui";
+import { ErrorMessage, Sheet } from "./ui";
 import { END_DATE } from "@/lib/history/access";
-import { FICTIONAL_END_DATE } from "@/lib/fictional-scenario";
+import {
+  FICTIONAL_END_DATE,
+  fictionalSessions,
+} from "@/lib/fictional-scenario";
 
 export function TimeControls() {
   const { state, advanceTime } = useLab(),
@@ -42,42 +44,47 @@ export function TimeControls() {
     }
   };
   return (
-    <div className="timeline-controls">
-      <p className="flex items-center gap-2">
-        <Clock3 size={13} />
-        Zamanı ilerlet ·{" "}
-        {dateLabel(state.account.simulationDate, state.dataMode)}
-      </p>
-      <div className="chips">
-        {[
-          ["day", "+1 gün"],
-          ["week", "+1 hafta"],
-          ["month", "+1 ay"],
-          ["review", "Sıradaki değerlendirmeye git"],
-        ].map(([kind, label]) => (
-          <button
-            key={kind}
-            disabled={busy || ended}
-            onClick={() => void advance(kind)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-3">
-        {fictional
-          ? "Kurgusal senaryo. Hafta sonları bir sonraki senaryo gününe ilerler."
-          : "Tatil günleri bir sonraki işlem gününe ilerler."}{" "}
-        {fictional ? "Senaryo sonu" : "Veri sonu"}:{" "}
-        {dateLabel(endDate, state.dataMode)}.
-      </p>
-      {ended && (
-        <p className="notice">
-          {fictional ? "Senaryonun" : "Veri kopyasının"} sonuna ulaştın. Mevcut
-          kararlarını değerlendirebilirsin.
+    <div className="time-bar">
+      <Sheet
+        heading="Zamanı ilerlet"
+        label={
+          fictional
+            ? `Gün ${fictionalSessions().indexOf(state.account.simulationDate)} / 180 · İlerlet ›`
+            : `${new Date(`${state.account.simulationDate}T12:00:00Z`).toLocaleDateString("tr-TR", { timeZone: "UTC" })} · İlerlet ›`
+        }
+      >
+        <p>{dateLabel(state.account.simulationDate, state.dataMode)}</p>
+        <div className="chips">
+          {[
+            ["day", "+1 gün"],
+            ["week", "+1 hafta"],
+            ["month", "+1 ay"],
+            ["review", "Sıradaki değerlendirmeye git"],
+          ].map(([kind, label]) => (
+            <button
+              key={kind}
+              disabled={busy || ended}
+              onClick={() => void advance(kind)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3">
+          {fictional
+            ? "Kurgusal senaryo. Hafta sonları bir sonraki senaryo gününe ilerler."
+            : "Tatil günleri bir sonraki işlem gününe ilerler."}{" "}
+          {fictional ? "Senaryo sonu" : "Veri sonu"}:{" "}
+          {dateLabel(endDate, state.dataMode)}.
         </p>
-      )}
-      <ErrorMessage>{error}</ErrorMessage>
+        {ended && (
+          <p className="notice">
+            {fictional ? "Senaryonun" : "Veri kopyasının"} sonuna ulaştın.
+            Mevcut kararlarını değerlendirebilirsin.
+          </p>
+        )}
+        <ErrorMessage>{error}</ErrorMessage>
+      </Sheet>
     </div>
   );
 }

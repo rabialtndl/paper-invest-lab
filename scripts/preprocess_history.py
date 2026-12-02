@@ -23,7 +23,14 @@ def main():
     for r in rows('prices_daily.csv'):
         close, adjusted = float(r['close']), float(r['adj_close'])
         if r['ticker'] in data and close > 0 and adjusted > 0 and math.isfinite(close) and math.isfinite(adjusted):
-            data[r['ticker']]['prices'].append([r['date'], close, adjusted])
+            # Yahoo's OHLC and close share the split-adjusted basis; adj_close
+            # additionally includes distributions and remains the return basis.
+            ohl = [float(r[key]) for key in ('open', 'high', 'low')]
+            if not all(math.isfinite(v) and v > 0 for v in ohl):
+                raise ValueError('Invalid OHLC in committed snapshot')
+            if not ohl[2] <= min(ohl[0], close) <= max(ohl[0], close) <= ohl[1]:
+                raise ValueError('OHLC and close must share one price basis')
+            data[r['ticker']]['prices'].append([r['date'], close, adjusted, *ohl])
             sessions[r['date']].add(r['ticker'])
     for filename, key in [('fundamentals_annual.csv', 'annual'), ('fundamentals_quarterly.csv', 'quarterly')]:
         for r in rows(filename):
