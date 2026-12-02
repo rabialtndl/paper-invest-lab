@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { TradeScreen, blankReason } from "./trade";
 import { DecisionScreen } from "./portfolio";
 import { StockScreen } from "./market";
-import { ConceptBadge, LearnScreen } from "./learn";
+import { ConceptBadge, LearnScreen, LessonScreen } from "./learn";
 import { learningSummary } from "@/lib/learning-summary";
 import { lessons } from "@/lib/lessons";
 import { useLab } from "@/lib/store";
+import { useSearchParams } from "next/navigation";
 import { confirmTrade, emptyState } from "@/lib/engine";
 import { fictionalSnapshot } from "@/lib/fictional";
 import type { DecisionRecord, LabState } from "@/lib/model";
@@ -14,7 +15,7 @@ import type { DecisionRecord, LabState } from "@/lib/model";
 vi.mock("@/lib/store", () => ({ useLab: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 function setup(
   state: LabState,
@@ -256,6 +257,24 @@ describe("Actionable learning sheets", () => {
       "<span>3</span><span>2</span><span>1</span><span>0</span>",
     );
     expect(html).not.toContain("İki karar sonra burada gelişimini göreceksin.");
+  });
+  it("keeps only current-workspace lesson return links after a reset or mode change", () => {
+    const state = learnedState();
+    for (const current of [
+      state,
+      emptyState("fictional"),
+      { ...state, dataMode: "history" as const },
+    ]) {
+      setup(current);
+      vi.mocked(useSearchParams).mockReturnValueOnce(
+        new URLSearchParams("karar=source") as ReturnType<
+          typeof useSearchParams
+        >,
+      );
+      const html = renderToStaticMarkup(<LessonScreen id="kaynak" />);
+      expect(html).toContain(lessons[0].title);
+      expect(html.includes('href="/karar/source"')).toBe(current === state);
+    }
   });
   it.each(["fictional", "history"] as const)(
     "keeps the populated %s overview within 40 words, excluding only lesson titles",

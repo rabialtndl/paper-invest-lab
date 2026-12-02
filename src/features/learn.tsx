@@ -232,7 +232,10 @@ export function LearnScreen() {
 export function LessonScreen({ id }: { id: string }) {
   const { state, update } = useLab(),
     params = useSearchParams(),
-    sourceId = params.get("karar") ?? undefined;
+    requestedSourceId = params.get("karar"),
+    sourceId = state.decisions.find(
+      (d) => d.id === requestedSourceId && d.dataMode === state.dataMode,
+    )?.id;
   const lesson = lessons.find((l) => l.id === id),
     [saved, setSaved] = useState(false);
   const progress = state.lessonProgress.find((p) => p.lessonId === id);
