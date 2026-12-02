@@ -7,7 +7,7 @@ import {
   type PeriodResult,
   type Metrics,
 } from "./model";
-import { reportMarkdown, reportBiasNotes, REPORT_SERIES } from "./report";
+import { reportMarkdown, reportBiasNotes } from "./report";
 import { dataVersion } from "./repository";
 import { resultsCSV } from "./export";
 it("committed reports match fresh app API results exactly for every metric and monthly return", async () => {
@@ -60,10 +60,17 @@ it("committed reports match fresh app API results exactly for every metric and m
     .replace(/^\uFEFF/, "")
     .split("\r\n")
     .filter((line) => line.startsWith('"Ölçüt"'))
-    .map((line) => line.slice(1, -1).split('\",\"'));
+    .map((line) => line.slice(1, -1).split('","'));
   let index = 0;
   for (const p of [result.exploration, result.test])
-    for (const series of REPORT_SERIES)
+    for (const series of [
+      "strategy",
+      "strategyGross",
+      "equalWeight",
+      "equalWeightGross",
+      "spy",
+      "spyGross",
+    ] as const)
       for (const metric of Object.keys(p[series]) as (keyof Metrics)[]) {
         const value = rows[index++][6];
         expect(value === "Veri yok" ? null : Number(value)).toBe(

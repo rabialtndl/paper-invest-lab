@@ -9,7 +9,9 @@ it("fails clearly for missing/short production secrets and never falls back", ()
   expect(() =>
     signingSecret({ NODE_ENV: "production", STRATEGY_LAB_SECRET: "short" }),
   ).toThrow("en az 32 bayt");
-  expect(() => signingSecret({ VERCEL: "1" })).toThrow("STRATEGY_LAB_SECRET");
+  expect(() => signingSecret({ NODE_ENV: "development", VERCEL: "1" })).toThrow(
+    "STRATEGY_LAB_SECRET",
+  );
   const key = "test-only-".repeat(8);
   expect(
     signingSecret({ NODE_ENV: "production", STRATEGY_LAB_SECRET: key }),
