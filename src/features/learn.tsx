@@ -80,6 +80,14 @@ export function LearnScreen() {
     .filter((d) => d.dataMode === state.dataMode)
     .slice(-4);
   const rules = concepts.filter((c) => c.saved);
+  const ruleRow = (c: (typeof rules)[number]) => (
+    <Row
+      key={c.lesson.id}
+      href={"/ogren/" + c.lesson.id}
+      title={c.rule}
+      value={c.applications + " ×"}
+    />
+  );
   return (
     <>
       <Header title="Öğren" back={false} />
@@ -102,16 +110,18 @@ export function LearnScreen() {
           ))}
         </div>
       </Section>
-      <Section title="Kurallarım">
+      <Section
+        title="Kurallarım"
+        action={
+          rules.length > 1 ? (
+            <Sheet label="Diğer kurallarım" icon>
+              {rules.slice(1).map(ruleRow)}
+            </Sheet>
+          ) : undefined
+        }
+      >
         {rules.length ? (
-          rules.map((c) => (
-            <Row
-              key={c.lesson.id}
-              href={"/ogren/" + c.lesson.id}
-              title={c.rule}
-              value={c.applications + " ×"}
-            />
-          ))
+          rules.slice(0, 1).map(ruleRow)
         ) : (
           <p className="muted text-sm">Henüz yok.</p>
         )}

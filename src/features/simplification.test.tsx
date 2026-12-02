@@ -282,7 +282,7 @@ describe("Actionable learning sheets", () => {
         .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, "")
         .replace(/<[^>]+>/g, " ");
       const words = visibleText.match(/[\p{L}]+/gu) ?? [];
-      expect(words.length).toBeLessThanOrEqual(40);
+      expect(words.length, words.join(" ")).toBeLessThanOrEqual(40);
       expect(html.match(/class="quality-bar-track"/g)).toHaveLength(4);
       expect(html).toContain('aria-label="2 dakika"');
       expect(html).toContain('aria-label="3 dakika"');

@@ -11,11 +11,6 @@ export const conceptMeanings: Record<string, string> = {
   plan: "Fikrini değiştirecek koşulu işlemden önce yazmayı öğrendin",
   pay: "Tek bir kararın portföyündeki ağırlığını kontrol etmeyi öğrendin",
 };
-export const ruleNames: Record<string, string> = {
-  kaynak: "Doğrula",
-  plan: "Planla",
-  pay: "Sınırla",
-};
 /** Checklist evidence only: never scores investment correctness or performance. */
 export function decisionChecks(decision: DecisionRecord) {
   return [
@@ -66,7 +61,7 @@ export function learningSummary(state: LabState) {
     return {
       lesson,
       name: conceptNames[lesson.id],
-      rule: ruleNames[lesson.id],
+      rule: conceptNames[lesson.id],
       earned: Boolean(earningDecision),
       taughtBy: earningDecision && decisions.find((d) => d.id === sourceId),
       appliedIn: earningDecision,

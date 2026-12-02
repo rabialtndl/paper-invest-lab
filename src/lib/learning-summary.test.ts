@@ -89,7 +89,13 @@ describe("Earned concepts", () => {
       earned: true,
       applications: 2,
       saved: true,
+      rule: "Haberi kaynağından doğrula",
     });
+    expect(learningSummary(state).map((c) => c.rule)).toEqual([
+      "Haberi kaynağından doğrula",
+      "Çıkış planı yaz",
+      "Tek hisseye çok para koyma",
+    ]);
   });
   it("rejects self-references, missing/foreign sources and reverse chronology", () => {
     const state = fixture(),
