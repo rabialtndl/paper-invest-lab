@@ -80,7 +80,12 @@ export function reportMarkdown(
             return value === null
               ? "Veri yok"
               : metric === "sharpe"
-                ? number(value)
+                ? new Intl.NumberFormat("tr-TR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                    .format(value)
+                    .replaceAll("-", "−")
                 : percent(value * 100, {
                     signed: false,
                     minimumFractionDigits: 2,

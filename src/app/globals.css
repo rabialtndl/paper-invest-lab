@@ -1574,7 +1574,7 @@ small {
   gap: 10px;
   margin-top: 14px;
 }
-@media (min-width: 901px) {
+@media (min-width: 900px) {
   body {
     padding: 24px 0;
     background: #eceef1;
@@ -1582,7 +1582,9 @@ small {
   .app {
     width: 390px;
     max-width: 390px;
+    height: calc(100dvh - 48px);
     min-height: calc(100dvh - 48px);
+    overflow-y: auto;
     border: 1px solid #dfe2e7;
     border-radius: 28px;
     box-shadow: 0 12px 60px #161d3020;
