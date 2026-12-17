@@ -1,4 +1,9 @@
 import type { Company, MarketSnapshot, Quote } from "../model";
+import {
+  blockingDistribution,
+  shareBasisDivisor,
+  type SplitRow,
+} from "./split-basis";
 export type PriceRow = [
   date: string,
   close: number,
@@ -21,6 +26,8 @@ export interface HistoryCompany {
   annual: FundamentalRow[];
   quarterly: FundamentalRow[];
   news: [published: string, publisher: string, url: string][];
+  /** Yahoo bölünme ve spin-off oranları; `close` bunlara göre düzeltilmiştir. */
+  splits?: SplitRow[];
 }
 export const START_MIN = "2016-01-04",
   START_MAX = "2025-11-28",
@@ -154,7 +161,22 @@ function metrics(
       );
   const equity = combined.find((r) => r[0] === "equity" && r[1] === debt?.[1]);
   const ratio = debt && equity && equity[3] !== 0 ? debt[3] / equity[3] : null;
-  const eps = trailingEPS(annual, quarterly);
+  // Hisse başına kârı fiyatın bölünme bazına getir. Spin-off araya girdiyse
+  // satır NaN olur; yalnızca kullanılan satırlar sonucu etkiler.
+  const splits = company.splits ?? [];
+  let blocked: SplitRow | undefined;
+  const onPriceBasis = (rows: FundamentalRow[]) =>
+    rows.map((r): FundamentalRow => {
+      if (r[0] !== "eps_diluted") return r;
+      const divisor = shareBasisDivisor(splits, r[2], asOf);
+      if (divisor === null) {
+        blocked ??= blockingDistribution(splits, r[2], asOf);
+        return [r[0], r[1], r[2], Number.NaN];
+      }
+      return [r[0], r[1], r[2], r[3] / divisor];
+    });
+  const eps = trailingEPS(onPriceBasis(annual), onPriceBasis(quarterly));
+  const unknown = eps !== null && Number.isNaN(eps);
   return [
     {
       label: "Satış büyümesi (yıllık)",
@@ -181,12 +203,16 @@ function metrics(
     },
     {
       label: "Fiyat / takip eden kazanç",
-      value: eps !== null && eps > 0 ? quote.close / eps : null,
+      value: eps !== null && !unknown && eps > 0 ? quote.close / eps : null,
       suffix: "kat",
-      display:
-        eps !== null && eps <= 0 ? "Anlamlı değil (şirket zararda)" : undefined,
-      explanation:
-        "Günün kapanışı / açıklanmış takip eden dört çeyreğin seyreltilmiş hisse başına kârı. Dört çeyrek yoksa son açıklanmış tam yıl kullanılır. Bu veri kopyasında tarihsel bölünme bazları farklı olabilir; oranlar yatırım kararı için kullanılmaz.",
+      display: unknown
+        ? "Hesaplanamadı (spin-off)"
+        : eps !== null && eps <= 0
+          ? "Anlamlı değil (şirket zararda)"
+          : undefined,
+      explanation: unknown
+        ? `${blocked?.[0] ?? "Bu dönemde"} tarihli spin-off'tan önce açıklanan kâr, ayrılan bölümü de içeren eski şirkete ait. Bugünkü fiyatla karşılaştırılamaz; yeni şirketin dört çeyreği açıklanınca oran yeniden hesaplanır.`
+        : "Günün kapanışı / açıklanmış takip eden dört çeyreğin seyreltilmiş hisse başına kârı. Dört çeyrek yoksa son açıklanmış tam yıl kullanılır. Hisse başına kâr, açıklama tarihinden bu yana yapılan bölünmelere göre fiyatla aynı baza getirilir.",
     },
   ];
 }

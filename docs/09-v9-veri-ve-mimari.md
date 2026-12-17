@@ -26,7 +26,7 @@ Veri kopyası: `class_snapshot_2026-11-29` (AD49F ders veri paketi). Uygulama in
 |---|---|---|---|
 | `prices_daily.csv` | Yahoo Finance | 40 hisse, 02.01.2015 → 27.11.2026, 119.634 satır | Fiyat, grafik, portföy değeri |
 | `fundamentals_annual.csv`, `fundamentals_quarterly.csv` | SEC EDGAR | Açıklanma (`filed`) 24.01.2013 → 25.11.2026 | Satış büyümesi, marj, borç/özkaynak, F/K |
-| `splits.csv` | Yahoo Finance | 202 satır (ticker, date, split_ratio) | F/K oranında hisse başına kârı bugünkü bölünme bazına çevirmek |
+| `splits.csv` | Yahoo Finance | 202 satır (ticker, date, split_ratio). Bazı oranlar spin-off düzeltmesidir | F/K oranında hisse başına kârı fiyatla aynı bölünme bazına çevirmek |
 | `dividends.csv` | Yahoo Finance | 5.568 satır | Doğrudan kullanılmıyor (temettü `adj_close` içinde) |
 | `news_headlines.csv` | Haber kaynakları (104 yayıncı) | 04.08.2026 → 27.09.2026, 2.375 başlık | Yalnızca tarih, yayıncı ve bağlantı. Başlık metni gösterilmez |
 | `companies.csv` | Ders paketi | 40 şirket, GICS sektörü | Şirket adı ve sektör |
@@ -82,7 +82,7 @@ Ortak işlem günleri 06.07.2015'te başlar (PYPL o ay işlem görmeye başladı
 | Konu | Durum | Neden |
 |---|---|---|
 | **Value (ucuzluk) stratejisi** | Kapsam dışı. Ekranda "veri gerekiyor" olarak görünür | Yalnızca düzeltilmiş fiyat var. Düzeltilmemiş fiyat ve tarihsel hisse sayısı olmadan F/K veya PD/DD geçmişte doğru hesaplanamaz; temettü ödeyen ve bölünen hisseler sahte biçimde ucuz görünür. Sinyal yapısı, veri gelince yeni bir sinyal eklenebilecek şekilde açık bırakıldı |
-| **F/K ve bölünmeler** | Düzeltiliyor (4. aşama) | Ekrandaki fiyat bugünkü bölünme bazında, eski hisse başına kâr ise açıklandığı günün bazında. Hisse başına kâr, açıklandıktan sonraki gerçek bölünmelere bölünerek aynı baza getirilir. Açıklama ile simülasyon günü arasında spin-off varsa oran "hesaplanamadı" görünür |
+| **F/K ve bölünmeler** | Düzeltildi (aşama 4) | Ekrandaki fiyat bugünkü bölünme bazında. Hisse başına kâr, açıklandığı günden bu yana yapılan gerçek bölünmelere (oran ≥ 1,5 ya da ≤ 0,67) bölünerek aynı baza getirilir. Spin-off düzeltmeleri (GE 2019, 2023, 2024; MRK 2021; PFE 2020; T 2022) bölünme sayılmaz. Açıklama ile simülasyon günü arasında spin-off varsa oran "Hesaplanamadı (spin-off)" görünür. Bu, 2016 sonrası hisse-günlerin yaklaşık %1,4'ü. Kod: `src/lib/history/split-basis.ts` |
 | **Hayatta kalanlar yanlılığı** | Düzeltilemiyor, gösteriliyor | Ders verisinde geçmiş endeks üyeliği yok |
 | **Haber başlıkları** | Metin gösterilmiyor | Başlıklar İngilizce ve bazıları tavsiye içeriyor. Tarih, yayıncı ve bağlantı yeterli |
 | **Canlı veri ve gerçek işlem** | Yok | Ders prototipi. Gerçek ürün için lisanslı veri kaynağı gerekir |

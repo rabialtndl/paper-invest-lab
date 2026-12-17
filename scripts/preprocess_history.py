@@ -18,7 +18,7 @@ def rows(name):
 def main():
     TARGET.mkdir(parents=True, exist_ok=True)
     companies = list(rows('companies.csv'))
-    data = {c['ticker']: {'ticker': c['ticker'], 'name': c['name'], 'sector': c['sector'], 'prices': [], 'annual': [], 'quarterly': [], 'news': []} for c in companies}
+    data = {c['ticker']: {'ticker': c['ticker'], 'name': c['name'], 'sector': c['sector'], 'prices': [], 'annual': [], 'quarterly': [], 'news': [], 'splits': []} for c in companies}
     sessions = defaultdict(set)
     for r in rows('prices_daily.csv'):
         close, adjusted = float(r['close']), float(r['adj_close'])
@@ -37,6 +37,12 @@ def main():
             value = float(r['value'])
             if r['ticker'] in data and math.isfinite(value):
                 data[r['ticker']][key].append([r['concept'], r['period_end'], r['filed'], value])
+    for r in rows('splits.csv'):
+        ratio = float(r['split_ratio'])
+        if r['ticker'] in data and math.isfinite(ratio) and ratio > 0:
+            # Yahoo's close is adjusted for these ratios. Some are spin-off
+            # distributions, not share splits; access.ts tells them apart.
+            data[r['ticker']]['splits'].append([r['date'], ratio])
     for r in rows('news_headlines.csv'):
         if r['ticker'] in data and r['url'].startswith(('https://', 'http://')):
             # Original editorial titles can contain recommendations or English copy.
@@ -49,6 +55,7 @@ def main():
         company['annual'].sort(key=lambda r: (r[1], r[2], r[0]))
         company['quarterly'].sort(key=lambda r: (r[1], r[2], r[0]))
         company['news'].sort(key=lambda r: r[0])
+        company['splits'].sort(key=lambda r: r[0])
         save(ticker + '.json', company)
     save('manifest.json', {'tickers': sorted(data), 'sessions': sorted(d for d, tickers in sessions.items() if len(tickers) == len(data)), 'snapshotEnd': '2026-11-27'})
     print(f'{len(data)} hisse için yerel geçmiş veri hazırlandı.')
