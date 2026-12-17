@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { BookOpen, Check, LockKeyhole } from "lucide-react";
+import { BookOpen, Check, Clock3, LockKeyhole } from "lucide-react";
 import {
   DataBadge,
   Header,
@@ -182,10 +182,12 @@ export function LearnScreen() {
                     }
                     value={
                       <span
-                        title={topic.minutes + " dk"}
+                        className="topic-minutes"
+                        title={topic.minutes + " dakika"}
                         aria-label={topic.minutes + " dakika"}
                       >
-                        {topic.minutes} dk
+                        <Clock3 size={13} aria-hidden="true" />
+                        {topic.minutes}
                       </span>
                     }
                     icon={

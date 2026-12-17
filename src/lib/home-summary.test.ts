@@ -1,3 +1,4 @@
+import { TOPICS } from "./learning/topics";
 import { describe, expect, it } from "vitest";
 import { homeSummary, strategySummary } from "./home-summary";
 import { buildDemo } from "./demo";
@@ -71,7 +72,8 @@ describe("Ana Sayfa özeti yalnızca kayıtlardan gelir", () => {
       });
       expect(s.learning).toMatchObject({
         completed: 0,
-        total: 3,
+        total: TOPICS.length,
+        percent: 0,
         continueLesson: undefined,
       });
       expect(s.nextAction.kind).toBe("first-trade");

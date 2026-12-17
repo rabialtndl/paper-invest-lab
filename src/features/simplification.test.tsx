@@ -6,6 +6,7 @@ import { StockScreen } from "./market";
 import { ConceptBadge, LearnScreen, LessonScreen } from "./learn";
 import { learningSummary } from "@/lib/learning-summary";
 import { lessons } from "@/lib/lessons";
+import { TOPICS } from "@/lib/learning/topics";
 import { useLab } from "@/lib/store";
 import { useSearchParams } from "next/navigation";
 import { confirmTrade, emptyState } from "@/lib/engine";
@@ -242,13 +243,13 @@ describe("Actionable learning sheets", () => {
       expect(html).not.toContain("kararından");
     },
   );
-  it("shows all three lessons, completion checks, ticker bars and a 0–3 scale", () => {
+  it("shows every topic, completion checks, ticker bars and a 0–3 scale", () => {
     setup(learnedState());
     const html = renderToStaticMarkup(<LearnScreen />);
     expect(html).toContain("Haberi kaynağından doğrula");
     expect(html).toContain("Çıkış planı yaz");
     expect(html).toContain("Tek hisseye çok para koyma");
-    expect(html.match(/class="lesson-list-title"/g)).toHaveLength(3);
+    expect(html.match(/class="lesson-list-title"/g)).toHaveLength(TOPICS.length);
     expect(html).toContain('aria-label="Tamamlandı"');
     expect(html).toContain("Her karar için 3 kontrolden kaçı tamamdı");
     expect(html).toContain("<small>KRDEN</small>");

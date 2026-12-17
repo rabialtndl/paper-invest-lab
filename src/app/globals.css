@@ -2116,3 +2116,10 @@ small.gain {
 small.loss {
   color: var(--loss);
 }
+.topic-minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-weight: 500;
+}
