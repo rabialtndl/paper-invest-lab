@@ -1,0 +1,8 @@
+# Yanlılıklar ve sınırlar
+
+- **Bugünkü evren / hayatta kalma:** Ders verisindeki ölçüme göre yaklaşık 7 yüzde puan/yıl şişme bağlamdır: yaklaşık 5,9 puan üyelik ileri bakışı ve 1,1 puan çıkan/batan şirketler. Bu sayılar bu stratejiden düşülen kesin düzeltmeler değildir.
+- **Aşırı uyum:** Demo senaryosu 4 farklı yapılandırma ve 1 kilit içerir; gerçek kullanıcı araştırması sayacı değildir. Her keşif ve test kendi döneminde hesaplanır. Grup örneğinde keşif CAGR +%11,9, test CAGR +%17,34; fark 5,44 yüzde puandır (test − keşif). Çok sayıda kilitli kuralı test etmek test dönemini de aramaya çevirir. Sıralama/öneri yoktur.
+- **Maliyet:** Her alış ve satış yönünde 10 bp; alış+satış devir oranı × bp / 10.000. Aynı takvim ve maliyet eşit ağırlıklı karşılaştırmaya da uygulanır. CSV ve tabloda net/brüt ayrıdır.
+- **İleri bakış:** Yıllık finansal veri yalnız filed ayından sonraki ay kullanılabilir. t ay sonundaki sinyal en geç t verisini kullanır, t+1 getirisiyle işlem görür. Son ayın seçimleri UI/API/CSV/rapora verilmez.
+- **T-bill dolgu tuzağı:** Finansallar 2009'dan başlar. Eksik yılları T-bill getirisiyle doldurmak, finansal sinyali 2008 çöküşünden yalnız veri yokluğu sayesinde korur ve SPY'ye karşı sahte avantaj yaratırdı. Bunun yerine kuralın tüm sinyallerine uygun en az N+10 hisse bulunan ilk aydan başlanır. Bu örneğin keşfi 2010-04'te başlar; SPY ve eşit ağırlık da tam aynı aylardadır. Eksik erken aylar doldurulmaz. T-bill yalnız Sharpe'ın risksiz getiri karşılaştırmasında kullanılır.
+- **Dönem sınırı:** Test 2017-01 → 2026-11 (27 Kasım kesimi). Kilitli grup örneği rapor amaçlı aynı saf motorla hesaplanır; rapor komutu tarayıcı defterine veya portföylere yazmaz.

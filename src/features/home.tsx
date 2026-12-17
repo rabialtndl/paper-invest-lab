@@ -36,7 +36,7 @@ export function HomeScreen() {
       <header className="home-header">
         <Link href="/" className="brand">
           <Logo />
-          <span>Karar Atölyesi</span>
+          <span>Paper Invest Lab</span>
         </Link>
         <div className="tools">
           <SearchButton />
@@ -100,7 +100,16 @@ export function HomeScreen() {
       {ready.length > 0 && (
         <Section title="Değerlendirmen hazır">
           {ready.slice(0, 2).map((d) => (
-            <Row key={d.id} href={`/karar/${d.id}`} title={d.ticker} />
+            <Row
+              key={d.id}
+              href={`/karar/${d.id}`}
+              title={d.ticker}
+              detail={
+                d.demo ? (
+                  <small className="demo-label">Demo kaydı</small>
+                ) : undefined
+              }
+            />
           ))}
         </Section>
       )}

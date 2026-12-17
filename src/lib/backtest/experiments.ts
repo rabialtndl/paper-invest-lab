@@ -28,7 +28,8 @@ export function readLedger(
           !Array.isArray(x.notes) ||
           !x.exploration ||
           !x.receipt,
-      )
+      ) ||
+      value.experiments.some((x) => Boolean(x.demo) !== Boolean(value.demo))
     )
       throw new Error(
         "Yerel laboratuvar kayıtları okunamadı; mevcut kayıtların üzerine yazılmadı.",
@@ -54,6 +55,9 @@ export function addLocked(
     return ledger;
   if (configuration(experiment.lock.rule) !== experiment.lock.configuration)
     throw new Error("Kilitli kural değiştirilemez.");
+  if (ledger.demo) experiment = { ...experiment, demo: true };
+  if (Boolean(experiment.demo) !== Boolean(ledger.demo))
+    throw new Error("Demo ve kişisel kayıtlar karıştırılamaz.");
   return {
     ...ledger,
     experiments: [...ledger.experiments, structuredClone(experiment)],

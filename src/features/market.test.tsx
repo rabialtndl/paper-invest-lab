@@ -26,6 +26,7 @@ describe("Hisse Detay as of the simulation date", () => {
       confirm: vi.fn(),
       advanceTime: vi.fn(),
       setStartDate: vi.fn(),
+      replaceWorkspace: vi.fn(),
     });
     const html = renderToStaticMarkup(<StockScreen ticker="KRDEN" />);
     expect(html).toContain("Kurgusal veri");
@@ -55,6 +56,7 @@ describe("Hisse Detay as of the simulation date", () => {
       confirm: vi.fn(),
       advanceTime: vi.fn(),
       setStartDate: vi.fn(),
+      replaceWorkspace: vi.fn(),
     });
     const html = renderToStaticMarkup(<StockScreen ticker="AAPL" />);
     expect(html).toContain('data-testid="empty-news"');

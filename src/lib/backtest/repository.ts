@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { signingSecret } from "./signing-secret";
 import {
   configuration,
   lockRule,
@@ -35,12 +36,7 @@ export function metadata(): LabMetadata {
   };
 }
 function signature(payload: string): string {
-  return createHmac(
-    "sha256",
-    readFileSync(path.join(root(), "lock-key"), "utf8"),
-  )
-    .update(payload)
-    .digest("hex");
+  return createHmac("sha256", signingSecret()).update(payload).digest("hex");
 }
 export function sealRule(rule: Rule): { lock: LockedRule; receipt: string } {
   const lock = lockRule(

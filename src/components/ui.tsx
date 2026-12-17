@@ -17,12 +17,15 @@ import type { Candle, Company, Quote, DataMode } from "@/lib/model";
 
 export function Logo() {
   return (
-    <span className="logo" aria-label="Karar Atölyesi">
+    <span className="logo" aria-label="Paper Invest Lab">
       <i />
       <i />
       <i />
     </span>
   );
+}
+export function DemoLabel({ demo }: { demo?: boolean }) {
+  return demo ? <small className="demo-label">Demo kaydı</small> : null;
 }
 export function Button({
   children,
@@ -102,6 +105,7 @@ export function DataBadge() {
       {state.dataMode === "history"
         ? "Gerçek geçmiş veri · canlı değil"
         : "Kurgusal veri"}
+      <DemoLabel demo={state.demo} />
     </div>
   );
 }

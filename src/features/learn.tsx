@@ -13,7 +13,11 @@ import {
   Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
-import { newId } from "@/lib/engine";
+import {
+  openLesson,
+  completeLesson,
+  saveChecklist,
+} from "@/lib/learning-actions";
 import { lessons } from "@/lib/lessons";
 import {
   conceptMeanings,
@@ -76,6 +80,14 @@ export function LearnScreen() {
     .filter((d) => d.dataMode === state.dataMode)
     .slice(-4);
   const rules = concepts.filter((c) => c.saved);
+  const ruleRow = (c: (typeof rules)[number]) => (
+    <Row
+      key={c.lesson.id}
+      href={"/ogren/" + c.lesson.id}
+      title={c.rule}
+      value={c.applications + " ×"}
+    />
+  );
   return (
     <>
       <Header title="Öğren" back={false} />
@@ -98,16 +110,18 @@ export function LearnScreen() {
           ))}
         </div>
       </Section>
-      <Section title="Kurallarım">
+      <Section
+        title="Kurallarım"
+        action={
+          rules.length > 1 ? (
+            <Sheet label="Diğer kurallarım" icon>
+              {rules.slice(1).map(ruleRow)}
+            </Sheet>
+          ) : undefined
+        }
+      >
         {rules.length ? (
-          rules.map((c) => (
-            <Row
-              key={c.lesson.id}
-              href={"/ogren/" + c.lesson.id}
-              title={c.rule}
-              value={c.applications + " ×"}
-            />
-          ))
+          rules.slice(0, 1).map(ruleRow)
         ) : (
           <p className="muted text-sm">Henüz yok.</p>
         )}
@@ -118,12 +132,19 @@ export function LearnScreen() {
             key={lesson.id}
             href={"/ogren/" + lesson.id}
             title={<span className="lesson-list-title">{lesson.title}</span>}
+            detail={
+              state.lessonProgress.some(
+                (p) => p.lessonId === lesson.id && p.demo,
+              ) ? (
+                <small className="demo-label">Demo kaydı</small>
+              ) : undefined
+            }
             value={
               <span
                 title={lesson.duration}
                 aria-label={lesson.duration.replace("dk", "dakika")}
               >
-                {lesson.duration.replace(" dk", "′")}
+                {lesson.duration}
               </span>
             }
             icon={
@@ -211,7 +232,10 @@ export function LearnScreen() {
 export function LessonScreen({ id }: { id: string }) {
   const { state, update } = useLab(),
     params = useSearchParams(),
-    sourceId = params.get("karar") ?? undefined;
+    requestedSourceId = params.get("karar"),
+    sourceId = state.decisions.find(
+      (d) => d.id === requestedSourceId && d.dataMode === state.dataMode,
+    )?.id;
   const lesson = lessons.find((l) => l.id === id),
     [saved, setSaved] = useState(false);
   const progress = state.lessonProgress.find((p) => p.lessonId === id);
@@ -222,12 +246,7 @@ export function LessonScreen({ id }: { id: string }) {
         // Effects may replay in development; check the latest store, not the
         // render's captured progress, before appending a persistent record.
         if (s.lessonProgress.some((p) => p.lessonId === id)) return s;
-        s.lessonProgress.push({
-          lessonId: id,
-          openedAt: new Date().toISOString(),
-          sourceDecisionId: sourceId,
-        });
-        return s;
+        return openLesson(s, id, sourceId);
       });
   }, [id, lesson, progress, sourceId, update]);
   if (!lesson)
@@ -239,21 +258,11 @@ export function LessonScreen({ id }: { id: string }) {
     );
   const finish = () =>
     update((s) => {
-      const p = s.lessonProgress.find((p) => p.lessonId === id);
-      if (p) p.completedAt ??= new Date().toISOString();
-      return s;
+      return completeLesson(s, id);
     });
   const save = () => {
     update((s) => {
-      s.activeChecklist = {
-        id: newId(),
-        kind: lesson.kind,
-        text: lesson.checklist,
-        lessonId: id,
-        sourceDecisionId: sourceId,
-        savedAt: new Date().toISOString(),
-      };
-      return s;
+      return saveChecklist(s, id, sourceId);
     });
     setSaved(true);
   };

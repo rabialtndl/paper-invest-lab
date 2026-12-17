@@ -33,6 +33,7 @@ import {
 } from "@/lib/backtest/model";
 import { resultsCSV } from "@/lib/backtest/export";
 import { percent } from "@/lib/format";
+import { labAPI } from "@/lib/backtest/api";
 
 const fmt = (n: number | null, ratio = true) =>
   n === null
@@ -74,31 +75,14 @@ function RuleSummary({ rule }: { rule: Rule }) {
   );
 }
 async function api<T>(body?: unknown): Promise<T> {
-  let response: Response;
   try {
-    response = await fetch(
-      "/api/strategy-lab",
-      body
-        ? {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ dataMode: "history", ...(body as object) }),
-          }
-        : { cache: "no-store" },
-    );
-  } catch {
+    return await labAPI<T>(body);
+  } catch (e) {
+    if (e instanceof Error && !(e instanceof TypeError)) throw e;
     throw new Error(
       "Bağlantı kurulamadı. Kaydını koruyarak yeniden deneyebilirsin.",
     );
   }
-  let value;
-  try {
-    value = await response.json();
-  } catch {
-    throw new Error("Laboratuvar yanıtı okunamadı. Yeniden dene.");
-  }
-  if (!response.ok) throw new Error(value.error ?? "İşlem tamamlanamadı.");
-  return value as T;
 }
 const explainError = (e: unknown) =>
   e instanceof DOMException
@@ -649,6 +633,7 @@ export function StrategyLabScreen() {
       <div className="data-badge historical">
         <span className="status-dot" />
         Gerçek geçmiş veri (ABD) · canlı değil
+        {ledger.demo && <small className="demo-label">Demo kaydı</small>}
       </div>
       <ErrorMessage>{error || storageError}</ErrorMessage>
       {busy && (
@@ -851,7 +836,14 @@ export function StrategyLabScreen() {
                 <Row
                   key={e.lock.id}
                   title={`Kilitli kural ${i + 1}`}
-                  detail={`${ruleName(e.lock.rule)} · ${e.lock.rule.topN} hisse`}
+                  detail={
+                    <>
+                      {ruleName(e.lock.rule)} · {e.lock.rule.topN} hisse{" "}
+                      {e.demo && (
+                        <small className="demo-label">Demo kaydı</small>
+                      )}
+                    </>
+                  }
                   value={e.test ? "Sonucu aç" : "Testi tamamla"}
                   onClick={() => {
                     setSelectedId(e.lock.id);

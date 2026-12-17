@@ -45,6 +45,7 @@ it.each([
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
   const html = renderToStaticMarkup(<DecisionScreen id={result.decisionId} />);
   expect(html).toContain(label);
@@ -105,6 +106,7 @@ it("does not benchmark a closed sale against returns earned after the sale", () 
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
   const html = renderToStaticMarkup(<DecisionScreen id={result.decisionId} />);
   expect(html).toContain(

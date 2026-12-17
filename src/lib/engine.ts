@@ -224,6 +224,7 @@ export function confirmTrade(
   const gross = moneyRound(order.quantity * price);
   const portfolio = portfolioValue(state, market);
   const trade: Trade = {
+    ...(state.demo ? { demo: true as const } : {}),
     id: tradeId,
     dataMode: state.dataMode,
     decisionId,
@@ -240,6 +241,7 @@ export function confirmTrade(
     linkedBuys: [],
   };
   const decision: DecisionRecord = {
+    ...(state.demo ? { demo: true as const } : {}),
     id: decisionId,
     dataMode: state.dataMode,
     tradeId,

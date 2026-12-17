@@ -23,6 +23,7 @@ function mode(dataMode: "fictional" | "history") {
     confirm: vi.fn(),
     advanceTime: vi.fn(),
     setStartDate: vi.fn(),
+    replaceWorkspace: vi.fn(),
   });
 }
 it("blocks the lab in fictional mode without a builder or a mode-changing side effect", () => {

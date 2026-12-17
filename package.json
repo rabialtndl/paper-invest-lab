@@ -7,7 +7,8 @@
     "preprocess": "python3 scripts/preprocess_history.py && python3 scripts/preprocess_strategy_lab.py",
     "predev": "npm run preprocess",
     "dev": "next dev --hostname 0.0.0.0",
-    "prebuild": "npm run preprocess",
+    "prebuild": "node scripts/check-deploy-env.mjs && npm run preprocess",
+    "report:strategy": "npm run preprocess && tsx scripts/report_strategy.ts",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
@@ -29,7 +30,9 @@
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.10",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.1.0",
+    "tsx": "4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^4.1.12"
   }

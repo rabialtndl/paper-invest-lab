@@ -1,5 +1,8 @@
 export type Signal =
-  "momentum" | "lowVolatility" | "profitability" | "lowLeverage";
+  | "momentum"
+  | "lowVolatility"
+  | "profitability"
+  | "lowLeverage";
 export type Concept = "net_income" | "revenue" | "long_term_debt" | "equity";
 export type Fact = [period: string, filed: string, value: number];
 export interface StockData {
@@ -119,6 +122,7 @@ export interface LockedRule {
   dataVersion: string;
 }
 export interface LockedExperiment {
+  demo?: true;
   lock: LockedRule;
   receipt: string;
   exploration: PeriodResult;
@@ -128,6 +132,7 @@ export interface LockedExperiment {
   notes: { at: string; text: string }[];
 }
 export interface ExperimentLedger {
+  demo?: true;
   configurations: string[];
   experiments: LockedExperiment[];
 }
