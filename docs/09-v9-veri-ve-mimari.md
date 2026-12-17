@@ -81,13 +81,27 @@ Ortak işlem günleri 06.07.2015'te başlar (PYPL o ay işlem görmeye başladı
 
 | Konu | Durum | Neden |
 |---|---|---|
-| **Value (ucuzluk) stratejisi** | Kapsam dışı. Ekranda "veri gerekiyor" olarak görünür | Yalnızca düzeltilmiş fiyat var. Düzeltilmemiş fiyat ve tarihsel hisse sayısı olmadan F/K veya PD/DD geçmişte doğru hesaplanamaz; temettü ödeyen ve bölünen hisseler sahte biçimde ucuz görünür. Sinyal yapısı, veri gelince yeni bir sinyal eklenebilecek şekilde açık bırakıldı |
+| **Value (ucuzluk) stratejisi** | Kapsam dışı. Ekranda seçilemeyen "veri gerekiyor" satırı olarak görünür (`PLANNED_SIGNALS`) | Yalnızca düzeltilmiş fiyat var. Düzeltilmemiş fiyat ve tarihsel hisse sayısı olmadan F/K veya PD/DD geçmişte doğru hesaplanamaz; temettü ödeyen ve bölünen hisseler sahte biçimde ucuz görünür. Sinyal yapısı, veri gelince yeni bir sinyal eklenebilecek şekilde açık bırakıldı |
 | **F/K ve bölünmeler** | Düzeltildi (aşama 4) | Ekrandaki fiyat bugünkü bölünme bazında. Hisse başına kâr, açıklandığı günden bu yana yapılan gerçek bölünmelere (oran ≥ 1,5 ya da ≤ 0,67) bölünerek aynı baza getirilir. Spin-off düzeltmeleri (GE 2019, 2023, 2024; MRK 2021; PFE 2020; T 2022) bölünme sayılmaz. Açıklama ile simülasyon günü arasında spin-off varsa oran "Hesaplanamadı (spin-off)" görünür. Bu, 2016 sonrası hisse-günlerin yaklaşık %1,4'ü. Kod: `src/lib/history/split-basis.ts` |
 | **Hayatta kalanlar yanlılığı** | Düzeltilemiyor, gösteriliyor | Ders verisinde geçmiş endeks üyeliği yok |
 | **Haber başlıkları** | Metin gösterilmiyor | Başlıklar İngilizce ve bazıları tavsiye içeriyor. Tarih, yayıncı ve bağlantı yeterli |
 | **Canlı veri ve gerçek işlem** | Yok | Ders prototipi. Gerçek ürün için lisanslı veri kaynağı gerekir |
 
 ---
+
+## 5b. Stratejiler ekranı (aşama 5)
+
+| Konu | Karar |
+|---|---|
+| Hangi modda açılır | İki modda da. Laboratuvar her zaman gerçek aylık veriyi (503 hisse) kullanır; kurgusal şirketler test edilmez. Kayıtlar tek defterde |
+| Portföy etkisi | Yok. Strateji testi portföy kaydını ve simülasyon gününü değiştirmez (tarayıcı testinde kayıt karşılaştırıldı) |
+| Sinyaller | Momentum 12–1, Düşük oynaklık, Kârlılık, **ROE (yeni)**, Düşük borçluluk. Value: veri gerekiyor |
+| Hazır kurallar | Momentum · Quality (Kârlılık + Düşük borçluluk) · Momentum + Kârlılık (grubun örneği, test dönemi yıllık %17,34; SPY %14,38) |
+| Fikirden kurala | `src/lib/explain/idea-to-rule.ts`: sabit sözlükle anahtar kelime eşleştirmesi. "Kurallı açıklama · AI değil" etiketi. Öneri ancak "Bu kuralı kullan" ile uygulanır |
+| Karşılaştırma adları | "SPY (S&P 500 fonu)" ve "Eşit ağırlık · bugünkü 503 S&P 500 hissesi" (sektör seçilirse sektör adıyla) |
+| Hayatta kalanlar uyarısı | Sonuç tablosunun hemen altında ve Ana Sayfa'daki test özetinde |
+
+Value eklemek için: `Signal` türüne id, `SIGNALS` listesine tanım, `engine.ts` `signalValue` içine hesap, ön işleme betiğine düzeltilmemiş fiyat ve hisse sayısı verisi.
 
 ## 6. Kod katmanları
 

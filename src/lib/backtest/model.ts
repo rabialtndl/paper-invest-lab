@@ -2,6 +2,7 @@ export type Signal =
   | "momentum"
   | "lowVolatility"
   | "profitability"
+  | "roe"
   | "lowLeverage";
 export type Concept = "net_income" | "revenue" | "long_term_debt" | "equity";
 export type Fact = [period: string, filed: string, value: number];
@@ -44,10 +45,50 @@ export const SIGNALS: { id: Signal; title: string; detail: string }[] = [
       "Son açıklanan yıllık net kâr / gelir. Geliri eksik veya sıfır/negatif şirketler dışlanır.",
   },
   {
+    id: "roe",
+    title: "Özkaynak kârlılığı (ROE)",
+    detail:
+      "Son açıklanan yıllık net kâr / aynı dönemin özkaynağı. Özkaynağı eksik veya sıfır/negatif şirketler dışlanır.",
+  },
+  {
     id: "lowLeverage",
     title: "Düşük borçluluk",
     detail:
       "Uzun vadeli borç / özkaynak. Özkaynağı eksik veya sıfır/negatif şirketler dışlanır.",
+  },
+];
+/**
+ * Veri geldiğinde eklenecek sinyaller. Ekranda seçilemez satır olarak
+ * görünür; hesap yazılmaz. Eklemek için: Signal türüne id, SIGNALS'a tanım,
+ * engine.ts signalValue'ya hesap ve repository'ye gereken veri.
+ */
+export const PLANNED_SIGNALS: { id: string; title: string; missing: string }[] = [
+  {
+    id: "value",
+    title: "Value (ucuzluk: F/K, PD/DD)",
+    missing:
+      "Veri gerekiyor: yalnızca temettü ve bölünmeye göre düzeltilmiş fiyat var. Düzeltilmemiş fiyat ve tarihsel hisse sayısı olmadan geçmişteki F/K ya da PD/DD doğru hesaplanamaz; temettü ödeyen hisseler sahte biçimde ucuz görünür.",
+  },
+];
+/** Hazır kurallar: kullanıcı seçer, istediği gibi değiştirebilir. */
+export const PRESETS: { id: string; title: string; detail: string; rule: Rule }[] = [
+  {
+    id: "momentum",
+    title: "Momentum",
+    detail: "Son bir yılda (son ay hariç) en çok yükselen 20 hisse",
+    rule: { sector: "all", signals: ["momentum"], topN: 20, rebalance: "quarterly", costBps: 10 },
+  },
+  {
+    id: "quality",
+    title: "Quality",
+    detail: "Kârlı ve borcu az 20 şirket",
+    rule: { sector: "all", signals: ["lowLeverage", "profitability"], topN: 20, rebalance: "quarterly", costBps: 10 },
+  },
+  {
+    id: "momentum-quality",
+    title: "Momentum + Kârlılık",
+    detail: "Grubun örnek stratejisi",
+    rule: { sector: "all", signals: ["momentum", "profitability"], topN: 20, rebalance: "quarterly", costBps: 10 },
   },
 ];
 export const SECTORS: Record<string, string> = {

@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Button,
+  DataBadge,
   ErrorMessage,
   Field,
   Header,
-  PillLink,
   Row,
   Section,
 } from "@/components/ui";
@@ -21,6 +21,8 @@ import { updateExperiments, useExperiments } from "@/lib/backtest/client-store";
 import {
   configuration,
   EXAMPLE,
+  PLANNED_SIGNALS,
+  PRESETS,
   recordVariation,
   SECTORS,
   SIGNALS,
@@ -34,6 +36,17 @@ import {
 import { resultsCSV } from "@/lib/backtest/export";
 import { percent } from "@/lib/format";
 import { labAPI } from "@/lib/backtest/api";
+import { ideaToRule, type IdeaToRuleResult } from "@/lib/explain/idea-to-rule";
+import { SOURCE_LABEL } from "@/lib/explain/types";
+
+/** Karşılaştırma ölçütlerinin ekrandaki tam adları; birbirine karıştırılmaz. */
+export const SPY_LABEL = "SPY (S&P 500 fonu)";
+export const equalWeightLabel = (rule: Rule) =>
+  rule.sector === "all"
+    ? "Eşit ağırlık · bugünkü 503 S&P 500 hissesi"
+    : `Eşit ağırlık · ${SECTORS[rule.sector] ?? rule.sector} hisseleri (bugünkü S&P 500)`;
+export const SURVIVORSHIP_NOTE =
+  "Evren bugünkü S&P 500 üyeleri: geçmişte çıkan ya da batan şirketler yok. Bu, getirileri yılda yaklaşık 7 puan yüksek gösterebilir.";
 
 const fmt = (n: number | null, ratio = true) =>
   n === null
@@ -100,9 +113,9 @@ function EquityCurve({
 }) {
   const paths = (
     [
-      ["strategy", "strategyGross", "Kural", "#4b57e8", ""],
-      ["spy", "spyGross", "SPY", "#6b7178", "5 4"],
-      ["equalWeight", "equalWeightGross", "Eşit ağırlık", "#111315", "2 3"],
+      ["strategy", "strategyGross", "Kural", "#4f35d2", ""],
+      ["spy", "spyGross", SPY_LABEL, "#5f6680", "5 4"],
+      ["equalWeight", "equalWeightGross", "Eşit ağırlık (aynı evren)", "#17204d", "2 3"],
     ] as const
   ).map(([net, brut, label, color, dash]) => {
     let wealth = 1;
@@ -306,7 +319,9 @@ function Results({
       </div>
       <p className="notice">
         Bu kuralın keşif dönemi <strong>{exploration.start}</strong>’te başlıyor
-        {rule.signals.some((s) => s === "profitability" || s === "lowLeverage")
+        {rule.signals.some(
+          (s) => s === "profitability" || s === "lowLeverage" || s === "roe",
+        )
           ? " (finansal veri 2009’dan itibaren var)"
           : ""}
         . İlk sinyal ayında en az N + 10 uygun hisse gerekir. SPY ve eşit
@@ -423,8 +438,8 @@ function Results({
           {(
             [
               ["Kural", "strategy", "strategyGross"],
-              ["Eşit ağırlık", "equalWeight", "equalWeightGross"],
-              ["SPY", "spy", "spyGross"],
+              [equalWeightLabel(rule), "equalWeight", "equalWeightGross"],
+              [SPY_LABEL, "spy", "spyGross"],
             ] as const
           ).map(([label, net, brut]) => (
             <div key={label}>
@@ -439,12 +454,16 @@ function Results({
           hisseler; kural ile aynı dengeleme takvimi ve baz puan. SPY al–tut;
           ilk alış maliyeti dahil. Dönem sonunda zorunlu satış yoktur.
         </p>
+        <p className="notice survivorship-note" role="note">
+          <strong>Hayatta kalanlar yanlılığı · </strong>
+          {SURVIVORSHIP_NOTE}
+        </p>
         <details className="info">
           <summary>Karşılaştırmaların tüm ölçütleri</summary>
           <div className="lab-benchmark-metrics">
             {(["equalWeight", "spy"] as const).map((key) => (
               <div key={key}>
-                <h3>{key === "spy" ? "SPY" : "Eşit ağırlık"}</h3>
+                <h3>{key === "spy" ? SPY_LABEL : equalWeightLabel(rule)}</h3>
                 {METRICS.map((m) => (
                   <div className="lab-detail-metric" key={m.key}>
                     <span>{m.title}</span>
@@ -519,14 +538,15 @@ export function StrategyLabScreen() {
     [selectedId, setSelectedId] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [note, setNote] = useState("");
+    [note, setNote] = useState(""),
+    [idea, setIdea] = useState(""),
+    [ideaResult, setIdeaResult] = useState<IdeaToRuleResult>();
   const source =
     state.dataMode === "history"
       ? state.decisions.find((d) => d.id === params.get("karar"))
       : undefined;
   const selected = ledger.experiments.find((e) => e.lock.id === selectedId);
   useEffect(() => {
-    if (state.dataMode !== "history") return;
     let active = true;
     api<LabMetadata>()
       .then((m) => {
@@ -538,18 +558,7 @@ export function StrategyLabScreen() {
     return () => {
       active = false;
     };
-  }, [state.dataMode]);
-  if (state.dataMode !== "history")
-    return (
-      <>
-        <Header title="Strateji Laboratuvarı" />
-        <p className="notice">
-          Strateji Laboratuvarı kurgusal modda kullanılamaz. Yalnız gerçek
-          geçmiş ABD verisiyle, portföylerden ayrı çalışır.
-        </p>
-        <PillLink href="/ayarlar">Veri modu ayarlarına git</PillLink>
-      </>
-    );
+  }, []);
   const edit = (next: Rule) => {
     setRule(next);
     setExample(false);
@@ -630,11 +639,14 @@ export function StrategyLabScreen() {
           view === "builder" ? "FİKİRDEN KURALA" : "STRATEJİ LABORATUVARI"
         }
       />
-      <div className="data-badge historical">
-        <span className="status-dot" />
-        Gerçek geçmiş veri (ABD) · canlı değil
-        {ledger.demo && <small className="demo-label">Demo kaydı</small>}
-      </div>
+      <DataBadge kind="lab" />
+      <p className="lab-scope" role="note">
+        Geçmiş veri simülasyonu · otomatik işlem değil. Portföyün ve
+        simülasyon günün değişmez.
+        {state.dataMode === "fictional" &&
+          " Laboratuvar her modda gerçek aylık ABD verisini kullanır; kurgusal şirketler test edilmez."}
+        {ledger.demo && <small className="demo-label"> Demo kaydı</small>}
+      </p>
       <ErrorMessage>{error || storageError}</ErrorMessage>
       {busy && (
         <p className="notice" role="status">
@@ -661,18 +673,83 @@ export function StrategyLabScreen() {
               <strong>{ledger.experiments.length}</strong>
             </span>
           </div>
-          <Button
-            secondary
-            className="full mt-4"
-            disabled={busy}
-            onClick={() => {
-              setRule(structuredClone(EXAMPLE));
-              setExample(true);
-              setError("");
-            }}
-          >
-            Örnek strateji (grup)
-          </Button>
+          <Section title="Hazır kurallar">
+            <div className="lab-presets">
+              {PRESETS.map((p) => (
+                <Button
+                  key={p.id}
+                  secondary
+                  disabled={busy}
+                  aria-pressed={configuration(rule) === configuration(p.rule)}
+                  onClick={() => {
+                    setRule(structuredClone(p.rule));
+                    setExample(p.id === "momentum-quality");
+                    setError("");
+                  }}
+                >
+                  {p.id === "momentum-quality" ? "Örnek strateji (grup)" : p.title}
+                </Button>
+              ))}
+            </div>
+            <p className="muted text-sm">
+              {PRESETS.map((p) => `${p.title}: ${p.detail}`).join(" · ")}
+            </p>
+          </Section>
+          <Section title="Fikrini kurala çevir">
+            <form
+              className="lab-idea"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setIdeaResult(ideaToRule(idea));
+              }}
+            >
+              <textarea
+                aria-label="Yatırım fikrin"
+                rows={2}
+                placeholder="Örnek: Son bir yılda yükselen ve kârlı 20 şirket"
+                value={idea}
+                onChange={(e) => {
+                  setIdea(e.target.value);
+                  setIdeaResult(undefined);
+                }}
+              />
+              <Button secondary type="submit" disabled={busy || !idea.trim()}>
+                Kurala çevir
+              </Button>
+            </form>
+            {ideaResult && (
+              <div className="notice lab-idea-result" role="status">
+                <small className="source-label">
+                  {SOURCE_LABEL[ideaResult.source]} · anahtar kelime eşleştirmesi
+                </small>
+                {ideaResult.matches.length > 0 && (
+                  <ul>
+                    {ideaResult.matches.map((m) => (
+                      <li key={m.word + m.meaning}>
+                        “{m.word}” → {m.meaning}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {ideaResult.notes.map((n) => (
+                  <p key={n}>{n}</p>
+                ))}
+                {ideaResult.rule && (
+                  <>
+                    <RuleSummary rule={ideaResult.rule} />
+                    <Button
+                      onClick={() => {
+                        edit(structuredClone(ideaResult.rule!));
+                        setIdeaResult(undefined);
+                      }}
+                    >
+                      Bu kuralı kullan
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </Section>
           {example && (
             <div className="notice mt-3">
               <strong>
@@ -689,9 +766,19 @@ export function StrategyLabScreen() {
               <span className="eyebrow">KAYNAK GEREKÇEN</span>
               <blockquote>“{source.reason}”</blockquote>
               <p>
-                Bu metin otomatik sinyal seçmez. Fikrinin hangi ölçülebilir
-                kuralla sınanacağını sen belirle.
+                Bu metin kendiliğinden kural seçmez. Kurallı eşleştirme bir
+                öneri sunar; hangi kuralla sınanacağına sen karar verirsin.
               </p>
+              <Button
+                secondary
+                disabled={busy}
+                onClick={() => {
+                  setIdea(source.reason);
+                  setIdeaResult(ideaToRule(source.reason));
+                }}
+              >
+                Bu gerekçeyi kurala çevir
+              </Button>
             </div>
           )}
           <form
@@ -747,6 +834,15 @@ export function StrategyLabScreen() {
                   <span>
                     <strong>{s.title}</strong>
                     <small>{s.detail}</small>
+                  </span>
+                </label>
+              ))}
+              {PLANNED_SIGNALS.map((s) => (
+                <label key={s.id} className="lab-signal-planned">
+                  <input type="checkbox" disabled checked={false} readOnly />
+                  <span>
+                    <strong>{s.title} · veri gerekiyor</strong>
+                    <small>{s.missing}</small>
                   </span>
                 </label>
               ))}

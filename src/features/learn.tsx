@@ -220,8 +220,8 @@ export function LearnScreen() {
         {state.dataMode === "fictional" && (
           <Sheet label="Strateji Laboratuvarı hakkında" icon>
             <p>
-              Kurgusal modda kullanılamaz. Strateji Laboratuvarı yalnız gerçek
-              geçmiş veriyi kullanır.
+              Strateji Laboratuvarı her modda gerçek aylık ABD verisini
+              kullanır; kurgusal şirketler test edilmez ve portföyün değişmez.
             </p>
           </Sheet>
         )}

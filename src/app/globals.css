@@ -1747,3 +1747,59 @@ small {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* v9: Stratejiler */
+.lab-scope {
+  margin: 6px 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lab-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.lab-presets .button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+.lab-idea {
+  display: grid;
+  gap: 8px;
+}
+.lab-idea textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font: inherit;
+  resize: vertical;
+}
+.lab-idea-result {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lab-idea-result ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.source-label {
+  display: inline-block;
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 600;
+}
+.lab-signal-planned {
+  opacity: 0.6;
+}
+.survivorship-note {
+  margin-top: 12px;
+}

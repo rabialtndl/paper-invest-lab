@@ -65,9 +65,10 @@ export function signalValue(
     if (!prices.every(validPrice)) return null;
     return -deviation(prices.slice(1).map((p, i) => p! / prices[i]! - 1));
   }
+  // Pay ve payda aynı dönemden ve yalnızca sinyal ayından önce açıklanmış olmalı.
   const numerator = latestFact(
     stock,
-    signal === "profitability" ? "net_income" : "long_term_debt",
+    signal === "lowLeverage" ? "long_term_debt" : "net_income",
     month,
   );
   const denominator = latestFact(
@@ -82,9 +83,7 @@ export function signalValue(
     denominator[2] <= 0
   )
     return null;
-  return (
-    ((signal === "profitability" ? 1 : -1) * numerator[2]) / denominator[2]
-  );
+  return ((signal === "lowLeverage" ? -1 : 1) * numerator[2]) / denominator[2];
 }
 export function eligibleAt(data: BacktestData, rule: Rule, index: number) {
   const month = data.months[index];
@@ -99,7 +98,7 @@ export function eligibleAt(data: BacktestData, rule: Rule, index: number) {
       !validPrice(stock.prices[index])
     )
       continue;
-    if (rule.signals.includes("lowLeverage")) {
+    if (rule.signals.includes("lowLeverage") || rule.signals.includes("roe")) {
       const eq = latestFact(stock, "equity", month);
       if (!eq || eq[2] <= 0) excludedEquity++;
     }

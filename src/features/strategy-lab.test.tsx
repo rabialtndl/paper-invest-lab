@@ -26,29 +26,45 @@ function mode(dataMode: "fictional" | "history") {
     replaceWorkspace: vi.fn(),
   });
 }
-it("blocks the lab in fictional mode without a builder or a mode-changing side effect", () => {
+it("opens the lab in fictional mode on real monthly data, labelled, without a mode-changing side effect", () => {
   mode("fictional");
   const html = renderToStaticMarkup(<StrategyLabScreen />);
-  expect(html).toContain("kurgusal modda kullanılamaz");
-  expect(html).not.toContain("<form");
-  expect(html).not.toContain("Keşif dönemini çalıştır");
+  expect(html).toContain("Keşif dönemini çalıştır");
+  expect(html).toContain("Laboratuvar her modda gerçek aylık ABD verisini kullanır");
+  expect(html).toContain("otomatik işlem değil");
+  expect(html).toContain("Son veri 27.11.2026");
+  expect(html).not.toContain("kurgusal modda kullanılamaz");
   expect(vi.mocked(useLab)().update).not.toHaveBeenCalled();
   expect(vi.mocked(useLab)().switchMode).not.toHaveBeenCalled();
 });
-it("shows the historical-only builder, four usable signals and no earnings-yield option", () => {
+it("shows five usable signals, Value as 'veri gerekiyor', presets and no earnings-yield option", () => {
   mode("history");
   const html = renderToStaticMarkup(<StrategyLabScreen />);
   expect(html).toContain("Gerçek geçmiş veri (ABD) · canlı değil");
-  expect(html.match(/type="checkbox"/g) ?? []).toHaveLength(4);
+  expect(html).toContain("Aylık veri 01.2004–11.2026 · Son veri 27.11.2026");
+  expect(html.match(/type="checkbox"/g) ?? []).toHaveLength(6);
+  expect(html.match(/<label class="lab-signal-planned"><input type="checkbox" disabled=""/g) ?? []).toHaveLength(1);
+  expect(html).toContain("Value (ucuzluk: F/K, PD/DD) · veri gerekiyor");
+  expect(html).toContain("Özkaynak kârlılığı (ROE)");
+  for (const p of ["Momentum", "Quality", "Fikrini kurala çevir"]) expect(html).toContain(p);
   expect(html).toContain("Kazanç verimi veri kalitesi nedeniyle çıkarıldı");
   expect(html).toContain("30 hissede");
   expect(html).toContain("Kilitlediğin kural sayısı");
   expect(html).toContain("Örnek strateji (grup)");
   expect(vi.mocked(useLab)().update).not.toHaveBeenCalled();
 });
-it("links from Learn while explaining the fictional-mode limitation", () => {
+it("links from Learn and explains that the lab uses real monthly data in fictional mode", () => {
   mode("fictional");
   const html = renderToStaticMarkup(<LearnScreen />);
   expect(html).toContain('href="/stratejiler"');
-  expect(html).toContain("Kurgusal modda kullanılamaz");
+  expect(html).toContain("gerçek aylık ABD verisini kullanır");
+});
+it("names both benchmarks in full and keeps the survivorship warning beside results", async () => {
+  const { equalWeightLabel, SPY_LABEL, SURVIVORSHIP_NOTE } = await import("./strategy-lab");
+  expect(SPY_LABEL).toBe("SPY (S&P 500 fonu)");
+  expect(equalWeightLabel({ sector: "all", signals: ["momentum"], topN: 20, rebalance: "monthly", costBps: 10 })).toBe(
+    "Eşit ağırlık · bugünkü 503 S&P 500 hissesi",
+  );
+  expect(equalWeightLabel({ sector: "Energy", signals: ["momentum"], topN: 20, rebalance: "monthly", costBps: 10 })).toContain("Enerji");
+  expect(SURVIVORSHIP_NOTE).toContain("7 puan");
 });

@@ -185,7 +185,7 @@ export function HomeScreen() {
           detail={
             state.dataMode === "history"
               ? "Fikrini kurala çevir, geçmiş veride dene"
-              : "Laboratuvar şimdilik gerçek geçmiş veri modunda çalışır"
+              : "Gerçek aylık ABD verisiyle test edilir; kurgusal portföyün değişmez"
           }
         />
       </Section>
