@@ -22,8 +22,8 @@ AD49F ders veri kopyasından (`class_snapshot_2026-11-29`) seçilmiş küçük b
 | `fundamentals_annual.csv` | ticker, concept, period_end, filed, value | SEC EDGAR, yıllık; `filed` = kamuya açıklandığı tarih (geleceği sızdırmamak için bu tarih kullanılmalı) |
 | `fundamentals_quarterly.csv` | aynı | çeyreklik |
 | `dividends.csv` | ticker, date, dividend | |
-| `splits.csv` | ticker, date, … | |
-| `news_headlines.csv` | ticker, published, title, publisher, url | Mayıs–Eylül 2026 arası başlıklar |
+| `splits.csv` | ticker, date, split_ratio | Yahoo Finance bölünme kayıtları. Bazı oranlar spin-off düzeltmesidir (ör. GE 2023, 2024) |
+| `news_headlines.csv` | ticker, published, title, publisher, url | 04.08.2026 → 27.09.2026 arası başlıklar |
 
 `concept` değerleri: revenue, net_income, gross_profit, long_term_debt, liabilities, equity, assets, eps_diluted, shares, op_cash_flow, dividends_paid
 
