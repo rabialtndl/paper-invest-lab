@@ -277,7 +277,7 @@ describe("Actionable learning sheets", () => {
     }
   });
   it.each(["fictional", "history"] as const)(
-    "keeps the populated %s overview within 40 words, excluding only lesson titles",
+    "keeps the populated %s overview within 40 words, excluding only lesson titles and the data-range notice",
     (mode) => {
       const state = learnedState();
       state.dataMode = mode;
@@ -295,7 +295,10 @@ describe("Actionable learning sheets", () => {
       }));
       setup(state);
       const html = renderToStaticMarkup(<LearnScreen />);
+      // The data-range notice is a required disclosure, not teaching copy.
+      expect(html).toContain('class="data-badge-range"');
       const visibleText = html
+        .replace(/<span class="data-badge-range">[\s\S]*?<\/span>/g, "")
         .replace(/<dialog\b[^>]*>[\s\S]*?<\/dialog>/g, "")
         .replace(/<span class="lesson-list-title">[\s\S]*?<\/span>/g, "")
         .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, "")

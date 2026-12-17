@@ -543,7 +543,7 @@ export function DecisionScreen({ id }: { id: string }) {
       <Link
         className="text-link block mt-6"
         href={
-          "/ogren/strateji-laboratuvari?karar=" +
+          "/stratejiler?karar=" +
           encodeURIComponent(decision.id)
         }
       >

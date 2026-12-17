@@ -49,6 +49,6 @@ it("shows the historical-only builder, four usable signals and no earnings-yield
 it("links from Learn while explaining the fictional-mode limitation", () => {
   mode("fictional");
   const html = renderToStaticMarkup(<LearnScreen />);
-  expect(html).toContain('href="/ogren/strateji-laboratuvari"');
+  expect(html).toContain('href="/stratejiler"');
   expect(html).toContain("Kurgusal modda kullanılamaz");
 });

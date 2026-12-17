@@ -214,7 +214,7 @@ export function LearnScreen() {
         )}
       </Section>
       <div className="mt-6 flex items-center gap-2">
-        <Link className="text-link" href="/ogren/strateji-laboratuvari">
+        <Link className="text-link" href="/stratejiler">
           Strateji Laboratuvarı
         </Link>
         {state.dataMode === "fictional" && (

@@ -42,8 +42,8 @@ export function HomeScreen() {
           <SearchButton />
           <Link
             className="icon-button"
-            href="/ayarlar"
-            aria-label="Profil ve Ayarlar"
+            href="/profil"
+            aria-label="Profil"
           >
             <Settings2 size={21} />
           </Link>

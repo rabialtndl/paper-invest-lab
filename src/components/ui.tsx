@@ -1,6 +1,13 @@
 "use client";
 import Link from "next/link";
 import {
+  coverageLabel,
+  HISTORY_COVERAGE,
+  LAB_COVERAGE,
+  trDate,
+  type CoverageKind,
+} from "@/lib/data-coverage";
+import {
   ArrowLeft,
   ArrowUpRight,
   ChevronRight,
@@ -90,22 +97,33 @@ export function Header({
     </header>
   );
 }
-export function DataBadge() {
+export function DataBadge({ kind }: { kind?: CoverageKind } = {}) {
   const { state } = useLab();
+  const k: CoverageKind =
+    kind ?? (state.dataMode === "history" ? "history" : "fictional");
+  const real = k !== "fictional";
+  const sim = state.account?.simulationDate;
+  const range =
+    k === "history"
+      ? `Veri ${trDate(HISTORY_COVERAGE.pricesFrom)}–${trDate(HISTORY_COVERAGE.lastDataDate)} · Son veri ${trDate(HISTORY_COVERAGE.lastDataDate)}${sim ? ` · Simülasyon günü ${trDate(sim)}` : ""}`
+      : k === "lab"
+        ? `Aylık veri ${trDate(LAB_COVERAGE.monthsFrom)}–${trDate(LAB_COVERAGE.monthsTo)} · Son veri ${trDate(LAB_COVERAGE.lastDataDate)}`
+        : sim
+          ? `Senaryo günü ${trDate(sim)}`
+          : null;
   return (
     <div
-      className={`data-badge ${state.dataMode === "history" ? "historical" : ""}`}
-      aria-label={
-        state.dataMode === "history"
-          ? "Gerçek geçmiş veri (ABD) · canlı değil"
-          : "Kurgusal veri"
-      }
+      className={`data-badge ${real ? "historical" : ""}`}
+      role="note"
+      aria-label={real ? "Gerçek geçmiş veri (ABD) · canlı değil" : "Kurgusal veri"}
+      title={coverageLabel(k).detail}
     >
-      <span className="status-dot" />
-      {state.dataMode === "history"
-        ? "Gerçek geçmiş veri · canlı değil"
-        : "Kurgusal veri"}
-      <DemoLabel demo={state.demo} />
+      <span className="data-badge-line">
+        <span className="status-dot" />
+        {real ? "Gerçek geçmiş veri · canlı değil" : "Kurgusal veri"}
+        <DemoLabel demo={state.demo} />
+      </span>
+      {range && <span className="data-badge-range">{range}</span>}
     </div>
   );
 }
