@@ -2123,3 +2123,7 @@ small.loss {
   color: var(--muted);
   font-weight: 500;
 }
+.example-card dd,
+.given dd {
+  white-space: nowrap;
+}

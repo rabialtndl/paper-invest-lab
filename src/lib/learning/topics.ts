@@ -349,6 +349,242 @@ export const TOPICS: Topic[] = [
       cta: "Bir şirketin oranlarına bak",
     },
   },
+  // ---------------- Strateji ----------------
+  {
+    id: "momentum",
+    track: "strateji",
+    title: "Momentum: yükselenler yükselmeye devam eder mi?",
+    minutes: 4,
+    intro: "Momentum, yakın geçmişte en çok yükselen hisseleri seçen ölçülebilir bir kuraldır.",
+    explain: [
+      {
+        title: "Ne ölçer",
+        text: "Her hissenin son 12 aylık fiyat değişimini, son ayı dışarıda bırakarak hesaplar. En yüksek değerli N hisse seçilir.",
+      },
+      {
+        title: "Neden son ay hariç",
+        text: "Çok kısa vadede fiyatlar tersine dönme eğiliminde olabilir. Akademik tanım bu yüzden 12–1 aylıktır.",
+      },
+      {
+        title: "Bedeli",
+        text: "Liste sık değişir; bu, işlem maliyeti demektir. Sert piyasa dönüşlerinde momentum portföyleri büyük düşüşler yaşayabilir.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "Momentum hazır kuralı · 20 hisse, üç aylık, 10 baz puan",
+      rows: [
+        ["Test dönemi (01.2017–11.2026) yıllık", "%34,1"],
+        ["Eşit ağırlık · aynı evren", "%17,4"],
+        ["SPY (S&P 500 fonu)", "%14,4"],
+        ["En büyük düşüş · momentum", "−%45,0"],
+        ["En büyük düşüş · SPY", "−%23,9"],
+        ["Keşif dönemi (2005–2016) en büyük düşüş", "−%58,6"],
+      ],
+      text: "Yüksek getiri, çok daha büyük düşüşlerle birlikte geldi. Evren bugünkü S&P 500 üyeleri olduğu için getiri olduğundan yüksek görünebilir. Geçmişteki bir sonuç gelecek için söz değildir.",
+      source: "Strateji Laboratuvarı motoru · ders veri kopyası",
+    },
+    exercise: {
+      type: "order",
+      prompt: "Momentum sıralamasının adımlarını doğru sıraya koy.",
+      steps: [
+        "Her hisse için 12 ay önceki fiyatı bul",
+        "Son ayı dışarıda bırakıp 1 ay önceki fiyatı al",
+        "Değişimi hesapla: 1 ay önceki ÷ 12 ay önceki − 1",
+        "Hisseleri bu değere göre büyükten küçüğe sırala",
+        "En üstteki 20 hisseyi eşit ağırlıkla tut",
+      ],
+      why: "Sıralama yalnızca o güne kadar bilinen fiyatlarla yapılır; sonraki ayın getirisi seçimden sonra gelir.",
+    },
+    quiz: [
+      {
+        q: "Momentum 12–1'de son ay neden dışarıda bırakılır?",
+        options: [
+          "Çok kısa vadede fiyatlar tersine dönme eğiliminde olabildiği için",
+          "Son ayın verisi olmadığı için",
+        ],
+        correct: 0,
+        why: "Tanım, kısa vadeli tersine dönme etkisini ayırmak için son ayı dışarıda bırakır.",
+      },
+      {
+        q: "Örnekte momentumun yüksek getirisine ne eşlik etti?",
+        options: ["Daha küçük düşüşler", "Daha büyük düşüşler"],
+        correct: 1,
+        why: "Test döneminde en büyük düşüş −%45,0; SPY'da −%23,9.",
+      },
+      {
+        q: "Geçmişte iyi sonuç veren bir kural gelecekte de aynı sonucu verir mi?",
+        options: ["Evet", "Bunun garantisi yoktur"],
+        correct: 1,
+        why: "Geçmiş test bir gözlemdir; piyasa koşulları değişir.",
+      },
+    ],
+    apply: {
+      text: "Momentum hazır kuralını Stratejiler'de keşif döneminde çalıştır. Sonucu, altındaki hayatta kalanlar uyarısıyla birlikte oku.",
+      href: "/stratejiler",
+      cta: "Stratejiler'de dene",
+    },
+  },
+  {
+    id: "quality",
+    track: "strateji",
+    title: "Quality: kârlı ve borcu az şirketler (ve Value neden yok)",
+    minutes: 4,
+    intro: "Kalite kuralları şirketleri finansal tablolarındaki ölçülere göre seçer.",
+    explain: [
+      {
+        title: "Kaliteyi nasıl ölçeriz",
+        text: "Kârlılık (net kâr ÷ gelir), ROE (net kâr ÷ özkaynak) ve düşük borçluluk (uzun vadeli borç ÷ özkaynak).",
+      },
+      {
+        title: "Açıklanma tarihine dikkat",
+        text: "Bir finansal veri ancak açıklandıktan sonraki ayda kurala girer. Böylece test geleceği bilmez.",
+      },
+      {
+        title: "Value neden yok",
+        text: "Ucuzluk (F/K, PD/DD) için düzeltilmemiş fiyat ve geçmiş hisse sayısı gerekir. Bu veri setinde yok; tahminle hesaplamak temettü ödeyen hisseleri sahte biçimde ucuz gösterir.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "Quality hazır kuralı · Kârlılık + Düşük borçluluk, 20 hisse",
+      rows: [
+        ["Test dönemi (01.2017–11.2026) yıllık", "%14,3"],
+        ["Eşit ağırlık · aynı evren", "%17,4"],
+        ["SPY (S&P 500 fonu)", "%14,4"],
+        ["Keşif dönemi (04.2010–12.2016) yıllık", "%10,5"],
+        ["Keşif dönemi eşit ağırlık · aynı evren", "%17,5"],
+      ],
+      text: "Bu dönemlerde bu kalite kuralı kendi evreninin eşit ağırlıklı ortalamasının gerisinde kaldı. Mantıklı görünen bir kuralın testte öne geçeceğinin garantisi yoktur.",
+      source: "Strateji Laboratuvarı motoru · ders veri kopyası",
+    },
+    exercise: {
+      type: "classify",
+      prompt: "Bu ölçüler bu veri setiyle geçmiş için doğru hesaplanabilir mi?",
+      buckets: ["Hesaplanabilir", "Veri gerekiyor"],
+      items: [
+        { text: "Net kâr ÷ gelir", bucket: 0, why: "İkisi de SEC finansallarında var." },
+        { text: "Net kâr ÷ özkaynak (ROE)", bucket: 0, why: "Aynı dönemin net kârı ve özkaynağı var." },
+        { text: "Uzun vadeli borç ÷ özkaynak", bucket: 0, why: "İkisi de bilançoda var." },
+        {
+          text: "503 hissenin geçmişteki F/K oranı",
+          bucket: 1,
+          why: "Laboratuvarda yalnızca temettüye göre düzeltilmiş fiyat var; geçmişteki gerçek fiyat yok.",
+        },
+        {
+          text: "Piyasa değeri ÷ defter değeri (PD/DD)",
+          bucket: 1,
+          why: "Geçmiş piyasa değeri için o günkü hisse sayısı ve fiyat gerekir.",
+        },
+      ],
+    },
+    quiz: [
+      {
+        q: "Bir şirketin yıllık finansalları kurala ne zaman girebilir?",
+        options: ["Dönem bitince", "Açıklandıktan sonraki ayda"],
+        correct: 1,
+        why: "Dönem sonunda rakamlar henüz bilinmez; açıklanmadan kullanmak geleceğe bakmak olur.",
+      },
+      {
+        q: "Value bu laboratuvarda neden yok?",
+        options: [
+          "Value bir işe yaramadığı için",
+          "Düzeltilmemiş fiyat ve geçmiş hisse sayısı olmadığı için",
+        ],
+        correct: 1,
+        why: "Sorun yöntemde değil veride; uygun veri gelirse eklenebilir.",
+      },
+      {
+        q: "ROE nasıl hesaplanır?",
+        options: ["Net kâr ÷ özkaynak", "Net kâr ÷ gelir", "Borç ÷ özkaynak"],
+        correct: 0,
+        why: "ROE, özkaynağın ne kadar kâr ürettiğini gösterir.",
+      },
+    ],
+    apply: {
+      text: "Quality hazır kuralını dene, sonra Kârlılık yerine ROE seçip iki sonucu karşılaştır.",
+      href: "/stratejiler",
+      cta: "Stratejiler'de dene",
+    },
+  },
+  {
+    id: "fikirden-kurala",
+    track: "strateji",
+    title: "Algoritmik yatırım: bir fikri test edilebilir kurala çevir",
+    minutes: 4,
+    intro: "Algoritma, her ay aynı şekilde uygulanabilen yazılı bir kuraldır.",
+    explain: [
+      {
+        title: "Ölçülebilir olmalı",
+        text: "“İyi şirketler” ölçülemez. “Net kâr marjı en yüksek 20 şirket” ölçülebilir ve her ay aynı biçimde uygulanır.",
+      },
+      {
+        title: "Önce keşif, sonra kilit",
+        text: "Kuralı 2005–2016 verisinde dene ve değiştir. Hazır olunca kilitle.",
+      },
+      {
+        title: "Test bir kez",
+        text: "Kilitli kural 2017–2026'da bir kez sınanır. Sonuca bakıp kuralı değiştirmek testi anlamsız kılar.",
+      },
+      {
+        title: "Otomatik işlem değil",
+        text: "Laboratuvar geçmiş veride simülasyon yapar; portföyüne ya da gerçek bir hesaba işlem göndermez.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "“Son bir yılda yükselen ve kârlı 20 şirket, üç ayda bir”",
+      rows: [
+        ["“son bir yıl”", "Momentum 12–1"],
+        ["“kârlı”", "Kârlılık"],
+        ["“20 şirket”", "20 hisse"],
+        ["“üç ay”", "Üç aylık dengeleme"],
+        ["Test dönemi yıllık", "%17,3"],
+        ["SPY (S&P 500 fonu)", "%14,4"],
+        ["Eşit ağırlık · aynı evren", "%18,1"],
+      ],
+      text: "Kurallı eşleştirici (AI değil) bu cümleyi grubun örnek kuralına çeviriyor. Kural SPY'ın önünde, ama kendi evreninin eşit ağırlıklı ortalamasının gerisinde kaldı: sinyalin katkısı sanıldığından küçük olabilir.",
+      source: "Kurallı eşleştirici ve Strateji Laboratuvarı motoru · ders veri kopyası",
+    },
+    exercise: {
+      type: "order",
+      prompt: "Bir fikri sınamanın adımlarını sıraya koy.",
+      steps: [
+        "Fikri tek cümleyle yaz",
+        "Ölçülebilir bir sinyale çevir",
+        "Keşif döneminde dene",
+        "Kuralı kilitle",
+        "Test döneminde bir kez sına",
+        "Sonucu yanlılıklarla birlikte yorumla",
+      ],
+      why: "Kilitlemeden önce test sonucuna bakmak, kuralı geleceği bilerek seçmek olur.",
+    },
+    quiz: [
+      {
+        q: "Hangisi ölçülebilir bir kuraldır?",
+        options: ["Geleceği parlak şirketler", "Son 12 ayda en çok yükselen 20 hisse"],
+        correct: 1,
+        why: "İkincisi her ay aynı biçimde, yalnızca bilinen veriyle uygulanabilir.",
+      },
+      {
+        q: "Test sonucunu gördükten sonra kuralı değiştirip yeniden test etmek neden sorunludur?",
+        options: ["Test dönemi de bir arama alanına dönüşür", "Uygulama yavaşlar"],
+        correct: 0,
+        why: "Çok deneme, şans eseri iyi görünen bir kuralı seçme olasılığını artırır.",
+      },
+      {
+        q: "Laboratuvarda kilitlenen kural ne yapar?",
+        options: ["Hesabımda otomatik işlem yapar", "Yalnızca geçmiş veride simülasyon yapar"],
+        correct: 1,
+        why: "Laboratuvar portföyü ve simülasyon gününü değiştirmez.",
+      },
+    ],
+    apply: {
+      text: "Kendi fikrini Stratejiler'deki “Fikrini kurala çevir” kutusuna yaz, önerilen kuralı incele ve keşif döneminde dene.",
+      href: "/stratejiler",
+      cta: "Fikrimi kurala çevir",
+    },
+  },
   // ---------------- Risk ----------------
   {
     id: "pay",

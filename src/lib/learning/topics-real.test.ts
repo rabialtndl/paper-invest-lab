@@ -40,3 +40,46 @@ describe("gerçek veri örnekleri ders veri kopyasından yeniden hesaplanır", (
     expect(row("cesitlendirme", "469 hissenin eşit ağırlıklı sepeti")).toBe(`yıllık %${tr(basket * 100)}`);
   });
 });
+
+import { runExploration, runTest } from "../backtest/engine";
+import { EXAMPLE, lockRule, PRESETS, SIGNALS } from "../backtest/model";
+import { ideaToRule } from "../explain/idea-to-rule";
+
+const pct = (r: number) => `%${tr(r * 100)}`;
+const neg = (r: number) => `−%${tr(Math.abs(r) * 100)}`;
+const lockedTest = (rule: (typeof PRESETS)[number]["rule"]) =>
+  runTest(backtestData(), lockRule(rule, "x", "2026-12-18T00:00:00Z", "v"));
+
+describe("strateji konularındaki rakamlar laboratuvar motorundan", () => {
+  it("momentum", () => {
+    const rule = PRESETS.find((p) => p.id === "momentum")!.rule;
+    const t = lockedTest(rule), e = runExploration(backtestData(), rule);
+    expect(row("momentum", "Test dönemi (01.2017–11.2026) yıllık")).toBe(pct(t.strategy.cagr));
+    expect(row("momentum", "Eşit ağırlık · aynı evren")).toBe(pct(t.equalWeight.cagr));
+    expect(row("momentum", "SPY (S&P 500 fonu)")).toBe(pct(t.spy.cagr));
+    expect(row("momentum", "En büyük düşüş · momentum")).toBe(neg(t.strategy.maxDrawdown));
+    expect(row("momentum", "En büyük düşüş · SPY")).toBe(neg(t.spy.maxDrawdown));
+    expect(row("momentum", "Keşif dönemi (2005–2016) en büyük düşüş")).toBe(neg(e.strategy.maxDrawdown));
+  });
+  it("quality", () => {
+    const rule = PRESETS.find((p) => p.id === "quality")!.rule;
+    const t = lockedTest(rule), e = runExploration(backtestData(), rule);
+    expect(row("quality", "Test dönemi (01.2017–11.2026) yıllık")).toBe(pct(t.strategy.cagr));
+    expect(row("quality", "Eşit ağırlık · aynı evren")).toBe(pct(t.equalWeight.cagr));
+    expect(row("quality", "SPY (S&P 500 fonu)")).toBe(pct(t.spy.cagr));
+    expect(e.start).toBe("2010-04");
+    expect(row("quality", "Keşif dönemi (04.2010–12.2016) yıllık")).toBe(pct(e.strategy.cagr));
+    expect(row("quality", "Keşif dönemi eşit ağırlık · aynı evren")).toBe(pct(e.equalWeight.cagr));
+  });
+  it("fikirden kurala: eşleştirici grubun kuralını üretir ve sonuç motordan", () => {
+    const r = ideaToRule("Son bir yılda yükselen ve kârlı 20 şirket, üç ayda bir");
+    expect(r.rule).toEqual(EXAMPLE);
+    for (const m of r.matches) expect(row("fikirden-kurala", `“${m.word}”`)).toBe(m.meaning);
+    const names = r.rule!.signals.map((s) => SIGNALS.find((x) => x.id === s)!.title);
+    expect(names).toEqual(["Momentum 12–1", "Kârlılık"]);
+    const t = lockedTest(EXAMPLE);
+    expect(row("fikirden-kurala", "Test dönemi yıllık")).toBe(pct(t.strategy.cagr));
+    expect(row("fikirden-kurala", "SPY (S&P 500 fonu)")).toBe(pct(t.spy.cagr));
+    expect(row("fikirden-kurala", "Eşit ağırlık · aynı evren")).toBe(pct(t.equalWeight.cagr));
+  });
+});
