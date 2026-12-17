@@ -1,3 +1,4 @@
+import { TOPICS } from "@/lib/learning/topics";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HomeScreen } from "./home";
@@ -64,7 +65,7 @@ describe("Ana Sayfa iki modda kayıtlardan çizilir", () => {
       expect(html).toContain(`/karar/${s.ready[0].id}`);
       expect(html).toContain(`${s.upcoming.count} karar vadesini bekliyor`);
       expect(html).toContain(
-        `${s.learning.completed}/${s.learning.total} ders tamamlandı`,
+        `${s.learning.completed}/${s.learning.total} konu tamamlandı · %${s.learning.percent}`,
       );
       expect(html.replace(/<[^>]+>/g, "")).toContain(
         money(total, mode).replace(/,\d+$/, ""),
@@ -86,7 +87,7 @@ describe("Ana Sayfa iki modda kayıtlardan çizilir", () => {
     expect(html).toContain("İlk sanal işlemini yap");
     expect(html).toContain("Henüz değerlendirilecek karar yok");
     expect(html).toContain("Henüz kilitlenmiş strateji yok");
-    expect(html).toContain("0/3 ders tamamlandı");
+    expect(html).toContain(`0/${TOPICS.length} konu tamamlandı · %0`);
     expect(html).not.toContain("Demo kaydı");
     expect(html).not.toContain("SPY (S&amp;P 500 fonu)");
   });

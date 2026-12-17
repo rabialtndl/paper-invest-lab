@@ -18,6 +18,7 @@ import { dateLabel, money, percent } from "@/lib/format";
 import { homeSummary } from "@/lib/home-summary";
 import { useExperiments } from "@/lib/backtest/client-store";
 import { contextLine } from "@/lib/backtest/model";
+import { useLearning } from "@/lib/learning/client-store";
 
 export function HomeScreen() {
   const { state, market, update } = useLab();
@@ -25,7 +26,8 @@ export function HomeScreen() {
     pnl = total - state.account.startingBalance;
   const daily = dailyPortfolioPnl(state, market);
   const { ledger } = useExperiments();
-  const summary = homeSummary(state, ledger),
+  const learningStore = useLearning();
+  const summary = homeSummary(state, ledger, learningStore),
     { ready, upcoming, strategies, learning, nextAction } = summary;
   const pct = (ratio: number) =>
     percent(ratio * 100, { minimumFractionDigits: 1 });
@@ -198,13 +200,13 @@ export function HomeScreen() {
               ? `/ogren/${learning.continueLesson.id}`
               : "/ogren"
           }
-          title={`${learning.completed}/${learning.total} ders tamamlandı`}
+          title={`${learning.completed}/${learning.total} konu tamamlandı · %${learning.percent}`}
           detail={
             learning.continueLesson
               ? `Sıradaki: ${learning.continueLesson.title} · ${learning.continueLesson.why}`
               : learning.completed === learning.total
-                ? "Tüm dersleri bitirdin"
-                : "Bir dersle başla"
+                ? "Tüm konuları bitirdin"
+                : "Bir konuyla başla"
           }
         />
       </Section>

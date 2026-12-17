@@ -6,7 +6,16 @@
 import type { DecisionRecord, LabState } from "./model";
 import { isReady } from "./engine";
 import { dateLabel } from "./format";
-import { lessonForDecision, lessons } from "./lessons";
+import { lessonForDecision } from "./lessons";
+import { TOPICS } from "./learning/topics";
+import {
+  EMPTY_LEARNING,
+  isDone,
+  legacyCompleted,
+  progressSummary,
+  topicStatus,
+  type LearningStore,
+} from "./learning/progress";
 import {
   SIGNALS,
   type ExperimentLedger,
@@ -53,6 +62,7 @@ export interface HomeSummary {
   learning: {
     completed: number;
     total: number;
+    percent: number;
     /** Açılmış ama bitmemiş ilk ders ya da kararların işaret ettiği ders. */
     continueLesson?: { id: string; title: string; why: string };
   };
@@ -90,6 +100,10 @@ export function strategySummary(ledger: ExperimentLedger): StrategySummary {
 export function homeSummary(
   state: LabState,
   ledger: ExperimentLedger,
+  learning: { store: LearningStore; legacy: Set<string> } = {
+    store: EMPTY_LEARNING,
+    legacy: new Set(),
+  },
 ): HomeSummary {
   const saved = new Set(
     state.evaluations.filter((e) => e.savedAt).map((e) => e.decisionId),
@@ -102,26 +116,27 @@ export function homeSummary(
     .filter((d) => !isReady(state, d))
     .sort((a, b) => (a.reviewDate < b.reviewDate ? -1 : 1));
 
-  const done = new Set(
-    state.lessonProgress.filter((l) => l.completedAt).map((l) => l.lessonId),
+  const legacy = new Set([...learning.legacy, ...legacyCompleted([state])]);
+  const status = (id: string) => topicStatus(learning.store, id, legacy);
+  const progress = progressSummary(
+    learning.store,
+    TOPICS.map((t) => t.id),
+    legacy,
   );
-  const opened = state.lessonProgress.find(
-    (l) => !l.completedAt && lessons.some((x) => x.id === l.lessonId),
-  );
+  const started = TOPICS.find((t) => status(t.id) === "started");
   // Son kararın eksik bıraktığı konu (kaynak, çıkış planı, pay).
   const lastDecision = [...buys].sort((a, b) =>
     a.confirmedAt < b.confirmedAt ? 1 : -1,
   )[0];
   const suggested = lastDecision && lessonForDecision(lastDecision);
   let continueLesson: HomeSummary["learning"]["continueLesson"];
-  if (opened) {
-    const l = lessons.find((x) => x.id === opened.lessonId)!;
+  if (started) {
     continueLesson = {
-      id: l.id,
-      title: l.title,
-      why: "Açtığın ama bitirmediğin ders",
+      id: started.id,
+      title: started.title,
+      why: "Yarım kalan konu",
     };
-  } else if (suggested && !done.has(suggested.id)) {
+  } else if (suggested && !isDone(status(suggested.id))) {
     continueLesson = {
       id: suggested.id,
       title: suggested.title,
@@ -195,7 +210,12 @@ export function homeSummary(
     upcoming: { count: waiting.length, next: waiting[0] },
     evaluated: buys.filter((d) => saved.has(d.id)).length,
     strategies,
-    learning: { completed: done.size, total: lessons.length, continueLesson },
+    learning: {
+      completed: progress.done,
+      total: progress.total,
+      percent: progress.percent,
+      continueLesson,
+    },
     nextAction,
   };
 }

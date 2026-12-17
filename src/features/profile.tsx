@@ -10,15 +10,20 @@ import { DataBadge, Header, Row, Section } from "@/components/ui";
 import { useLab } from "@/lib/store";
 import { portfolioValue } from "@/lib/engine";
 import { money } from "@/lib/format";
-import { lessons } from "@/lib/lessons";
+import { TOPICS } from "@/lib/learning/topics";
+import { legacyCompleted, progressSummary } from "@/lib/learning/progress";
+import { useLearning } from "@/lib/learning/client-store";
 
 /** v9 Profil: hesabın, kararların, ayarlar ve veri kaynakları tek yerde. */
 export function ProfileScreen() {
   const { state, market } = useLab();
   const total = portfolioValue(state, market);
-  const completed = new Set(
-    state.lessonProgress.filter((l) => l.completedAt).map((l) => l.lessonId),
-  ).size;
+  const { store, legacy } = useLearning();
+  const learning = progressSummary(
+    store,
+    TOPICS.map((t) => t.id),
+    new Set([...legacy, ...legacyCompleted([state])]),
+  );
   return (
     <>
       <Header title="Profil" back={false} />
@@ -46,7 +51,7 @@ export function ProfileScreen() {
           href="/ogren"
           icon={<BookOpen size={18} />}
           title="Öğrenme ilerlemesi"
-          value={`${completed}/${lessons.length} ders`}
+          value={`${learning.done}/${learning.total} konu · %${learning.percent}`}
         />
       </Section>
       <Section title="Ayarlar ve bilgi">
