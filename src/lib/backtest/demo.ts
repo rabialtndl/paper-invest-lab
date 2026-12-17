@@ -15,6 +15,7 @@ export const DEMO_RULES: Rule[] = [
 ];
 export async function buildLabDemo(
   api: <T>(body: unknown) => Promise<T>,
+  startedIn: "fictional" | "history" = "history",
 ): Promise<ExperimentLedger> {
   let ledger: ExperimentLedger = { ...EMPTY_LEDGER, demo: true };
   for (const rule of DEMO_RULES) {
@@ -31,6 +32,13 @@ export async function buildLabDemo(
     variationCount: ledger.configurations.length,
     notes: [],
     demo: true,
+    context: {
+      startedIn,
+      dataset: "us-sp500-monthly",
+      universe: 503,
+      dataVersion: sealed.lock.dataVersion,
+      explorationRange: [sealed.exploration.start, sealed.exploration.end],
+    },
   });
   const tested = await api<{ result: PeriodResult }>({
     phase: "test",

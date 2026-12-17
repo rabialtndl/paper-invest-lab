@@ -17,6 +17,7 @@ import { portfolioValue, positionValue, dailyPortfolioPnl } from "@/lib/engine";
 import { dateLabel, money, percent } from "@/lib/format";
 import { homeSummary } from "@/lib/home-summary";
 import { useExperiments } from "@/lib/backtest/client-store";
+import { contextLine } from "@/lib/backtest/model";
 
 export function HomeScreen() {
   const { state, market, update } = useLab();
@@ -152,7 +153,7 @@ export function HomeScreen() {
               title={strategies.latest.signals}
               detail={
                 <>
-                  Son test · 2017–2026 test dönemi, yıllık
+                  Son test · yıllık getiri
                   {strategies.demo && (
                     <span className="demo-label"> · Demo kaydı</span>
                   )}
@@ -162,6 +163,7 @@ export function HomeScreen() {
               subvalue={`SPY (S&P 500 fonu) ${pct(strategies.latest.spyCagr)}`}
             />
             <p className="fine-print">
+              {contextLine(strategies.latest.experiment)}.{" "}
               Bugünkü S&amp;P 500 hisseleriyle test edildi. Geçmişte endeksten
               çıkan şirketler yok, bu yüzden getiri olduğundan yüksek
               görünebilir.

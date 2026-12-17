@@ -20,6 +20,7 @@ import {
 import { updateExperiments, useExperiments } from "@/lib/backtest/client-store";
 import {
   configuration,
+  contextLine,
   EXAMPLE,
   PLANNED_SIGNALS,
   PRESETS,
@@ -604,6 +605,13 @@ export function StrategyLabScreen() {
         variationCount: ledger.configurations.length,
         sourceReason: source?.reason,
         notes: [],
+        context: {
+          startedIn: state.dataMode,
+          dataset: "us-sp500-monthly",
+          universe: metadata?.universeCount ?? 503,
+          dataVersion: response.lock.dataVersion,
+          explorationRange: [response.exploration.start, response.exploration.end],
+        },
       };
       updateExperiments((l) => addLocked(l, record));
       setSelectedId(record.lock.id);
@@ -934,7 +942,9 @@ export function StrategyLabScreen() {
                   title={`Kilitli kural ${i + 1}`}
                   detail={
                     <>
-                      {ruleName(e.lock.rule)} · {e.lock.rule.topN} hisse{" "}
+                      {ruleName(e.lock.rule)} · {e.lock.rule.topN} hisse
+                      <br />
+                      <small>{contextLine(e)}</small>{" "}
                       {e.demo && (
                         <small className="demo-label">Demo kaydı</small>
                       )}
@@ -1014,6 +1024,9 @@ export function StrategyLabScreen() {
       {view === "test" && selected && (
         <>
           <RuleSummary rule={selected.lock.rule} />
+          <p className="lab-scope" role="note">
+            {contextLine(selected)}
+          </p>
           {selected.test ? (
             <>
               <Results

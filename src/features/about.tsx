@@ -105,7 +105,7 @@ export function SettingsScreen() {
       )}
       <TimeControls />
       <DemoControls />
-      {state.dataMode === "history" && <DemoControls lab />}
+      <DemoControls lab />
       <ErrorMessage>{error}</ErrorMessage>
       <Section title="Bilgi">
         <Row href="/hakkinda" title="Hakkında, Veri Kaynağı ve Uyarılar" />

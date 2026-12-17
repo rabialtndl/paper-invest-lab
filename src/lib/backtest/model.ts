@@ -162,8 +162,31 @@ export interface LockedRule {
   configuration: string;
   dataVersion: string;
 }
+/** Testin hangi bağlamda yapıldığı. v9 öncesi kayıtlarda yoktur. */
+export interface ExperimentContext {
+  /** Testin başlatıldığı uygulama modu; laboratuvar verisi her modda aynıdır. */
+  startedIn: "fictional" | "history";
+  dataset: "us-sp500-monthly";
+  universe: number;
+  dataVersion: string;
+  explorationRange: [start: string, end: string];
+  testRange?: [start: string, end: string];
+}
+export const LAB_DATASET_LABEL = "Gerçek ABD verisi · bugünkü S&P 500 hisseleri, aylık";
+export function contextLine(e: { context?: ExperimentContext }): string {
+  const c = e.context;
+  if (!c) return "Başlatıldığı mod kaydedilmemiş (v9 öncesi kayıt)";
+  const mode = c.startedIn === "fictional" ? "Kurgusal modda başlatıldı" : "Gerçek veri modunda başlatıldı";
+  return [
+    mode,
+    `Gerçek ABD verisi · ${c.universe} hisse, aylık`,
+    `keşif ${c.explorationRange[0]}–${c.explorationRange[1]}`,
+    c.testRange ? `test ${c.testRange[0]}–${c.testRange[1]}` : "test henüz yapılmadı",
+  ].join(" · ");
+}
 export interface LockedExperiment {
   demo?: true;
+  context?: ExperimentContext;
   lock: LockedRule;
   receipt: string;
   exploration: PeriodResult;
