@@ -83,3 +83,39 @@ describe("strateji konularındaki rakamlar laboratuvar motorundan", () => {
     expect(row("fikirden-kurala", "Eşit ağırlık · aynı evren")).toBe(pct(t.equalWeight.cagr));
   });
 });
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+const pair = (a: string, b: string) => `${a} / ${b}`;
+const dec = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+describe("test ve performans konularındaki rakamlar", () => {
+  const t = () => lockedTest(EXAMPLE);
+  it("sharpe", () => {
+    const r = t();
+    expect(row("sharpe", "Yıllık getiri · kural / SPY")).toBe(pair(pct(r.strategy.cagr), pct(r.spy.cagr)));
+    expect(row("sharpe", "Yıllık oynaklık · kural / SPY")).toBe(pair(pct(r.strategy.volatility), pct(r.spy.volatility)));
+    expect(row("sharpe", "Sharpe · kural / SPY")).toBe(pair(dec(r.strategy.sharpe!), dec(r.spy.sharpe!)));
+    expect(row("sharpe", "En büyük düşüş · kural / SPY")).toBe(pair(neg(r.strategy.maxDrawdown), neg(r.spy.maxDrawdown)));
+  });
+  it("maliyet", () => {
+    const r = t();
+    const m = lockedTest({ ...EXAMPLE, rebalance: "monthly" });
+    expect(row("maliyet", "Maliyetsiz yıllık getiri")).toBe(pct(r.strategyGross.cagr));
+    expect(row("maliyet", "10 baz puan maliyetle")).toBe(pct(r.strategy.cagr));
+    expect(row("maliyet", "Yıllık devir · üç aylık dengeleme")).toBe(`${tr(r.strategy.annualTurnover)} kat`);
+    expect(row("maliyet", "Yıllık devir · aylık dengeleme")).toBe(`${tr(m.strategy.annualTurnover)} kat`);
+    expect(row("maliyet", "Aylık dengelemede maliyetli getiri")).toBe(pct(m.strategy.cagr));
+    expect(Math.round((r.strategyGross.cagr - r.strategy.cagr) * 1000) / 10).toBe(0.4);
+  });
+  it("yanlılık", () => {
+    const r = t(), e = runExploration(backtestData(), EXAMPLE);
+    expect([e.start, e.end]).toEqual(["2010-04", "2016-12"]);
+    expect(row("yanlilik", "Keşif dönemi (04.2010–12.2016) yıllık")).toBe(pct(e.strategy.cagr));
+    expect(row("yanlilik", "Test dönemi (01.2017–11.2026) yıllık")).toBe(pct(r.strategy.cagr));
+    expect(row("yanlilik", "Test dönemi · aynı evrenin eşit ağırlığı")).toBe(pct(r.equalWeight.cagr));
+    // 7 puan ölçümü ders paketinin özetinden; laboratuvar panelindeki metinle aynı olmalı.
+    const lab = readFileSync(path.resolve(__dirname, "../../features/strategy-lab.tsx"), "utf8");
+    expect(lab).toContain("<strong>7 yüzde puan</strong>");
+  });
+});

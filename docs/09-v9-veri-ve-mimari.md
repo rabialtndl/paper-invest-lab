@@ -103,6 +103,31 @@ Ortak işlem günleri 06.07.2015'te başlar (PYPL o ay işlem görmeye başladı
 
 Value eklemek için: `Signal` türüne id, `SIGNALS` listesine tanım, `engine.ts` `signalValue` içine hesap, ön işleme betiğine düzeltilmemiş fiyat ve hisse sayısı verisi.
 
+## 5c. Öğren (aşama 6)
+
+12 konu, 5 başlık. Her konu beş adımlıdır ve adımlar sırayla açılır.
+
+| Adım | Kullanıcı ne yapar | Kayıt |
+|---|---|---|
+| Anlatım | 2–4 kısa kartı okur, onaylar | tarih |
+| Örnek | Türü etiketli örneği inceler: **gerçek** (ders veri kopyası, kaynağıyla), **kurgusal** (uydurma rakamlar) | tarih |
+| Mini egzersiz | Seçer, sınıflandırır, sayı yazar ya da sıralar; doğru/yanlış ve çözüm görür | doğru mu, deneme sayısı |
+| Kısa test | 3 soru; her cevabın açıklaması; geçmek için en az 2 doğru | en iyi sonuç, deneme sayısı |
+| Uygulamaya dön | Kontrol maddesi kaydeder ya da ilgili ekrana gider | tarih |
+
+| Başlık | Konular | Örnek türü |
+|---|---|---|
+| Karar disiplini | Kaynak · Vade ve sınır · Çıkış koşulunu takip | kurgusal |
+| Analiz | Temel oranlar (F/K, marj, borç) | gerçek (AAPL 01.02.2023) |
+| Strateji | Momentum · Quality (Value neden yok) · Fikirden kurala | gerçek (laboratuvar motoru) |
+| Test ve performans | Sharpe ve düşüş · Maliyet ve devir · Yanlılıklar | gerçek (laboratuvar motoru) |
+| Risk | Pozisyon payı · Çeşitlendirme | kurgusal · gerçek (469 hisse) |
+
+- İlerleme `paper-invest-lab:learning:v1` anahtarında, iki modda ortak. Yüzde = tamamlanan konu ÷ 12.
+- v9 öncesinde tamamlanan 3 ders (iki modun kaydından okunur) "v9 öncesi tamamlandı" olarak korunur ve sayılır.
+- Gerçek örneklerdeki her rakam `src/lib/learning/topics-real.test.ts` içinde veriden ya da motordan yeniden hesaplanır.
+- `topics.test.ts` içerikte kazanç vaadi ve "al" tavsiyesi dili olmadığını denetler.
+
 ## 6. Kod katmanları
 
 ```mermaid

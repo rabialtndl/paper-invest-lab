@@ -585,6 +585,242 @@ export const TOPICS: Topic[] = [
       cta: "Fikrimi kurala çevir",
     },
   },
+  // ---------------- Test ve performans ----------------
+  {
+    id: "sharpe",
+    track: "test",
+    title: "Sharpe oranı ve en büyük düşüş",
+    minutes: 4,
+    intro: "Aynı getiriyi daha az dalgalanmayla elde etmek, aynı şey değildir.",
+    explain: [
+      {
+        title: "Getiri tek başına yetmez",
+        text: "İki kural aynı getiriyi verebilir; biri yol boyunca çok daha sert iniş çıkış yaşar.",
+      },
+      {
+        title: "Sharpe",
+        text: "(Yıllık getiri − risksiz faiz) ÷ yıllık oynaklık. Alınan her birim risk için ne kadar ek getiri geldiğini gösterir. Laboratuvar risksiz faiz olarak 3 aylık ABD hazine faizini kullanır.",
+      },
+      {
+        title: "En büyük düşüş",
+        text: "Bir zirveden sonraki en derin kayıp. Kağıt üstünde iyi görünen bir kuralın yaşanması en zor kısmıdır.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "Grubun kuralı ve SPY · test dönemi 01.2017–11.2026",
+      rows: [
+        ["Yıllık getiri · kural / SPY", "%17,3 / %14,4"],
+        ["Yıllık oynaklık · kural / SPY", "%19,8 / %15,4"],
+        ["Sharpe · kural / SPY", "0,79 / 0,79"],
+        ["En büyük düşüş · kural / SPY", "−%28,0 / −%23,9"],
+      ],
+      text: "Kural SPY'dan daha çok getirdi ama daha çok dalgalandı ve daha derin düştü. Risk başına getiri neredeyse aynı çıktı.",
+      source: "Strateji Laboratuvarı motoru · ders veri kopyası",
+    },
+    exercise: {
+      type: "numeric",
+      prompt: "Bu kuralın Sharpe oranı kaçtır?",
+      given: [
+        ["Yıllık getiri", "%12"],
+        ["Risksiz faiz", "%2"],
+        ["Yıllık oynaklık", "%20"],
+      ],
+      answer: 0.5,
+      tolerance: 0.01,
+      unit: "",
+      solution: "(12 − 2) ÷ 20 = 0,5.",
+    },
+    quiz: [
+      {
+        q: "Risksiz faiz %0. A: getiri %10, oynaklık %10. B: getiri %14, oynaklık %28. Hangisinin Sharpe'ı yüksek?",
+        options: ["A (1,0)", "B (0,5)"],
+        correct: 0,
+        why: "A: 10 ÷ 10 = 1,0. B: 14 ÷ 28 = 0,5. B daha çok getiriyor ama risk başına daha az.",
+      },
+      {
+        q: "En büyük düşüş neyi ölçer?",
+        options: ["Bir zirveden sonraki en derin kaybı", "Ortalama aylık kaybı"],
+        correct: 0,
+        why: "Zirveden dibe en büyük yüzde kayıptır.",
+      },
+      {
+        q: "Örnekte kural SPY'dan fazla getirdi. Risk başına getirisi nasıldı?",
+        options: ["Çok daha iyi", "Neredeyse aynı"],
+        correct: 1,
+        why: "İkisinin Sharpe'ı da 0,79.",
+      },
+    ],
+    apply: {
+      text: "Stratejiler'de bir test sonucunun Sharpe ve en büyük düşüş satırlarını SPY ile karşılaştır.",
+      href: "/stratejiler",
+      cta: "Bir sonucu oku",
+    },
+  },
+  {
+    id: "maliyet",
+    track: "test",
+    title: "İşlem maliyeti ve devir",
+    minutes: 3,
+    intro: "Her alım satım küçük bir bedel öder; sık işlem yapan kurallarda bu bedel birikir.",
+    explain: [
+      {
+        title: "Baz puan",
+        text: "1 baz puan = %0,01. 10 baz puan = %0,10. Alış ve satış ayrı ayrı sayılır.",
+      },
+      {
+        title: "Devir",
+        text: "Portföyün yılda ne kadarının el değiştirdiği. Yıllık maliyet yaklaşık devir × baz puandır.",
+      },
+      {
+        title: "Sık dengeleme",
+        text: "Aylık dengeleme sinyali daha taze tutar ama daha çok işlem demektir. Fazladan işlem getiriden düşer.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "Grubun kuralı · test dönemi 01.2017–11.2026",
+      rows: [
+        ["Maliyetsiz yıllık getiri", "%17,7"],
+        ["10 baz puan maliyetle", "%17,3"],
+        ["Yıllık devir · üç aylık dengeleme", "3,5 kat"],
+        ["Yıllık devir · aylık dengeleme", "6,4 kat"],
+        ["Aylık dengelemede maliyetli getiri", "%16,3"],
+      ],
+      text: "10 baz puan bu kuralda yılda yaklaşık 0,4 puan götürdü. Aylık dengelemede devir neredeyse ikiye katlandı ve maliyetli getiri düştü.",
+      source: "Strateji Laboratuvarı motoru · ders veri kopyası",
+    },
+    exercise: {
+      type: "numeric",
+      prompt: "Yılda yaklaşık kaç yüzde puan maliyet oluşur?",
+      given: [
+        ["Yıllık devir", "4 kat"],
+        ["Her yön için maliyet", "10 baz puan"],
+      ],
+      answer: 0.4,
+      tolerance: 0.02,
+      unit: "puan",
+      solution: "4 × 10 baz puan = 40 baz puan = yılda yaklaşık 0,4 yüzde puan.",
+    },
+    quiz: [
+      {
+        q: "10 baz puan yüzde kaçtır?",
+        options: ["%0,10", "%1", "%10"],
+        correct: 0,
+        why: "1 baz puan %0,01'dir.",
+      },
+      {
+        q: "Örnekte aylık dengelemeye geçmek ne yaptı?",
+        options: ["Devri artırdı, maliyetli getiriyi düşürdü", "Maliyeti sıfırladı"],
+        correct: 0,
+        why: "Devir 3,5 kattan 6,4 kata çıktı; maliyetli getiri %17,3'ten %16,3'e indi.",
+      },
+      {
+        q: "Laboratuvar maliyetsiz sonucu neden ayrıca gösterir?",
+        options: ["Maliyetin etkisini görebilmek için", "Daha iyi göründüğü için"],
+        correct: 0,
+        why: "İki sonuç arasındaki fark, maliyetin ne kadar götürdüğünü gösterir.",
+      },
+    ],
+    apply: {
+      text: "Bir kuralı 0 ve 20 baz puanla ayrı ayrı keşfet. Maliyetli ve maliyetsiz görünüm düğmesiyle farkı gör.",
+      href: "/stratejiler",
+      cta: "Maliyeti değiştirerek dene",
+    },
+  },
+  {
+    id: "yanlilik",
+    track: "test",
+    title: "Yanlılıklar: geçmiş test neyi söylemez?",
+    minutes: 4,
+    intro: "Bir geçmiş test, kurulduğu veri ve yöntem kadar güvenilirdir.",
+    explain: [
+      {
+        title: "Hayatta kalanlar",
+        text: "Evren bugünkü S&P 500 üyeleri. Batan ya da endeksten çıkan şirketler yok; bu yüzden geçmiş getiriler olduğundan yüksek görünür.",
+      },
+      {
+        title: "Geleceğe bakma",
+        text: "O gün bilinmeyen bir veriyi kullanmak. Laboratuvar finansalları ancak açıklandıktan sonraki aydan itibaren kullanır.",
+      },
+      {
+        title: "Çok deneme",
+        text: "Yüz kural denersen biri şans eseri iyi görünür. Laboratuvar bu yüzden denediğin varyasyon sayısını gösterir ve testi kilitli kurala bağlar.",
+      },
+    ],
+    example: {
+      kind: "real",
+      title: "Grubun kuralı · aynı kural, farklı dönem",
+      rows: [
+        ["Keşif dönemi (04.2010–12.2016) yıllık", "%11,9"],
+        ["Test dönemi (01.2017–11.2026) yıllık", "%17,3"],
+        ["Test dönemi · aynı evrenin eşit ağırlığı", "%18,1"],
+        ["Hayatta kalanlar etkisi (ders verisi ölçümü)", "yılda ≈7 puan"],
+      ],
+      text: "Dönem değişince sonuç da değişti. Üstelik aynı yanlı evrenin eşit ağırlıklı ortalaması kuralın önünde: bu evrende iyi görünmek kolay.",
+      source: "Strateji Laboratuvarı motoru; hayatta kalanlar ölçümü AD49F ders veri paketinden",
+    },
+    exercise: {
+      type: "classify",
+      prompt: "Her durumu hangi yanlılık açıklar?",
+      buckets: ["Hayatta kalanlar", "Geleceğe bakma", "Çok deneme"],
+      items: [
+        {
+          text: "Test yalnızca bugün hâlâ endekste olan şirketlerle yapıldı.",
+          bucket: 0,
+          why: "Geçmişte çıkan şirketler dışarıda kaldı.",
+        },
+        {
+          text: "Mart'ta açıklanan bilanço Ocak ayındaki seçimde kullanıldı.",
+          bucket: 1,
+          why: "Ocak'ta bu bilgi henüz bilinmiyordu.",
+        },
+        {
+          text: "50 farklı kural denendi, yalnızca en iyisi rapor edildi.",
+          bucket: 2,
+          why: "En iyi sonuç şanstan gelmiş olabilir.",
+        },
+        {
+          text: "Batan şirketler veri setinde yer almıyor.",
+          bucket: 0,
+          why: "Kaybedenler eksik olunca ortalama yükselir.",
+        },
+        {
+          text: "Kural, test sonucuna bakılarak üç kez değiştirildi.",
+          bucket: 2,
+          why: "Test dönemi bir arama alanına dönüştü.",
+        },
+      ],
+    },
+    quiz: [
+      {
+        q: "Laboratuvar geleceğe bakmayı nasıl önler?",
+        options: [
+          "Finansalları açıklandıktan sonraki aydan itibaren kullanarak",
+          "Veriyi rastgele karıştırarak",
+        ],
+        correct: 0,
+        why: "Seçim yalnızca o ay bilinen bilgiyle yapılır.",
+      },
+      {
+        q: "Hayatta kalanlar yanlılığı getiriyi nasıl etkiler?",
+        options: ["Olduğundan yüksek gösterir", "Olduğundan düşük gösterir"],
+        correct: 0,
+        why: "Kaybeden şirketler eksik olduğu için.",
+      },
+      {
+        q: "Varyasyon sayacı neden gösterilir?",
+        options: ["Ne kadar çok deneme yapıldığını görmek için", "Puan toplamak için"],
+        correct: 0,
+        why: "Deneme sayısı arttıkça iyi bir sonucun şans olma olasılığı artar.",
+      },
+    ],
+    apply: {
+      text: "Stratejiler'de bir sonucun altındaki “Bu test neyi söylemez?” bölümünü oku ve varyasyon sayını kontrol et.",
+      href: "/stratejiler",
+      cta: "Yanlılık panelini oku",
+    },
+  },
   // ---------------- Risk ----------------
   {
     id: "pay",
