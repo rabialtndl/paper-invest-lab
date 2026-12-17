@@ -1714,3 +1714,36 @@ small {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* v9: Ana Sayfa sıradaki adım kartı */
+.next-step {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  margin: 12px 0 4px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--navy);
+  color: #fff;
+}
+.next-step-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.next-step-title {
+  font-size: 17px;
+}
+.next-step-why {
+  margin-bottom: 8px;
+  color: #d6cffa;
+}
+.next-step-why .demo-label {
+  color: #fff;
+}
+.fine-print {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}

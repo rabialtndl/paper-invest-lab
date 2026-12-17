@@ -13,24 +13,21 @@ import {
 } from "@/components/ui";
 import { TimeControls } from "@/components/time-controls";
 import { useLab } from "@/lib/store";
-import {
-  isReady,
-  portfolioValue,
-  positionValue,
-  dailyPortfolioPnl,
-} from "@/lib/engine";
-import { money } from "@/lib/format";
+import { portfolioValue, positionValue, dailyPortfolioPnl } from "@/lib/engine";
+import { dateLabel, money, percent } from "@/lib/format";
+import { homeSummary } from "@/lib/home-summary";
+import { useExperiments } from "@/lib/backtest/client-store";
 
 export function HomeScreen() {
   const { state, market, update } = useLab();
   const total = portfolioValue(state, market),
     pnl = total - state.account.startingBalance;
   const daily = dailyPortfolioPnl(state, market);
-  const ready = state.decisions.filter(
-    (d) =>
-      isReady(state, d) &&
-      !state.evaluations.find((e) => e.decisionId === d.id)?.savedAt,
-  );
+  const { ledger } = useExperiments();
+  const summary = homeSummary(state, ledger),
+    { ready, upcoming, strategies, learning, nextAction } = summary;
+  const pct = (ratio: number) =>
+    percent(ratio * 100, { minimumFractionDigits: 1 });
   return (
     <>
       <header className="home-header">
@@ -40,11 +37,7 @@ export function HomeScreen() {
         </Link>
         <div className="tools">
           <SearchButton />
-          <Link
-            className="icon-button"
-            href="/profil"
-            aria-label="Profil"
-          >
+          <Link className="icon-button" href="/profil" aria-label="Profil">
             <Settings2 size={21} />
           </Link>
         </div>
@@ -96,23 +89,123 @@ export function HomeScreen() {
           </div>
         </aside>
       )}
+      <section className="next-step" aria-label="Sıradaki adımın">
+        <p className="next-step-label">Sıradaki adımın</p>
+        <strong className="next-step-title">{nextAction.title}</strong>
+        <small className="next-step-why">
+          {nextAction.reason}
+          {nextAction.demo && <span className="demo-label"> · Demo kaydı</span>}
+        </small>
+        <PillLink href={nextAction.href}>{nextAction.cta}</PillLink>
+      </section>
       <TimeControls />
-      {ready.length > 0 && (
-        <Section title="Değerlendirmen hazır">
-          {ready.slice(0, 2).map((d) => (
+      <Section title="Karar değerlendirmeleri">
+        {ready.slice(0, 3).map((d) => (
+          <Row
+            key={d.id}
+            href={`/karar/${d.id}`}
+            title={`${d.ticker} · değerlendirmen hazır`}
+            detail={
+              <>
+                Vade {dateLabel(d.reviewDate, state.dataMode)}
+                {d.demo && <span className="demo-label"> · Demo kaydı</span>}
+              </>
+            }
+          />
+        ))}
+        {upcoming.next ? (
+          <Row
+            href={`/karar/${upcoming.next.id}`}
+            title={`${upcoming.count} karar vadesini bekliyor`}
+            detail={`İlki ${upcoming.next.ticker} · ${dateLabel(upcoming.next.reviewDate, state.dataMode)}`}
+          />
+        ) : null}
+        {!ready.length && !upcoming.next && (
+          <Row
+            title={
+              summary.evaluated
+                ? `${summary.evaluated} karar değerlendirildi`
+                : "Henüz değerlendirilecek karar yok"
+            }
+            detail="Alım kararları vade gününde burada görünür"
+          />
+        )}
+        {summary.evaluated > 0 && (ready.length > 0 || upcoming.next) && (
+          <Row
+            href="/portfoy?sekme=kararlar"
+            title={`${summary.evaluated} karar değerlendirildi`}
+          />
+        )}
+      </Section>
+      <Section
+        title="Strateji testleri"
+        action={
+          <Link className="text-link" href="/stratejiler">
+            Tümü
+          </Link>
+        }
+      >
+        {strategies.latest ? (
+          <>
             <Row
-              key={d.id}
-              href={`/karar/${d.id}`}
-              title={d.ticker}
+              href="/stratejiler"
+              title={strategies.latest.signals}
               detail={
-                d.demo ? (
-                  <small className="demo-label">Demo kaydı</small>
-                ) : undefined
+                <>
+                  Son test · 2017–2026 test dönemi, yıllık
+                  {strategies.demo && (
+                    <span className="demo-label"> · Demo kaydı</span>
+                  )}
+                </>
               }
+              value={pct(strategies.latest.strategyCagr)}
+              subvalue={`SPY (S&P 500 fonu) ${pct(strategies.latest.spyCagr)}`}
             />
-          ))}
-        </Section>
-      )}
+            <p className="fine-print">
+              Bugünkü S&amp;P 500 hisseleriyle test edildi. Geçmişte endeksten
+              çıkan şirketler yok, bu yüzden getiri olduğundan yüksek
+              görünebilir.
+            </p>
+          </>
+        ) : null}
+        <Row
+          href="/stratejiler"
+          title={
+            strategies.locked
+              ? [
+                  `${strategies.tested} test tamamlandı`,
+                  strategies.waitingForTest.length
+                    ? `${strategies.waitingForTest.length} kural testi bekliyor`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Henüz kilitlenmiş strateji yok"
+          }
+          detail={
+            state.dataMode === "history"
+              ? "Fikrini kurala çevir, geçmiş veride dene"
+              : "Laboratuvar şimdilik gerçek geçmiş veri modunda çalışır"
+          }
+        />
+      </Section>
+      <Section title="Öğrenme">
+        <Row
+          href={
+            learning.continueLesson
+              ? `/ogren/${learning.continueLesson.id}`
+              : "/ogren"
+          }
+          title={`${learning.completed}/${learning.total} ders tamamlandı`}
+          detail={
+            learning.continueLesson
+              ? `Sıradaki: ${learning.continueLesson.title} · ${learning.continueLesson.why}`
+              : learning.completed === learning.total
+                ? "Tüm dersleri bitirdin"
+                : "Bir dersle başla"
+          }
+        />
+      </Section>
       <Section
         title="Yatırımlar"
         action={
