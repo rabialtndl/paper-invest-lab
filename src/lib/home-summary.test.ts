@@ -1,3 +1,4 @@
+import { EMPTY_LEARNING } from "./learning/progress";
 import { TOPICS } from "./learning/topics";
 import { describe, expect, it } from "vitest";
 import { homeSummary, strategySummary } from "./home-summary";
@@ -132,9 +133,28 @@ describe("Ana Sayfa özeti yalnızca kayıtlardan gelir", () => {
       "run-test",
     );
     expect(homeSummary(state, EMPTY_LEDGER).nextAction.kind).toBe("first-test");
-    // Kurgusal modda laboratuvar önerilmez.
+    // Laboratuvar iki modda da gerçek aylık veriyle çalışır (aşama 5); kurgusal modda da önerilir.
     const f = emptyState("fictional");
     f.trades.push({} as never);
-    expect(homeSummary(f, EMPTY_LEDGER).nextAction.kind).toBe("advance");
+    expect(homeSummary(f, EMPTY_LEDGER).nextAction.kind).toBe("first-test");
+  });
+});
+
+describe("Sıradaki adım kişisel önerilerden gelir", () => {
+  it("değerlendirme yoksa en öncelikli kurallı öneri gösterilir, nedeni ve kaynağıyla", async () => {
+    const { recommendations } = await import("./explain/recommendations");
+    const s = emptyState("fictional");
+    s.trades.push({} as never);
+    s.decisions.push({
+      id: "d1", dataMode: "fictional", tradeId: "t", ticker: "KRDEN", side: "buy", reasonType: "Haber",
+      reason: "r", source: "", horizon: 30, confidence: 3, exitPlan: "x", positionPercent: 5,
+      confirmedAt: "2026-12-18T00:00:00Z", simulationDate: "2026-01-05", reviewDate: "2099-01-01", locked: true, notes: [],
+    } as never);
+    const recs = recommendations({ state: s, ledger: EMPTY_LEDGER, learning: { store: EMPTY_LEARNING, legacy: new Set() } });
+    const sum = homeSummary(s, EMPTY_LEDGER, { store: EMPTY_LEARNING, legacy: new Set(), recommendations: recs });
+    expect(sum.nextAction.kind).toBe("recommendation");
+    expect(sum.nextAction.title).toBe("Bir iddiayı kaynağına kadar izle");
+    expect(sum.nextAction.reason).toBe("KRDEN kararında kaynak bağlantısı olmadığı için bu konuyu öneriyoruz.");
+    expect(sum.nextAction.recommendation?.from.href).toBe("/karar/d1");
   });
 });

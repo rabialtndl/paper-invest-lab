@@ -39,6 +39,7 @@ import { percent } from "@/lib/format";
 import { labAPI } from "@/lib/backtest/api";
 import { ideaToRule, type IdeaToRuleResult } from "@/lib/explain/idea-to-rule";
 import { SOURCE_LABEL } from "@/lib/explain/types";
+import { RecommendationRow, useRecommendations } from "@/components/recommendation";
 
 /** Karşılaştırma ölçütlerinin ekrandaki tam adları; birbirine karıştırılmaz. */
 export const SPY_LABEL = "SPY (S&P 500 fonu)";
@@ -514,8 +515,8 @@ function Results({
           Sonucun kaynağını, maliyetini ve hangi bilginin ne zaman mevcut
           olduğunu kontrol et.
         </p>
-        <Link className="text-link block mt-3" href="/ogren/kaynak">
-          Bir iddiayı kaynağına kadar izle →
+        <Link className="text-link block mt-3" href="/ogren/yanlilik">
+          Yanlılıklar: geçmiş test neyi söylemez? →
         </Link>
       </Section>
     </>
@@ -547,6 +548,9 @@ export function StrategyLabScreen() {
       ? state.decisions.find((d) => d.id === params.get("karar"))
       : undefined;
   const selected = ledger.experiments.find((e) => e.lock.id === selectedId);
+  const selectedRecs = useRecommendations({
+    ledger: { configurations: [], experiments: selected ? [selected] : [] },
+  }).filter((r) => r.area === "lab");
   useEffect(() => {
     let active = true;
     api<LabMetadata>()
@@ -1039,6 +1043,17 @@ export function StrategyLabScreen() {
                 onEdit={newRule}
               />
               <Section title="Kilitli kurala ek notlar">
+                {selectedRecs.length > 0 && (
+                  <Section title="Bu sonuçtan öğrenme önerileri">
+                    <p className="fine-print">
+                      Bu testin hesaplanan ölçülerinden kurallarla seçildi.
+                      Testi ya da kuralı değiştirmez.
+                    </p>
+                    {selectedRecs.map((r) => (
+                      <RecommendationRow key={r.id} rec={r} />
+                    ))}
+                  </Section>
+                )}
                 {selected.sourceReason && (
                   <p className="notice">
                     Kaynak gerekçe: {selected.sourceReason}

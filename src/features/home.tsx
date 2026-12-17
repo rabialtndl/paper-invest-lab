@@ -19,6 +19,12 @@ import { homeSummary } from "@/lib/home-summary";
 import { useExperiments } from "@/lib/backtest/client-store";
 import { contextLine } from "@/lib/backtest/model";
 import { useLearning } from "@/lib/learning/client-store";
+import { pickDiverse } from "@/lib/explain/recommendations";
+import {
+  RecommendationRow,
+  RULE_LABEL,
+  useRecommendations,
+} from "@/components/recommendation";
 
 export function HomeScreen() {
   const { state, market, update } = useLab();
@@ -27,7 +33,11 @@ export function HomeScreen() {
   const daily = dailyPortfolioPnl(state, market);
   const { ledger } = useExperiments();
   const learningStore = useLearning();
-  const summary = homeSummary(state, ledger, learningStore),
+  const recs = useRecommendations();
+  const summary = homeSummary(state, ledger, {
+      ...learningStore,
+      recommendations: recs,
+    }),
     { ready, upcoming, strategies, learning, nextAction } = summary;
   const pct = (ratio: number) =>
     percent(ratio * 100, { minimumFractionDigits: 1 });
@@ -99,8 +109,35 @@ export function HomeScreen() {
           {nextAction.reason}
           {nextAction.demo && <span className="demo-label"> · Demo kaydı</span>}
         </small>
+        {nextAction.recommendation && (
+          <small className="next-step-source">
+            {RULE_LABEL} · {nextAction.recommendation.from.label}
+          </small>
+        )}
         <PillLink href={nextAction.href}>{nextAction.cta}</PillLink>
       </section>
+      {(() => {
+        const evaluating =
+          nextAction.kind === "evaluate" ? nextAction.href.replace("/karar/", "") : "";
+        const list = pickDiverse(
+          recs.filter(
+            (r) =>
+              r.id !== nextAction.recommendation?.id &&
+              r.id !== `cikis:${evaluating}`,
+          ),
+          3,
+        );
+        return list.length ? (
+          <Section title="Senin için öneriler">
+            <p className="fine-print">
+              Kayıtlarından kurallarla çıkarıldı; işlem ve testlerini engellemez.
+            </p>
+            {list.map((r) => (
+              <RecommendationRow key={r.id} rec={r} />
+            ))}
+          </Section>
+        ) : null;
+      })()}
       <TimeControls />
       <Section title="Karar değerlendirmeleri">
         {ready.slice(0, 3).map((d) => (

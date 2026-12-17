@@ -31,6 +31,8 @@ export interface TopicProgress {
 export interface LearningStore {
   version: 1;
   topics: Record<string, TopicProgress>;
+  /** Kullanıcının gizlediği öneriler (öneri kimliği → tarih). */
+  dismissed?: Record<string, string>;
 }
 export const EMPTY_LEARNING: LearningStore = { version: 1, topics: {} };
 
@@ -134,4 +136,13 @@ export const isDone = (status: TopicStatus) => status === "completed" || status 
 export function progressSummary(s: LearningStore, ids: string[], legacy: Set<string>) {
   const done = ids.filter((id) => isDone(topicStatus(s, id, legacy))).length;
   return { done, total: ids.length, percent: ids.length ? Math.round((done / ids.length) * 100) : 0 };
+}
+
+/** Öneriyi gizler; aynı kural yeni bir kayıtta oluşursa yeni kimlikle yeniden görünür. */
+export function dismissRecommendation(
+  s: LearningStore,
+  id: string,
+  at = new Date().toISOString(),
+): LearningStore {
+  return { ...s, dismissed: { ...(s.dismissed ?? {}), [id]: at } };
 }

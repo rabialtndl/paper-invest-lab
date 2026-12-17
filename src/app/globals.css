@@ -2127,3 +2127,60 @@ small.loss {
 .given dd {
   white-space: nowrap;
 }
+
+/* v9: kurallı öneriler */
+.next-step-source {
+  margin-top: -4px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: #b3a6ee;
+}
+.rec {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rec-main {
+  display: grid;
+  gap: 3px;
+  color: inherit;
+}
+.rec-main small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rec-main .rec-repeat {
+  color: var(--accent-strong);
+}
+.rec-why summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--accent);
+}
+.rec-why dl {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0;
+}
+.rec-why dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.rec-why dd {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rec-why p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.rec-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}

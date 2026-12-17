@@ -6,11 +6,10 @@
 import type { DecisionRecord, LabState } from "./model";
 import { isReady } from "./engine";
 import { dateLabel } from "./format";
-import { lessonForDecision } from "./lessons";
+import type { Recommendation } from "./explain/recommendations";
 import { TOPICS } from "./learning/topics";
 import {
   EMPTY_LEARNING,
-  isDone,
   legacyCompleted,
   progressSummary,
   topicStatus,
@@ -27,6 +26,7 @@ export interface NextAction {
     | "evaluate"
     | "first-trade"
     | "lesson"
+    | "recommendation"
     | "first-test"
     | "run-test"
     | "advance";
@@ -36,6 +36,8 @@ export interface NextAction {
   href: string;
   cta: string;
   demo?: boolean;
+  /** kind === "recommendation" ise önerinin kendisi (kanıt ve kaynakla). */
+  recommendation?: Recommendation;
 }
 
 export interface StrategySummary {
@@ -100,7 +102,11 @@ export function strategySummary(ledger: ExperimentLedger): StrategySummary {
 export function homeSummary(
   state: LabState,
   ledger: ExperimentLedger,
-  learning: { store: LearningStore; legacy: Set<string> } = {
+  learning: {
+    store: LearningStore;
+    legacy: Set<string>;
+    recommendations?: Recommendation[];
+  } = {
     store: EMPTY_LEARNING,
     legacy: new Set(),
   },
@@ -124,11 +130,8 @@ export function homeSummary(
     legacy,
   );
   const started = TOPICS.find((t) => status(t.id) === "started");
-  // Son kararın eksik bıraktığı konu (kaynak, çıkış planı, pay).
-  const lastDecision = [...buys].sort((a, b) =>
-    a.confirmedAt < b.confirmedAt ? 1 : -1,
-  )[0];
-  const suggested = lastDecision && lessonForDecision(lastDecision);
+  // Kişisel öneriler (kurallı): kararların, portföyün ve testlerin üzerinden.
+  const recs = learning.recommendations ?? [];
   let continueLesson: HomeSummary["learning"]["continueLesson"];
   if (started) {
     continueLesson = {
@@ -136,11 +139,11 @@ export function homeSummary(
       title: started.title,
       why: "Yarım kalan konu",
     };
-  } else if (suggested && !isDone(status(suggested.id))) {
+  } else if (recs[0]) {
     continueLesson = {
-      id: suggested.id,
-      title: suggested.title,
-      why: `${lastDecision.ticker} kararından`,
+      id: recs[0].topicId,
+      title: recs[0].topicTitle,
+      why: recs[0].reason,
     };
   }
 
@@ -157,6 +160,25 @@ export function homeSummary(
       cta: "Değerlendir",
       demo: d.demo,
     };
+  } else if (recs[0]) {
+    const r = recs[0];
+    nextAction = {
+      kind: "recommendation",
+      title: r.topicTitle,
+      reason: r.reason,
+      href: `/ogren/${r.topicId}`,
+      cta: "Konuya git",
+      demo: r.demo,
+      recommendation: r,
+    };
+  } else if (started) {
+    nextAction = {
+      kind: "lesson",
+      title: started.title,
+      reason: "Yarım kalan konu",
+      href: `/ogren/${started.id}`,
+      cta: "Devam et",
+    };
   } else if (!state.trades.length) {
     nextAction = {
       kind: "first-trade",
@@ -165,15 +187,7 @@ export function homeSummary(
       href: "/piyasalar?arama=1",
       cta: "Hisse seç",
     };
-  } else if (continueLesson) {
-    nextAction = {
-      kind: "lesson",
-      title: continueLesson.title,
-      reason: continueLesson.why,
-      href: `/ogren/${continueLesson.id}`,
-      cta: "Derse git",
-    };
-  } else if (state.dataMode === "history" && strategies.waitingForTest.length) {
+  } else if (strategies.waitingForTest.length) {
     nextAction = {
       kind: "run-test",
       title: "Kilitli kuralını test et",
@@ -182,7 +196,7 @@ export function homeSummary(
       cta: "Teste git",
       demo: strategies.demo,
     };
-  } else if (state.dataMode === "history" && !strategies.tested) {
+  } else if (!strategies.tested) {
     nextAction = {
       kind: "first-test",
       title: "İlk stratejini test et",

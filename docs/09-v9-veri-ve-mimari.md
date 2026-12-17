@@ -171,4 +171,27 @@ flowchart TD
 | Ekrandaki etiket | "Kurallı açıklama · AI değil" | Ayrı bir etiket |
 | Rakamlar | Testle hesapla birebir eşleşir | Aynı hesaplanan rakamlar girdi olarak verilir |
 
+### Kurallı öğrenme önerileri (aşama 7) · `src/lib/explain/recommendations.ts`
+
+| Davranış (kayıttan) | Eşik | Konu |
+|---|---|---|
+| Kararda kaynak bağlantısı yok ya da gerekçe türü "Duyum" | — | Kaynak |
+| Kararda çıkış koşulu yok | — | Vade ve sınır |
+| Karar anında pozisyon payı yüksek | > %20 | Pozisyon payı |
+| Vadesi gelen karar değerlendirilmedi | — | Çıkış koşulunu takip |
+| Tek pozisyonun portföydeki payı yüksek | > %20 | Pozisyon payı |
+| Hisse yatırımları tek sektörde (en az 2 pozisyon) | ≥ %60 | Çeşitlendirme |
+| Testte Sharpe SPY'dan düşük | kural < SPY | Sharpe ve düşüş |
+| Testte en büyük düşüş yüksek | ≤ −%35 ya da SPY'dan 10 puan derin | Sharpe ve düşüş |
+| Testte devir ya da maliyet kaybı yüksek | devir ≥ 4 kat ya da yıllık ≥ 0,5 puan | Maliyet ve devir |
+| Kural aynı evrenin eşit ağırlığının gerisinde, keşif/test farkı ≥ 5 puan ya da ≥ 10 varyasyon | — | Yanlılıklar |
+| Kilitli kural bir sinyali kullanıyor (bağlam) | — | Momentum / Quality |
+
+- Son 5 alım kararı, güncel portföy ve en son kilitlenen kural incelenir. Rakamlar uygulamanın kendi hesaplarından gelir.
+- Her önerinin cümlesi "… olduğu için bu konuyu öneriyoruz." biçimindedir; "Neden bu öneri?" kanıt satırlarını, kaydı ve kural adını gösterir; etiketi "Kurallı öneri · AI değil".
+- Tamamlanan konu önerilmez. Yalnızca aynı davranış konu tamamlandıktan **sonra** yeniden olursa, bu neden yazılarak bir kez daha önerilir. Tarihi bilinmeyen v9 öncesi tamamlamalar tekrar önerilmez.
+- "Şimdilik gizle" öneriyi gizler; aynı kural yeni bir kayıtta oluşursa yeni öneri olarak döner.
+- Ana Sayfa'da her alandan (karar, portföy, strateji) en öncelikli öneri öne alınır; "Sıradaki adımın" vadesi gelen değerlendirmeden sonra en öncelikli öneriyi gösterir.
+- Öneriler hiçbir işlemi veya testi engellemez; yalnızca konuya bağlantı verir. Yatırım tavsiyesi değildir.
+
 Beş özellik ortak bir arayüzden geçer (`Explainer`). Şu an yalnızca kurallı sağlayıcı vardır. Uygulama hiçbir API anahtarı olmadan tam çalışır.
