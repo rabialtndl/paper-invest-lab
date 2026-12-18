@@ -2,6 +2,7 @@ export type Signal =
   | "momentum"
   | "lowVolatility"
   | "profitability"
+  | "roe"
   | "lowLeverage";
 export type Concept = "net_income" | "revenue" | "long_term_debt" | "equity";
 export type Fact = [period: string, filed: string, value: number];
@@ -44,10 +45,50 @@ export const SIGNALS: { id: Signal; title: string; detail: string }[] = [
       "Son açıklanan yıllık net kâr / gelir. Geliri eksik veya sıfır/negatif şirketler dışlanır.",
   },
   {
+    id: "roe",
+    title: "Özkaynak kârlılığı (ROE)",
+    detail:
+      "Son açıklanan yıllık net kâr / aynı dönemin özkaynağı. Özkaynağı eksik veya sıfır/negatif şirketler dışlanır.",
+  },
+  {
     id: "lowLeverage",
     title: "Düşük borçluluk",
     detail:
       "Uzun vadeli borç / özkaynak. Özkaynağı eksik veya sıfır/negatif şirketler dışlanır.",
+  },
+];
+/**
+ * Veri geldiğinde eklenecek sinyaller. Ekranda seçilemez satır olarak
+ * görünür; hesap yazılmaz. Eklemek için: Signal türüne id, SIGNALS'a tanım,
+ * engine.ts signalValue'ya hesap ve repository'ye gereken veri.
+ */
+export const PLANNED_SIGNALS: { id: string; title: string; missing: string }[] = [
+  {
+    id: "value",
+    title: "Value (ucuzluk: F/K, PD/DD)",
+    missing:
+      "Veri gerekiyor: yalnızca temettü ve bölünmeye göre düzeltilmiş fiyat var. Düzeltilmemiş fiyat ve tarihsel hisse sayısı olmadan geçmişteki F/K ya da PD/DD doğru hesaplanamaz; temettü ödeyen hisseler sahte biçimde ucuz görünür.",
+  },
+];
+/** Hazır kurallar: kullanıcı seçer, istediği gibi değiştirebilir. */
+export const PRESETS: { id: string; title: string; detail: string; rule: Rule }[] = [
+  {
+    id: "momentum",
+    title: "Momentum",
+    detail: "Son bir yılda (son ay hariç) en çok yükselen 20 hisse",
+    rule: { sector: "all", signals: ["momentum"], topN: 20, rebalance: "quarterly", costBps: 10 },
+  },
+  {
+    id: "quality",
+    title: "Quality",
+    detail: "Kârlı ve borcu az 20 şirket",
+    rule: { sector: "all", signals: ["lowLeverage", "profitability"], topN: 20, rebalance: "quarterly", costBps: 10 },
+  },
+  {
+    id: "momentum-quality",
+    title: "Momentum + Kârlılık",
+    detail: "Grubun örnek stratejisi",
+    rule: { sector: "all", signals: ["momentum", "profitability"], topN: 20, rebalance: "quarterly", costBps: 10 },
   },
 ];
 export const SECTORS: Record<string, string> = {
@@ -121,8 +162,31 @@ export interface LockedRule {
   configuration: string;
   dataVersion: string;
 }
+/** Testin hangi bağlamda yapıldığı. v9 öncesi kayıtlarda yoktur. */
+export interface ExperimentContext {
+  /** Testin başlatıldığı uygulama modu; laboratuvar verisi her modda aynıdır. */
+  startedIn: "fictional" | "history";
+  dataset: "us-sp500-monthly";
+  universe: number;
+  dataVersion: string;
+  explorationRange: [start: string, end: string];
+  testRange?: [start: string, end: string];
+}
+export const LAB_DATASET_LABEL = "Gerçek ABD verisi · bugünkü S&P 500 hisseleri, aylık";
+export function contextLine(e: { context?: ExperimentContext }): string {
+  const c = e.context;
+  if (!c) return "Başlatıldığı mod kaydedilmemiş (v9 öncesi kayıt)";
+  const mode = c.startedIn === "fictional" ? "Kurgusal modda başlatıldı" : "Gerçek veri modunda başlatıldı";
+  return [
+    mode,
+    `Gerçek ABD verisi · ${c.universe} hisse, aylık`,
+    `keşif ${c.explorationRange[0]}–${c.explorationRange[1]}`,
+    c.testRange ? `test ${c.testRange[0]}–${c.testRange[1]}` : "test henüz yapılmadı",
+  ].join(" · ");
+}
 export interface LockedExperiment {
   demo?: true;
+  context?: ExperimentContext;
   lock: LockedRule;
   receipt: string;
   exploration: PeriodResult;

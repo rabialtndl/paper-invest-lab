@@ -1,24 +1,24 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { BookOpen, Check, ArrowRight, LockKeyhole } from "lucide-react";
+import { BookOpen, Check, Clock3, LockKeyhole } from "lucide-react";
 import {
-  Button,
   DataBadge,
-  DataNote,
   Header,
   Row,
   Section,
   Sheet,
 } from "@/components/ui";
 import { useLab } from "@/lib/store";
+import { TOPICS } from "@/lib/learning/topics";
+import { STEPS, TRACKS } from "@/lib/learning/types";
 import {
-  openLesson,
-  completeLesson,
-  saveChecklist,
-} from "@/lib/learning-actions";
-import { lessons } from "@/lib/lessons";
+  isDone,
+  legacyCompleted,
+  progressSummary,
+  topicStatus,
+} from "@/lib/learning/progress";
+import { useLearning } from "@/lib/learning/client-store";
+import { TopicScreen } from "./topic";
 import {
   conceptMeanings,
   decisionChecks,
@@ -75,6 +75,13 @@ export function ConceptBadge({
 
 export function LearnScreen() {
   const { state } = useLab();
+  const { store, legacy: storedLegacy } = useLearning();
+  const legacy = new Set([...storedLegacy, ...legacyCompleted([state])]);
+  const summary = progressSummary(
+    store,
+    TOPICS.map((t) => t.id),
+    legacy,
+  );
   const concepts = learningSummary(state);
   const recent = state.decisions
     .filter((d) => d.dataMode === state.dataMode)
@@ -126,38 +133,76 @@ export function LearnScreen() {
           <p className="muted text-sm">Henüz yok.</p>
         )}
       </Section>
-      <Section title="Dersler">
-        {lessons.map((lesson) => (
-          <Row
-            key={lesson.id}
-            href={"/ogren/" + lesson.id}
-            title={<span className="lesson-list-title">{lesson.title}</span>}
-            detail={
-              state.lessonProgress.some(
-                (p) => p.lessonId === lesson.id && p.demo,
-              ) ? (
-                <small className="demo-label">Demo kaydı</small>
-              ) : undefined
-            }
-            value={
-              <span
-                title={lesson.duration}
-                aria-label={lesson.duration.replace("dk", "dakika")}
-              >
-                {lesson.duration}
-              </span>
-            }
-            icon={
-              state.lessonProgress.some(
-                (p) => p.lessonId === lesson.id && p.completedAt,
-              ) ? (
-                <Check size={17} aria-label="Tamamlandı" />
-              ) : (
-                <BookOpen size={17} />
-              )
-            }
-          />
-        ))}
+      <Section
+        title="Konular"
+        action={<span className="learn-percent">%{summary.percent}</span>}
+      >
+        <div
+          className="learn-progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={summary.percent}
+          aria-label={`${summary.done}/${summary.total} konu tamamlandı`}
+        >
+          <i style={{ width: summary.percent + "%" }} />
+        </div>
+        {TRACKS.map((track) => {
+          const list = TOPICS.filter((t) => t.track === track.id);
+          if (!list.length) return null;
+          return (
+            <div key={track.id} className="track">
+              <span className="track-label">{track.title}</span>
+              {list.map((topic) => {
+                const st = topicStatus(store, topic.id, legacy);
+                const steps = STEPS.filter((k) => store.topics[topic.id]?.steps[k]).length;
+                return (
+                  <Row
+                    key={topic.id}
+                    href={"/ogren/" + topic.id}
+                    title={<span className="lesson-list-title">{topic.title}</span>}
+                    detail={
+                      <>
+                        <span
+                          className="step-dots"
+                          aria-label={
+                            st === "legacy"
+                              ? "v9 öncesi tamamlandı"
+                              : `${steps}/5 adım`
+                          }
+                        >
+                          {STEPS.map((k, i) => (
+                            <i key={k} className={st === "legacy" || i < steps ? "on" : ""} />
+                          ))}
+                        </span>
+                        {state.lessonProgress.some(
+                          (p) => p.lessonId === topic.id && p.demo,
+                        ) && <small className="demo-label">Demo kaydı</small>}
+                      </>
+                    }
+                    value={
+                      <span
+                        className="topic-minutes"
+                        title={topic.minutes + " dakika"}
+                        aria-label={topic.minutes + " dakika"}
+                      >
+                        <Clock3 size={13} aria-hidden="true" />
+                        {topic.minutes}
+                      </span>
+                    }
+                    icon={
+                      isDone(st) ? (
+                        <Check size={17} aria-label="Tamamlandı" />
+                      ) : (
+                        <BookOpen size={17} />
+                      )
+                    }
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </Section>
       <Section
         title="Karar kalitem"
@@ -214,14 +259,14 @@ export function LearnScreen() {
         )}
       </Section>
       <div className="mt-6 flex items-center gap-2">
-        <Link className="text-link" href="/ogren/strateji-laboratuvari">
+        <Link className="text-link" href="/stratejiler">
           Strateji Laboratuvarı
         </Link>
         {state.dataMode === "fictional" && (
           <Sheet label="Strateji Laboratuvarı hakkında" icon>
             <p>
-              Kurgusal modda kullanılamaz. Strateji Laboratuvarı yalnız gerçek
-              geçmiş veriyi kullanır.
+              Strateji Laboratuvarı her modda gerçek aylık ABD verisini
+              kullanır; kurgusal şirketler test edilmez ve portföyün değişmez.
             </p>
           </Sheet>
         )}
@@ -229,103 +274,7 @@ export function LearnScreen() {
     </>
   );
 }
+/** /ogren/:id — v9'da beş adımlı konu ekranı. */
 export function LessonScreen({ id }: { id: string }) {
-  const { state, update } = useLab(),
-    params = useSearchParams(),
-    requestedSourceId = params.get("karar"),
-    sourceId = state.decisions.find(
-      (d) => d.id === requestedSourceId && d.dataMode === state.dataMode,
-    )?.id;
-  const lesson = lessons.find((l) => l.id === id),
-    [saved, setSaved] = useState(false);
-  const progress = state.lessonProgress.find((p) => p.lessonId === id);
-  const complete = Boolean(progress?.completedAt);
-  useEffect(() => {
-    if (lesson && !progress)
-      update((s) => {
-        // Effects may replay in development; check the latest store, not the
-        // render's captured progress, before appending a persistent record.
-        if (s.lessonProgress.some((p) => p.lessonId === id)) return s;
-        return openLesson(s, id, sourceId);
-      });
-  }, [id, lesson, progress, sourceId, update]);
-  if (!lesson)
-    return (
-      <>
-        <Header title="Ders bulunamadı" />
-        <Link href="/ogren">Öğren’e dön</Link>
-      </>
-    );
-  const finish = () =>
-    update((s) => {
-      return completeLesson(s, id);
-    });
-  const save = () => {
-    update((s) => {
-      return saveChecklist(s, id, sourceId);
-    });
-    setSaved(true);
-  };
-  return (
-    <>
-      <Header title="Kısa ders" eyebrow={lesson.duration} />
-      <DataBadge />
-      <h1 className="mt-2">{lesson.title}</h1>
-      <div className="lesson-copy">
-        <p>{lesson.intro}</p>
-        <div className="lesson-diagram">
-          <div>
-            <strong>1</strong>
-            <small>Bilgiyi fark et</small>
-          </div>
-          <ArrowRight className="muted mt-3" size={17} />
-          <div>
-            <strong>2</strong>
-            <small>Kendi sözünle yaz</small>
-          </div>
-          <ArrowRight className="muted mt-3" size={17} />
-          <div>
-            <strong>3</strong>
-            <small>Sonra geri dön</small>
-          </div>
-        </div>
-        {lesson.paragraphs.map((p, i) => (
-          <p key={i}>
-            {state.dataMode === "history"
-              ? p
-                  .replaceAll(
-                    "Kurgusal bir örnekte",
-                    "Yalnız hesaplama örneği olarak",
-                  )
-                  .replaceAll("kurgusal bir şirketin", "hayalî bir şirketin")
-                  .replaceAll("Kurgusal örnek:", "Yalnız öğretici örnek:")
-              : p}
-          </p>
-        ))}
-      </div>
-      {!complete ? (
-        <Button className="full" onClick={finish}>
-          Dersi bitir
-        </Button>
-      ) : (
-        <>
-          <p className="notice">
-            <strong>Dersi tamamladın.</strong>Öğrendiğini bir sonraki karara
-            taşımak için bir kontrol maddesi kaydet.
-          </p>
-          <h2 className="mt-6">Bir sonraki kararın için</h2>
-          <p className="mt-3 mb-5">{lesson.checklist}</p>
-          <Button className="full" onClick={save}>
-            {saved ? "Kontrol maddesi kaydedildi" : "Kontrol maddesini kaydet"}
-          </Button>
-        </>
-      )}
-      {sourceId && (
-        <Link className="text-link block mt-6" href={`/karar/${sourceId}`}>
-          Kaynak karara dön →
-        </Link>
-      )}
-      <DataNote />
-    </>
-  );
+  return <TopicScreen id={id} />;
 }

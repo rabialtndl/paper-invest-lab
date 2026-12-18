@@ -35,7 +35,9 @@ export function DemoControls({ lab = false }: { lab?: boolean }) {
       if (lab) {
         const raw = localStorage.getItem(STORAGE_KEY);
         const next =
-          pending === "demo" ? await buildLabDemo(labAPI) : EMPTY_LEDGER;
+          pending === "demo"
+            ? await buildLabDemo(labAPI, state.dataMode)
+            : EMPTY_LEDGER;
         if (!mounted.current) return;
         replaceExperiments(next, raw, true);
       } else await replaceWorkspace(pending === "demo", true);

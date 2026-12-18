@@ -34,12 +34,15 @@ import {
   timeLabel,
   quantityUnit,
 } from "@/lib/format";
-import { lessonForDecision } from "@/lib/lessons";
+import { RecommendationRow, useRecommendations } from "@/components/recommendation";
 import type { Evaluation } from "@/lib/model";
 import { fictionalDate } from "@/lib/fictional-scenario";
-import { conceptNames, decisionChecks } from "@/lib/learning-summary";
+import { decisionChecks } from "@/lib/learning-summary";
 
 export function PortfolioScreen() {
+  const portfolioRecs = useRecommendations({ perTopic: false }).filter(
+    (r) => r.area === "portfolio",
+  );
   const { state, market } = useLab(),
     params = useSearchParams();
   const [filter, setFilter] = useState("Tümü");
@@ -102,6 +105,13 @@ export function PortfolioScreen() {
               detail="Toplam değere dahil; harcanabilir nakit değil"
               value={money(adjustment, state.dataMode)}
             />
+          )}
+          {portfolioRecs.length > 0 && (
+            <Section title="Risk notları">
+              {portfolioRecs.map((r) => (
+                <RecommendationRow key={r.id} rec={r} />
+              ))}
+            </Section>
           )}
           {state.positions.length ? (
             <Section title="Yatırımların">
@@ -184,6 +194,7 @@ export function PortfolioScreen() {
   );
 }
 export function DecisionScreen({ id }: { id: string }) {
+  const allRecs = useRecommendations({ perTopic: false });
   const { state, market, update } = useLab(),
     decision = state.decisions.find((d) => d.id === id);
   const evaluation = state.evaluations.find((e) => e.decisionId === id);
@@ -250,7 +261,7 @@ export function DecisionScreen({ id }: { id: string }) {
     (state.dataMode === "history" && comparison.length === 40
       ? comparison.reduce((s, x) => s + x, 0) / 40
       : null);
-  const lesson = lessonForDecision(decision);
+  const decisionRecs = allRecs.filter((r) => r.from.href === `/karar/${id}`);
   const reviewDate =
     state.dataMode === "fictional"
       ? fictionalDate(decision.reviewDate)
@@ -531,19 +542,20 @@ export function DecisionScreen({ id }: { id: string }) {
         </Sheet>
       </div>
       <ErrorMessage>{error}</ErrorMessage>
-      {ready && (
+      {decisionRecs.length > 0 && (
         <Section title="Bir sonraki adım">
-          <Row
-            href={"/ogren/" + lesson.id + "?karar=" + id}
-            title={conceptNames[lesson.id]}
-            value="Dersi aç"
-          />
+          <p className="fine-print">
+            Bu kararın kaydına göre kurallarla seçildi. Kararını değiştirmez.
+          </p>
+          {decisionRecs.map((r) => (
+            <RecommendationRow key={r.id} rec={r} />
+          ))}
         </Section>
       )}
       <Link
         className="text-link block mt-6"
         href={
-          "/ogren/strateji-laboratuvari?karar=" +
+          "/stratejiler?karar=" +
           encodeURIComponent(decision.id)
         }
       >

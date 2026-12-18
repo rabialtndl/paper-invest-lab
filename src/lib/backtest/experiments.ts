@@ -73,7 +73,15 @@ export function attachResult(
   return {
     ...ledger,
     experiments: ledger.experiments.map((e) =>
-      e.lock.id === id && !e.test ? { ...e, test: result } : e,
+      e.lock.id === id && !e.test
+        ? {
+            ...e,
+            test: result,
+            ...(e.context && {
+              context: { ...e.context, testRange: [result.start, result.end] as [string, string] },
+            }),
+          }
+        : e,
     ),
   };
 }

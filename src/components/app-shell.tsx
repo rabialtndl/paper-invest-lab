@@ -2,9 +2,33 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, type ReactNode } from "react";
-import { BookOpen, ChartNoAxesCombined, House, Wallet } from "lucide-react";
+import {
+  BookOpen,
+  ChartNoAxesCombined,
+  FlaskConical,
+  House,
+  UserRound,
+} from "lucide-react";
 import { useLab } from "@/lib/store";
 import { ErrorMessage, Logo } from "./ui";
+export const NAV = [
+  { href: "/", label: "Ana Sayfa", Icon: House },
+  { href: "/piyasalar", label: "Piyasalar", Icon: ChartNoAxesCombined },
+  { href: "/stratejiler", label: "Stratejiler", Icon: FlaskConical },
+  { href: "/ogren", label: "Öğren", Icon: BookOpen },
+  { href: "/profil", label: "Profil", Icon: UserRound },
+] as const;
+/** Portföy, karar, ayarlar ve hakkında sayfaları Profil sekmesinin altındadır. */
+export function isActiveTab(href: string, path: string) {
+  if (href === "/") return path === "/";
+  if (href === "/profil")
+    return ["/profil", "/portfoy", "/karar", "/ayarlar", "/hakkinda"].some(
+      (p) => path === p || path.startsWith(p + "/"),
+    );
+  if (href === "/piyasalar")
+    return path.startsWith("/piyasalar") || path.startsWith("/hisse");
+  return path === href || path.startsWith(href + "/");
+}
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, market, ready, error, loading, editingBlocked, switchMode } =
       useLab(),
@@ -81,30 +105,21 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       {!full && !needsOnboarding && (
         <nav className="bottom-nav" aria-label="Ana gezinme">
-          {[
-            { href: "/", label: "Ana Sayfa", Icon: House },
-            {
-              href: "/piyasalar",
-              label: "Piyasalar",
-              Icon: ChartNoAxesCombined,
-            },
-            { href: "/portfoy", label: "Portföy", Icon: Wallet },
-            { href: "/ogren", label: "Öğren", Icon: BookOpen },
-          ].map(({ href, label, Icon }) => (
-            <Link
-              href={href}
-              className={
-                path === href || (href !== "/" && path.startsWith(href))
-                  ? "active"
-                  : ""
-              }
-              aria-current={path === href ? "page" : undefined}
-              aria-label={label}
-              key={href}
-            >
-              <Icon size={21} strokeWidth={1.7} />
-            </Link>
-          ))}
+          {NAV.map(({ href, label, Icon }) => {
+            const active = isActiveTab(href, path);
+            return (
+              <Link
+                href={href}
+                className={active ? "active" : ""}
+                aria-current={active ? "page" : undefined}
+                aria-label={label}
+                key={href}
+              >
+                <Icon size={20} strokeWidth={1.8} />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
         </nav>
       )}
     </div>
