@@ -1775,8 +1775,9 @@ small {
 .lab-idea textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 14px;
+  background: var(--surface);
   font: inherit;
   resize: vertical;
 }
@@ -1893,9 +1894,7 @@ small {
   outline: 1.5px solid var(--accent);
 }
 .topic-step {
-  margin: 18px 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  margin: 28px 0;
   display: grid;
   gap: 10px;
   justify-items: stretch;
@@ -1943,15 +1942,15 @@ small {
 .example-card {
   padding: 14px;
   border-radius: 16px;
-  border: 1px solid var(--border);
+  background: var(--surface);
   display: grid;
   gap: 8px;
 }
 .example-card.real {
-  border-color: var(--navy);
+  background: #eceef6;
 }
 .example-card.fictional {
-  border-style: dashed;
+  background: var(--surface);
 }
 .example-kind {
   justify-self: start;
@@ -1978,8 +1977,7 @@ small {
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 4px 0;
 }
 .example-card dd,
 .given dd {
@@ -2003,35 +2001,36 @@ small {
 .bucket {
   text-align: left;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .choice-option[aria-checked="true"],
 .bucket.picked {
-  border-color: var(--accent);
   background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
 }
 .right {
-  border-color: var(--gain) !important;
   background: #e7f5ee !important;
+  color: var(--gain);
 }
 .wrong {
-  border-color: var(--loss) !important;
   background: var(--loss-soft) !important;
+  color: var(--loss);
 }
 .missed {
-  border-color: var(--gain) !important;
-  border-style: dashed !important;
+  background: #e7f5ee !important;
+  color: var(--gain);
+  font-weight: 600;
 }
 .classify-item {
   display: grid;
   gap: 6px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 0 12px;
 }
 .classify-buckets {
   display: flex;
@@ -2051,8 +2050,9 @@ small {
 .numeric-answer input {
   width: 110px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 12px;
+  background: var(--surface);
   font: inherit;
 }
 .order-picked {
@@ -2064,7 +2064,7 @@ small {
 .order-picked li {
   padding: 6px 10px;
   border-radius: 10px;
-  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
 }
 .quiz-q {
   display: grid;
@@ -2087,7 +2087,6 @@ small {
   gap: 4px;
   padding: 12px;
   border-radius: 12px;
-  border: 1px solid;
   justify-items: start;
 }
 .feedback strong {
@@ -2141,8 +2140,10 @@ small.loss {
 .rec {
   display: grid;
   gap: 6px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+  margin: 8px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
 }
 .rec-main {
   display: grid;
