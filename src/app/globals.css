@@ -1686,13 +1686,16 @@ small {
   outline-offset: -3px;
 }
 @media (min-width: 900px) {
-  .bottom-nav {
+  /* Üretim derlemesi üstteki ortak masaüstü kuralını :is(...) içine alır ve
+     özgüllüğünü artırır; yüzen kapsülün masaüstünde de uygulanması için
+     seçici bilerek güçlendirildi. */
+  .bottom-nav.bottom-nav.bottom-nav {
     width: 358px;
     max-width: 358px;
     bottom: 46px;
     border-radius: 32px;
   }
-  .bottom-nav::after {
+  .bottom-nav.bottom-nav.bottom-nav::after {
     display: none;
   }
 }

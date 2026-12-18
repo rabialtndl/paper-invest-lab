@@ -194,4 +194,16 @@ flowchart TD
 - Ana Sayfa'da her alandan (karar, portföy, strateji) en öncelikli öneri öne alınır; "Sıradaki adımın" vadesi gelen değerlendirmeden sonra en öncelikli öneriyi gösterir.
 - Öneriler hiçbir işlemi veya testi engellemez; yalnızca konuya bağlantı verir. Yatırım tavsiyesi değildir.
 
-Beş özellik ortak bir arayüzden geçer (`Explainer`). Şu an yalnızca kurallı sağlayıcı vardır. Uygulama hiçbir API anahtarı olmadan tam çalışır.
+Her açıklama kaynağını `ExplanationSource` türüyle taşır (`src/lib/explain/types.ts`: "rule-based" ya da "ai") ve ekranda bu türün etiketiyle gösterilir. Şu an yalnızca kurallı kaynak kullanılır; gerçek bir AI sağlayıcısı için ayrı bir arayüz henüz yazılmadı. Uygulama hiçbir API anahtarı olmadan tam çalışır.
+
+Planlanan beş özelliğin durumu (aşama 8 kontrolü):
+
+| Özellik | Durum |
+|---|---|
+| Fikirden kurala | Var (Stratejiler, "Fikrini kurala çevir") |
+| Kişisel öğrenme | Var (kurallı öneriler; Ana Sayfa, karar, portföy, test sonucu) |
+| Test yorumu | Kısmen: test sonucunda ölçülere dayalı öneriler var; ayrı bir özet paragrafı yok |
+| Karar değerlendirmesi | Kısmen: karar detayında eksiklere dayalı öneriler ve 3 maddelik karar kalitesi var |
+| Gerekçe koçu | Yok: işlem formunda yazarken ipucu verilmiyor; eksikler işlemden sonra öneri olarak görünür |
+
+Öğren'deki "Yakında" konu başlıkları (Yatırımın temelleri, Hisse senedi analizi, Teknik analiz) eklenmedi.

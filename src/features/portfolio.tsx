@@ -40,7 +40,9 @@ import { fictionalDate } from "@/lib/fictional-scenario";
 import { decisionChecks } from "@/lib/learning-summary";
 
 export function PortfolioScreen() {
-  const portfolioRecs = useRecommendations().filter((r) => r.area === "portfolio");
+  const portfolioRecs = useRecommendations({ perTopic: false }).filter(
+    (r) => r.area === "portfolio",
+  );
   const { state, market } = useLab(),
     params = useSearchParams();
   const [filter, setFilter] = useState("Tümü");

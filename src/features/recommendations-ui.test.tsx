@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HomeScreen } from "./home";
-import { DecisionScreen } from "./portfolio";
+import { DecisionScreen, PortfolioScreen } from "./portfolio";
+import { emptyState } from "@/lib/engine";
 import { useLab } from "@/lib/store";
 import { useExperiments } from "@/lib/backtest/client-store";
 import { buildDemo } from "@/lib/demo";
@@ -67,5 +68,23 @@ describe("öneriler ekranda nedenleriyle görünür", () => {
     expect(html).toContain("Bir sonraki adım");
     expect(html).toContain(`?karar=${weak.id}`);
     expect(text(html)).toContain(`${weak.ticker} kararında`);
+  });
+});
+
+describe("portföy risk notları", () => {
+  it("karar önerisi aynı konuyu tutsa bile portföydeki büyük payı gösterir", () => {
+    const state = emptyState("fictional");
+    const market = fictionalSnapshot(state.account.simulationDate);
+    const c = market.companies[0];
+    state.positions.push({
+      ticker: c.ticker,
+      lots: [{ decisionId: "d1", quantity: 300, price: c.quote.close, adjustedPrice: c.quote.adjustedClose, date: state.account.simulationDate }],
+    });
+    state.account.cash -= 300 * c.quote.close;
+    state.decisions.push({ id: "d1", dataMode: "fictional", tradeId: "t1", ticker: c.ticker, side: "buy", reasonType: "Haber", reason: "r", source: "https://x", horizon: 30, confidence: 3, exitPlan: "x", positionPercent: 30, confirmedAt: "2026-12-18T00:00:00Z", simulationDate: state.account.simulationDate, reviewDate: "2099-01-01", locked: true, notes: [] } as never);
+    setup(state, market, { configurations: [], experiments: [] });
+    const html = renderToStaticMarkup(<PortfolioScreen />);
+    expect(html).toContain("Risk notları");
+    expect(text(html)).toContain(`${c.ticker} portföyde %`);
   });
 });

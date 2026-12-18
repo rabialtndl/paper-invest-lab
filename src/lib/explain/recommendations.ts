@@ -138,7 +138,7 @@ function decisionRules(state: LabState): Draft[] {
         id: `pay-karar:${d.id}`,
         rule: "Karar anında pay yüksek",
         topicId: "pay",
-        reason: `${d.ticker} kararında portföyün %${num(d.positionPercent, 0)}'ı tek işleme ayrıldığı için bu konuyu öneriyoruz.`,
+        reason: `${d.ticker} kararında tek işleme portföyün %${num(d.positionPercent, 0)} kadarı ayrıldığı için bu konuyu öneriyoruz.`,
         evidence: [
           ["Karar anındaki pay", `%${num(d.positionPercent, 0)}`],
           ["Kural eşiği", `%${THRESHOLDS.decisionShare}`],
@@ -187,7 +187,7 @@ function portfolioRules(state: LabState, market?: MarketSnapshot): Draft[] {
       rule: "Tek pozisyonun payı yüksek",
       topicId: "pay",
       area: "portfolio",
-      reason: `${biggest.ticker} portföyünün ${pct(share)}'ı olduğu için bu konuyu öneriyoruz. Bu pozisyondaki %10'luk bir değişim toplamı yaklaşık ${pct(share * 0.1)} etkiler.`,
+      reason: `${biggest.ticker} portföyde ${pct(share)} pay taşıdığı için bu konuyu öneriyoruz. Bu pozisyondaki %10'luk bir değişim toplamı yaklaşık ${pct(share * 0.1)} etkiler.`,
       evidence: [
         [`${biggest.ticker} payı`, pct(share)],
         ["Kural eşiği", pct(THRESHOLDS.positionShare, 0)],
@@ -215,7 +215,7 @@ function portfolioRules(state: LabState, market?: MarketSnapshot): Draft[] {
         rule: "Yatırımlar tek sektörde toplanmış",
         topicId: "cesitlendirme",
         area: "portfolio",
-        reason: `Hisse yatırımlarının ${pct(share)}'ı ${sector} sektöründe olduğu için bu konuyu öneriyoruz.`,
+        reason: `Hisse yatırımlarında ${sector} sektörünün payı ${pct(share)} olduğu için bu konuyu öneriyoruz.`,
         evidence: [
           [`${sector} payı (hisselerin içinde)`, pct(share)],
           ["Pozisyon sayısı", String(rows.length)],
