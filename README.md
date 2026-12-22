@@ -6,7 +6,7 @@ Gerçek piyasa verisi ve sanal parayla yatırım pratiği yapılan; her kararın
 
 > **Durum:** Next.js ile çalışan, Türkçe ve mobil öncelikli P0 prototipi. Yalnız sanal para kullanılır; yatırım tavsiyesi değildir.
 
-> **Course deliverables (English):** [Strategy spec](docs/strategy-spec.md) · [Evaluation: is there an edge?](reports/strategy-lab/evaluation.md)
+> **Course deliverables (English):** [Final report](docs/final-report.md) · [Strategy spec](docs/strategy-spec.md) · [Evaluation: is there an edge?](reports/strategy-lab/evaluation.md)
 >
 > **Result in one line:** the group's example rule (momentum 12–1 + profitability) shows **no evidence of an edge**. It roughly ties the fair benchmark (an equal-weight portfolio of the same stocks) in the 2017–2026 test, and its lead over SPY is not statistically significant and is smaller than the universe's survivorship bias. A sector-neutral version (Rule 2) failed the go/no-go check that was set in advance, so it was not run on the test period.
 
@@ -83,6 +83,7 @@ Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yal
 - `npm run report:strategy`, aynı TypeScript motorundan [rapor dosyalarını](reports/strategy-lab/results.md), tam hassasiyetli aylık CSV'yi ve iki PNG'yi üretir. `npm test`, sürümlenmiş raporları taze API sonuçlarıyla karşılaştırır; veri/motor değişikliğinde raporu da yeniden üret. Rapor tarayıcı portföyüne veya deney defterine yazmaz.
 - Aynı komut [evaluation.md](reports/strategy-lab/evaluation.md) (İngilizce) dosyasını da üretir. İçeriği: SPY ve eşit ağırlığa karşı aktif getiri ve t-istatistiği, bilgi oranı, CAPM alfa/beta, takvim yılları, Kural 2, teşhis amaçlı varyantlar (N, dengeleme, maliyet, tek sinyal) ve sektör dağılımı. Kural 2'nin aylık serisi `monthly_returns_rule2.csv` dosyasındadır. Başarı ölçütleri [docs/strategy-spec.md](docs/strategy-spec.md) içindedir; Kural 2 test dönemine yalnız keşifteki ön kontrolü geçerse girer (geçmedi).
 - `python3 analysis/replicate_backtest.py .` motoru Python'da bağımsız olarak yeniden kurar. Kural 1 ve Kural 2'nin her aylık getirisini sürümlenmiş CSV'lerle karşılaştırır (fark ≤ 1e-12) ve değerlendirme istatistiklerini yazdırır. Ayrıntı: [analysis/README.md](analysis/README.md).
+- Final raporu (İngilizce, ders için): [docs/final-report.md](docs/final-report.md).
 
 ## P0 kapsamı
 
@@ -122,6 +123,7 @@ Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip 
 | V6.2 | [Kuru prova raporu](docs/08-v6.2-dry-run.md)                    | Kurgusal verilerle prova                          |
 | V9   | [Veri ve mimari](docs/09-v9-veri-ve-mimari.md)                  | Veri kaynakları, kod katmanları                   |
 | Spec | [Strategy spec](docs/strategy-spec.md)                          | Hipotez, kurallar, ölçütler (İngilizce)           |
+| Final | [Final report](docs/final-report.md)                           | AD49F final raporu (İngilizce)                    |
 
 ## Bağlantılar
 
