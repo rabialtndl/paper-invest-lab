@@ -1,5 +1,5 @@
-"""Independent re-implementation of the Strategy Lab backtest, written from the README's
-method description rather than by translating the TypeScript engine.
+"""Independent re-implementation of the Strategy Lab backtest, written from the
+method description in docs/technical-notes.md rather than by translating the TypeScript engine.
 
 It rebuilds Rule 1 (momentum 12-1 + profitability, top 20, quarterly, 10 bp) and Rule 2
 (the same rule ranked within GICS sectors) from the raw CSVs in data/strategy-lab/,

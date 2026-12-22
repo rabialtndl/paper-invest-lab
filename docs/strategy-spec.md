@@ -2,7 +2,7 @@
 
 AD49F term project · Paper Invest Lab · written 2026-12-21
 
-> **Timing, stated honestly.** This spec was written after Rule 1's test-period results were already known. For Rule 1 it records the hypothesis and the success criteria after the fact. For Rule 2, the criteria below were fixed before Rule 2 was run on any period, and the git history shows this file before any Rule 2 result.
+> **Timing, stated honestly.** This spec was written after Rule 1's test-period results were already known. For Rule 1 it records the hypothesis and the success criteria after the fact. For Rule 2, the criteria below were fixed before Rule 2 was run on any period, and this file is an earlier commit than any Rule 2 result. The two commits carry the same timestamp, so the history shows the order but can't independently prove the gap.
 
 ## The idea in one sentence
 
