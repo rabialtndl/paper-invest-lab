@@ -6,7 +6,9 @@ import {
   reportMarkdown,
   reportBiasNotes,
   monthlyReturnsCSV,
+  periodsCSV,
 } from "../src/lib/backtest/report";
+import { evaluate, evaluationMarkdown } from "../src/lib/backtest/evaluation";
 import type { BacktestData, PeriodResult } from "../src/lib/backtest/model";
 
 const root = process.cwd(),
@@ -29,6 +31,20 @@ await writeFile(
   monthlyReturnsCSV(result),
 );
 await writeFile(path.join(target, "bias_notes.md"), reportBiasNotes(result));
+const evaluation = evaluate(data, version);
+await writeFile(
+  path.join(target, "evaluation.md"),
+  evaluationMarkdown(data, evaluation, version),
+);
+await writeFile(
+  path.join(target, "monthly_returns_rule2.csv"),
+  periodsCSV([
+    ["discovery", evaluation.rule2.discovery],
+    ...(evaluation.rule2.test
+      ? [["test", evaluation.rule2.test] as [string, PeriodResult]]
+      : []),
+  ]),
+);
 
 async function chart(period: PeriodResult, filename: string, title: string) {
   const series = (

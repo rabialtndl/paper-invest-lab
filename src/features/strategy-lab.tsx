@@ -63,7 +63,8 @@ const fmt = (n: number | null, ratio = true) =>
           .format(n)
           .replaceAll("-", "−");
 const ruleName = (r: Rule) =>
-  r.signals.map((s) => SIGNALS.find((x) => x.id === s)!.title).join(" + ");
+  r.signals.map((s) => SIGNALS.find((x) => x.id === s)!.title).join(" + ") +
+  (r.sectorNeutral ? " · sektör içinde" : "");
 function RuleSummary({ rule }: { rule: Rule }) {
   return (
     <dl className="lab-rule-summary">
@@ -80,6 +81,7 @@ function RuleSummary({ rule }: { rule: Rule }) {
         <dd>
           {rule.topN} hisse · eşit ağırlık ·{" "}
           {rule.rebalance === "monthly" ? "aylık" : "üç aylık"}
+          {rule.sectorNeutral ? " · sektör içinde sıralama" : ""}
         </dd>
       </div>
       <div>
@@ -804,7 +806,14 @@ export function StrategyLabScreen() {
               <select
                 value={rule.sector}
                 disabled={busy}
-                onChange={(e) => edit({ ...rule, sector: e.target.value })}
+                onChange={(e) =>
+                  edit({
+                    ...rule,
+                    sector: e.target.value,
+                    sectorNeutral:
+                      e.target.value === "all" ? rule.sectorNeutral : undefined,
+                  })
+                }
               >
                 <option value="all">
                   Tüm evren · {metadata?.universeCount ?? 503} hisse
@@ -864,6 +873,32 @@ export function StrategyLabScreen() {
               Finansallar açıklanma ayından sonraki sinyal ayında
               kullanılabilir; gelecek ayın getirisi taşınır.
             </p>
+            <fieldset
+              className="lab-signals"
+              disabled={busy || rule.sector !== "all"}
+            >
+              <legend>Sıralama</legend>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={rule.sectorNeutral === true}
+                  onChange={(e) =>
+                    edit({
+                      ...rule,
+                      sectorNeutral: e.target.checked || undefined,
+                    })
+                  }
+                />
+                <span>
+                  <strong>Sektör içinde sırala</strong>
+                  <small>
+                    Her sinyal, hissenin kendi sektöründeki yüzdelik sırasıyla
+                    ölçülür. Sektörlerin farklı kâr marjı veya trendi seçimi
+                    tek başına belirlemez. Yalnız tüm evrende kullanılabilir.
+                  </small>
+                </span>
+              </label>
+            </fieldset>
             <div className="lab-form-grid">
               <Field label="Tutulacak hisse sayısı" hint="5–50 · eşit ağırlık">
                 <input

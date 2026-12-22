@@ -42,7 +42,9 @@ it("shows five usable signals, Value as 'veri gerekiyor', presets and no earning
   const html = renderToStaticMarkup(<StrategyLabScreen />);
   expect(html).toContain("Gerçek geçmiş veri (ABD) · canlı değil");
   expect(html).toContain("Aylık veri 01.2004–11.2026 · Son veri 27.11.2026");
-  expect(html.match(/type="checkbox"/g) ?? []).toHaveLength(6);
+  // 5 signals + Value (planned) + "Sektör içinde sırala"
+  expect(html.match(/type="checkbox"/g) ?? []).toHaveLength(7);
+  expect(html).toContain("Sektör içinde sırala");
   expect(html.match(/<label class="lab-signal-planned"><input type="checkbox" disabled=""/g) ?? []).toHaveLength(1);
   expect(html).toContain("Value (ucuzluk: F/K, PD/DD) · veri gerekiyor");
   expect(html).toContain("Özkaynak kârlılığı (ROE)");

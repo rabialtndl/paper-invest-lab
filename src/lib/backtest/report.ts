@@ -1,5 +1,11 @@
 import { runExploration, runTest } from "./engine";
-import { EXAMPLE, lockRule, type BacktestData, type Metrics } from "./model";
+import {
+  EXAMPLE,
+  lockRule,
+  type BacktestData,
+  type Metrics,
+  type PeriodResult,
+} from "./model";
 import { percent, number } from "../format";
 export const REPORT_SERIES = [
   "strategy",
@@ -29,6 +35,13 @@ export function reportResults(data: BacktestData, version: string) {
 }
 /** One rectangular, full-precision table for direct spreadsheet/Pandas import. */
 export function monthlyReturnsCSV(result: ReturnType<typeof reportResults>) {
+  return periodsCSV([
+    ["discovery", result.exploration],
+    ["test", result.test],
+  ]);
+}
+/** Same table for any labelled periods (e.g. Rule 2, whose test may not exist). */
+export function periodsCSV(periods: [label: string, period: PeriodResult][]) {
   const fields = [
     "strategy",
     "strategyGross",
@@ -45,10 +58,7 @@ export function monthlyReturnsCSV(result: ReturnType<typeof reportResults>) {
     "excludedRevenue",
   ] as const;
   const rows: (string | number)[][] = [["period", "month", ...fields]];
-  for (const [label, p] of [
-    ["discovery", result.exploration],
-    ["test", result.test],
-  ] as const)
+  for (const [label, p] of periods)
     for (const m of p.months)
       rows.push([label, m.month, ...fields.map((f) => m[f])]);
   return rows.map((r) => r.join(",")).join("\n") + "\n";

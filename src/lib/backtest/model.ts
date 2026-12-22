@@ -25,6 +25,11 @@ export interface Rule {
   topN: number;
   rebalance: "monthly" | "quarterly";
   costBps: number;
+  /**
+   * Yalnız tüm evrende: her sinyal hissenin kendi GICS sektöründeki yüzdelik
+   * sırasıyla ölçülür. Yoksa veya false ise eski kural kimliği aynen korunur.
+   */
+  sectorNeutral?: boolean;
 }
 export const SIGNALS: { id: Signal; title: string; detail: string }[] = [
   {
@@ -90,6 +95,19 @@ export const PRESETS: { id: string; title: string; detail: string; rule: Rule }[
     detail: "Grubun örnek stratejisi",
     rule: { sector: "all", signals: ["momentum", "profitability"], topN: 20, rebalance: "quarterly", costBps: 10 },
   },
+  {
+    id: "momentum-quality-sector",
+    title: "Momentum + Kârlılık · sektör içinde",
+    detail: "Aynı kural, sinyaller her hissenin kendi sektöründe sıralanır (Kural 2)",
+    rule: {
+      sector: "all",
+      signals: ["momentum", "profitability"],
+      topN: 20,
+      rebalance: "quarterly",
+      costBps: 10,
+      sectorNeutral: true,
+    },
+  },
 ];
 export const SECTORS: Record<string, string> = {
   "Communication Services": "İletişim hizmetleri",
@@ -111,6 +129,8 @@ export const EXAMPLE: Rule = {
   rebalance: "quarterly",
   costBps: 10,
 };
+/** Kural 2: grubun örneği, sektör içinde sıralama ile (docs/strategy-spec.md). */
+export const SECTOR_NEUTRAL_EXAMPLE: Rule = { ...EXAMPLE, sectorNeutral: true };
 export const STORAGE_KEY = "paper-invest-lab:strategy-lab:v1";
 export const PERIODS = {
   explore: ["2005-01", "2016-12"],
@@ -228,7 +248,8 @@ export function parseRule(value: unknown): Rule {
     !["monthly", "quarterly"].includes(r.rebalance) ||
     !Number.isFinite(r.costBps) ||
     r.costBps < 0 ||
-    r.costBps > 50
+    r.costBps > 50 ||
+    (r.sectorNeutral !== undefined && typeof r.sectorNeutral !== "boolean")
   )
     throw new Error(
       "Evren, 1–2 sinyal, 5–50 hisse, dengeleme ve 0–50 baz puan maliyet seç.",
@@ -239,6 +260,11 @@ export function parseRule(value: unknown): Rule {
     topN: r.topN,
     rebalance: r.rebalance,
     costBps: r.costBps,
+    // Tek sektörlü evrende sektör içinde sıralama zaten aynıdır; alan yalnız
+    // anlamlıyken yazılır, böylece eski kuralların kimliği değişmez.
+    ...(r.sectorNeutral === true && r.sector === "all"
+      ? { sectorNeutral: true }
+      : {}),
   });
 }
 export function lockRule(
