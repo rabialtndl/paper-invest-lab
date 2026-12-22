@@ -111,17 +111,44 @@ export function eligibleAt(data: BacktestData, rule: Rule, index: number) {
       scored.push({ stock, scores: values, rank: 0 });
   }
   // Average tied ranks for each signal; ticker breaks only final equal average ranks.
-  for (let s = 0; s < rule.signals.length; s++) {
-    const sorted = [...scored].sort((a, b) => b.scores[s] - a.scores[s]);
+  const addRanks = (
+    group: typeof scored,
+    s: number,
+    score: (rank: number) => number,
+  ) => {
+    const sorted = [...group].sort((a, b) => b.scores[s] - a.scores[s]);
     for (let a = 0; a < sorted.length;) {
       let b = a + 1;
       while (b < sorted.length && sorted[b].scores[s] === sorted[a].scores[s])
         b++;
       const rank = (a + b - 1) / 2;
-      for (let j = a; j < b; j++) sorted[j].rank += rank / rule.signals.length;
+      for (let j = a; j < b; j++) sorted[j].rank += score(rank);
       a = b;
     }
-  }
+  };
+  if (rule.sectorNeutral) {
+    // Sector-neutral: a signal counts only relative to the stock's own GICS
+    // sector, as a midpoint percentile (rank + 0.5) / sector size. Picks then
+    // spread across sectors roughly like the equal-weight benchmark.
+    const sectors = new Map<string, typeof scored>();
+    for (const x of scored) {
+      const group = sectors.get(x.stock.sector);
+      if (group) group.push(x);
+      else sectors.set(x.stock.sector, [x]);
+    }
+    for (const group of sectors.values())
+      for (let s = 0; s < rule.signals.length; s++)
+        addRanks(
+          group,
+          s,
+          (rank) => (rank + 0.5) / group.length / rule.signals.length,
+        );
+    // Percentiles are fractions; rounding makes mathematically equal averages
+    // exactly equal, so the ticker (not float noise) breaks those ties.
+    for (const x of scored) x.rank = Math.round(x.rank * 1e12) / 1e12;
+  } else
+    for (let s = 0; s < rule.signals.length; s++)
+      addRanks(scored, s, (rank) => rank / rule.signals.length);
   return {
     ranked: scored
       .sort(
@@ -206,6 +233,19 @@ export function calculateMetrics(
     costDrag: grossWealth - wealth,
   };
 }
+/** Rebalancing calendar shared by the simulation and the exposure report. */
+export function isRebalanceMonth(
+  data: BacktestData,
+  rule: Rule,
+  i: number,
+  start: number,
+): boolean {
+  return (
+    i === start ||
+    rule.rebalance === "monthly" ||
+    Number(data.months[i].slice(5)) % 3 === 1
+  );
+}
 function simulate(
   data: BacktestData,
   rule: Rule,
@@ -218,10 +258,7 @@ function simulate(
     rf: number[] = [];
   for (let i = start; i <= end; i++) {
     const candidates = eligibleAt(data, rule, i - 1);
-    const rebalance =
-      i === start ||
-      rule.rebalance === "monthly" ||
-      Number(data.months[i].slice(5)) % 3 === 1;
+    const rebalance = isRebalanceMonth(data, rule, i, start);
     const equal = (stocks: StockData[]) =>
       Object.fromEntries(stocks.map((s) => [s.ticker, 1 / stocks.length]));
     if (rebalance && candidates.ranked.length < rule.topN)

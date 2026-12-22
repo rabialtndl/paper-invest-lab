@@ -6,6 +6,10 @@ Gerçek piyasa verisi ve sanal parayla yatırım pratiği yapılan; her kararın
 
 > **Durum:** Next.js ile çalışan, Türkçe ve mobil öncelikli P0 prototipi. Yalnız sanal para kullanılır; yatırım tavsiyesi değildir.
 
+> **Course deliverables (English):** [Strategy spec](docs/strategy-spec.md) · [Evaluation: is there an edge?](reports/strategy-lab/evaluation.md)
+>
+> **Result in one line:** the group's example rule (momentum 12–1 + profitability) shows **no evidence of an edge**. It roughly ties the fair benchmark (an equal-weight portfolio of the same stocks) in the 2017–2026 test, and its lead over SPY is not statistically significant and is smaller than the universe's survivorship bias. A sector-neutral version (Rule 2) failed the go/no-go check that was set in advance, so it was not run on the test period.
+
 ## Prototipi çalıştırma
 
 Node.js 24, npm ve Python 3 gerekir. Harici API anahtarı veya veritabanı gerekmez.
@@ -54,6 +58,7 @@ Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yal
 - `npm run preprocess`, `scripts/preprocess_strategy_lab.py` ile `data/strategy-lab` CSV'lerini `src/generated/strategy-lab` altında sunucuya özel, sıkıştırılmış JSON'a dönüştürür. Fiyatlarda 512 seri bulunur; Rabia'nın onayıyla `universe.csv` içindeki 503 üye kullanılır. Liste dışındaki dokuz serinin kesintileri doldurulmaz; bu seriler evrene alınmaz. Harici API/veritabanı yoktur.
 - `src/lib/backtest` saf TypeScript hesap motorudur. Momentum 12–1 = P(t−1)/P(t−12)−1; düşük oynaklık, t'de biten son 12 aylık getirinin örnek standart sapmasının ters sıralamasıdır. Kârlılık = son kullanılabilir yıllık net kâr/gelir; borçluluk = uzun vadeli borç/özkaynak. Pay/payda aynı dönemden olmalıdır; gelir veya özkaynak eksik/sıfır/negatifse hisse dışlanır. Sonuç, bir sinyal ayında en fazla kaç hissenin bu nedenlerle dışlandığını gösterir.
 - Finansallar `filed` ayı hariç, sonraki **sinyal** ayında kullanılabilir. Örneğin Mayıs'ta açıklanan veri Haziran sinyaline, Temmuz getirisine girer. Aynı dönemin yalnız o sırada açıklanmış son sürümü alınır; geçmişe doldurma yoktur. İki sinyalin eşit ağırlıklı sıra ortalaması kullanılır; eşit değerler ortalama sıra alır, son eşitlikler ticker ile deterministik çözülür. Arayüzde hisse/strateji başarı sıralaması gösterilmez.
+- **Sektör içinde sırala** (`sectorNeutral`, yalnız tüm evrende): her sinyal, hissenin kendi GICS sektöründeki orta nokta yüzdeliğine çevrilir, (sıra + 0,5) ÷ sektördeki hisse sayısı, ve iki yüzdeliğin ortalaması alınır. Böylece sektörlerin yapısal olarak farklı kâr marjı veya trendi seçimi tek başına belirlemez. Seçilen hisseler sektörlere, eşit ağırlık karşılaştırmasına benzer oranda dağılır. Alan yalnız açıkken kural kimliğine yazılır; eski kuralların kilitleri ve sayaçları değişmez. Hazır kural: “Momentum + Kârlılık · sektör içinde” (raporlarda Kural 2).
 - Keşif penceresi 2005-01–2016-12'dir; başlangıç, önceki ay sonu itibarıyla **tüm seçili sinyallerin en az N+10 hissede** hesaplanabildiği ilk getiri ayına ilerler. Momentum/oynaklık için de gerekli geçmiş aranır. Kural, SPY ve eşit ağırlık aynı başlangıç/bitiş aylarını paylaşır. Temel veriler 2009'da başlar; önceki aylar **T-bill ile doldurulmaz**. Başlangıçtan sonra bir dengelemede N hisse bulunamaz veya taşınan fiyat eksikse ay atlanmaz, sonuç yerine açık hata döner. Test dönemi sabit 2017-01–2026-11'dir.
 - Her ayın başında önceki ay sonu sinyaliyle top-N eşit ağırlık kurulur. Üç aylık takvim Ocak/Nisan/Temmuz/Ekim'dir; her dönemin ilk ayında ayrıca başlangıç alımı yapılır. Arada ağırlıklar fiyatlarla sürüklenir. Devir = nakit hariç mutlak alış+satış ağırlık değişimleri toplamı; %100 başlangıç alımı %100 devir, tam değişim %200 devir sayılır. Maliyet oranı = devir × bps/10.000; net aylık getiri = (1−maliyet)×(1+brüt getiri)−1. Varsayılan her yönde 10, sınır 0–50 baz puandır. Dönem sonunda zorunlu tasfiye maliyeti yoktur.
 - Eşit ağırlık karşılaştırması, aynı sinyalleri hesaplanabilen seçili evrenin **tüm** hisseleridir (yalnız top-N değil); aynı takvimde ve aynı maliyetle dengelenir. SPY al–tut karşılaştırmasında ilk alış maliyeti vardır. Üç seri hem maliyetli hem maliyetsiz gösterilir; karşılaştırmaların tüm ölçütleri de açılabilir.
@@ -61,6 +66,7 @@ Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yal
 - `/api/strategy-lab`: GET yalnız sektör/sürüm metaverisi; POST `explore`, `lock`, `test` salt okunur hesap istekleridir. `lock` keşfi doğrular, değişmez kural kopyasına sunucu mührü döndürür; test yalnız bu mühürle çalışır. Henüz kilitlenmemiş taslakla test isteği reddedilir. Üretim imzası en az 32 baytlık `STRATEGY_LAB_SECRET` ortam değişkenini gerektirir; anahtar dosyası oluşturulmaz. Yalnız yerel geliştirme/test sürecinde geçici anahtar kullanılabilir. Mühür kuralın kazara değiştirilmesini önler, kimlik doğrulama/hile önleme değildir; kullanıcı bilerek yeni kilit isteyebilir. Ortam anahtarı değişirse eski sonuçlar yerelde kalır ancak eski mühürler yeniden hesaplanamaz. Dağıtım adımları ve Python geri dönüşü [DEPLOY.md](DEPLOY.md) içinde.
 - Ayrı localStorage anahtarı: `paper-invest-lab:strategy-lab:v1`. Farklı kural yapılandırmaları sayılır (sayfa görüntülemeleri ve aynı parametrelerin tekrarları değil). Her kilit kendi kuralını, keşif/test sonucunu ve zaman damgalı ek notlarını korur. “Kilitlediğin kural sayısı” tüm kayıtlarda görünür; çok kilitli kural denemenin test dönemini de aramaya çevirdiği açıklanır. Kilitli kurallar yalnız kilitlenme sırasıyla listelenir.
 - “Örnek strateji (grup)” tek değiştirilebilir `EXAMPLE` şablonudur: momentum 12–1 + kârlılık, 20 hisse, üç aylık, 10 baz puan; yatırım tavsiyesi değildir. Karar gerekçesi yalnız kaynak metin olarak taşınır; otomatik sinyal önerisi yapılmaz. Sonuç → kaynak kontrolü dersi bağlantısı döngüyü sürdürür.
+- **Sonuç (açıkça):** grup örneği bir üstünlük göstermiyor. Adil karşılaştırma, aynı hisselerin eşit ağırlıklı portföyüdür, çünkü aynı evren yanlılığını taşır. Test döneminde kural bu portföyle yaklaşık berabere kalır (Sharpe 0,79'a karşı 0,94; yıllık aktif getiri −%0,13, t = −0,03). SPY'ye karşı yıllık yaklaşık 3 puanlık fark istatistiksel olarak anlamlı değildir (t = 0,92) ve evren yanlılığından (~7 puan/yıl) küçüktür. Kural keşif döneminde de eşit ağırlığın gerisinde kalmıştı. Ayrıntı ve tüm ölçütler: [evaluation.md](reports/strategy-lab/evaluation.md).
 - Her sonuçta kalıcı yanlılık paneli: bugünkü üyelik ve hayatta kalma yanlılığı, ders ölçümüne göre yaklaşık 7 puan/yıl (5,9 üyelik + 1,1 batan şirketler), aşırı uyum ve maliyetler. Bu sayılar getiriden çıkarılan kesin düzeltmeler değildir. “Sonuçları CSV indir” tüm ölçütleri ve aylık net/brüt getirileri dışa aktarır. Hisse isimli seçim/taşıma dökümü **hiçbir ay için** UI/API/CSV'ye verilmez; özellikle son ay veya geleceğe dönük seçim yoktur.
 
 ### Laboratuvar sınırları / çıkarılanlar
@@ -75,6 +81,7 @@ Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yal
 - Demo çalışma alanı ve kayıtları **Demo kaydı** etiketi taşır; bu alandaki sonraki alıştırmalar da demo kalır. Kişisel kayıtlara dönmek için alanı onaylayarak sıfırla. Kurgusal demo gün 30'da ANDMK kazancı/KRDEN kaybı ve zıt 1/3–3/3 kontrol puanları, sonraki kontrol maddesi uygulaması ve tek kazanılmış rozet içerir. Geçmiş demo hazır/bekleyen birer karar; Laboratuvar dört varyasyon ve tek kilitli/test edilmiş grup örneği içerir.
 - 900px üzerinde uygulama 390px telefon çerçevesindedir; mobil genişlik değişmez. Arama motorları için `noindex, nofollow` vardır; erişim kontrolü değildir.
 - `npm run report:strategy`, aynı TypeScript motorundan [rapor dosyalarını](reports/strategy-lab/results.md), tam hassasiyetli aylık CSV'yi ve iki PNG'yi üretir. `npm test`, sürümlenmiş raporları taze API sonuçlarıyla karşılaştırır; veri/motor değişikliğinde raporu da yeniden üret. Rapor tarayıcı portföyüne veya deney defterine yazmaz.
+- Aynı komut [evaluation.md](reports/strategy-lab/evaluation.md) (İngilizce) dosyasını da üretir. İçeriği: SPY ve eşit ağırlığa karşı aktif getiri ve t-istatistiği, bilgi oranı, CAPM alfa/beta, takvim yılları, Kural 2, teşhis amaçlı varyantlar (N, dengeleme, maliyet, tek sinyal) ve sektör dağılımı. Kural 2'nin aylık serisi `monthly_returns_rule2.csv` dosyasındadır. Başarı ölçütleri [docs/strategy-spec.md](docs/strategy-spec.md) içindedir; Kural 2 test dönemine yalnız keşifteki ön kontrolü geçerse girer (geçmedi).
 
 ## P0 kapsamı
 
@@ -96,6 +103,7 @@ Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip 
 | [`architecture/`](architecture/)       | Ürün Mimarisi v1: site haritası, sayfa hiyerarşisi, A–H akışları, P0/P1/P2 ([diyagramlar](architecture/diagrams.md)) |
 | [`design/`](design/)                   | V7 arayüz tasarımları (Ana Sayfa v3, Hisse Detay) ve arşiv                                                           |
 | [`simulation/`](simulation/)           | Kurgusal veriyle hesap ve kuru prova scriptleri                                                                      |
+| [`reports/strategy-lab/`](reports/strategy-lab/) | Üretilen sonuçlar, değerlendirme (evaluation.md), aylık CSV'ler ve grafikler                                |
 | [`data/us-history/`](data/us-history/) | Prototipin "Gerçek geçmiş veriyle dene" modu için 40 ABD hissesinin geçmiş verisi (ders verisinden alt küme)         |
 
 ## Dokümanlar
@@ -110,6 +118,8 @@ Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip 
 | V6   | [Pilot deney planı](docs/06-v6-pilot-plan.md)                   | A/B deney tasarımı                                |
 | V6.1 | [Lansman hazırlığı](docs/07-v6.1-launch-readiness.md)           | Türkiye uyarlaması                                |
 | V6.2 | [Kuru prova raporu](docs/08-v6.2-dry-run.md)                    | Kurgusal verilerle prova                          |
+| V9   | [Veri ve mimari](docs/09-v9-veri-ve-mimari.md)                  | Veri kaynakları, kod katmanları                   |
+| Spec | [Strategy spec](docs/strategy-spec.md)                          | Hipotez, kurallar, ölçütler (İngilizce)           |
 
 ## Bağlantılar
 
