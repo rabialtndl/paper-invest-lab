@@ -82,6 +82,7 @@ Kayıtların eski bir sekme tarafından ezilmesini önlemek için aynı anda yal
 - 900px üzerinde uygulama 390px telefon çerçevesindedir; mobil genişlik değişmez. Arama motorları için `noindex, nofollow` vardır; erişim kontrolü değildir.
 - `npm run report:strategy`, aynı TypeScript motorundan [rapor dosyalarını](reports/strategy-lab/results.md), tam hassasiyetli aylık CSV'yi ve iki PNG'yi üretir. `npm test`, sürümlenmiş raporları taze API sonuçlarıyla karşılaştırır; veri/motor değişikliğinde raporu da yeniden üret. Rapor tarayıcı portföyüne veya deney defterine yazmaz.
 - Aynı komut [evaluation.md](reports/strategy-lab/evaluation.md) (İngilizce) dosyasını da üretir. İçeriği: SPY ve eşit ağırlığa karşı aktif getiri ve t-istatistiği, bilgi oranı, CAPM alfa/beta, takvim yılları, Kural 2, teşhis amaçlı varyantlar (N, dengeleme, maliyet, tek sinyal) ve sektör dağılımı. Kural 2'nin aylık serisi `monthly_returns_rule2.csv` dosyasındadır. Başarı ölçütleri [docs/strategy-spec.md](docs/strategy-spec.md) içindedir; Kural 2 test dönemine yalnız keşifteki ön kontrolü geçerse girer (geçmedi).
+- `python3 analysis/replicate_backtest.py .` motoru Python'da bağımsız olarak yeniden kurar. Kural 1 ve Kural 2'nin her aylık getirisini sürümlenmiş CSV'lerle karşılaştırır (fark ≤ 1e-12) ve değerlendirme istatistiklerini yazdırır. Ayrıntı: [analysis/README.md](analysis/README.md).
 
 ## P0 kapsamı
 
@@ -103,6 +104,7 @@ Piyasayı keşfet → Sanal işlem → Karar gerekçesi kaydı → Sonucu takip 
 | [`architecture/`](architecture/)       | Ürün Mimarisi v1: site haritası, sayfa hiyerarşisi, A–H akışları, P0/P1/P2 ([diyagramlar](architecture/diagrams.md)) |
 | [`design/`](design/)                   | V7 arayüz tasarımları (Ana Sayfa v3, Hisse Detay) ve arşiv                                                           |
 | [`simulation/`](simulation/)           | Kurgusal veriyle hesap ve kuru prova scriptleri                                                                      |
+| [`analysis/`](analysis/)               | Strateji Laboratuvarı motorunun bağımsız Python doğrulaması                                                          |
 | [`reports/strategy-lab/`](reports/strategy-lab/) | Üretilen sonuçlar, değerlendirme (evaluation.md), aylık CSV'ler ve grafikler                                |
 | [`data/us-history/`](data/us-history/) | Prototipin "Gerçek geçmiş veriyle dene" modu için 40 ABD hissesinin geçmiş verisi (ders verisinden alt küme)         |
 
